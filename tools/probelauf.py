@@ -25,6 +25,14 @@ def bild(name):
     nr += 1
     with open(f'{O}/{nr:02d}-{name}.png', 'wb') as f:
         f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+    # Kleine Fassung ins Protokoll, damit man den Lauf auch ohne Herunterladen ansehen kann
+    try:
+        import base64, io
+        from PIL import Image
+        im = Image.open(f'{O}/{nr:02d}-{name}.png').convert('RGB'); im.thumbnail((300, 700)); b = io.BytesIO(); im.save(b, 'JPEG', quality=55)
+        print(f'BILD {nr:02d}-{name} ' + base64.b64encode(b.getvalue()).decode(), flush=True)
+    except Exception as e:
+        print('   kein kleines Bild:', repr(e)[:80])
 
 
 def baum():
@@ -38,7 +46,11 @@ def baum():
     return []
 
 
-name = lambda n: ' '.join((n.get('text') or '', n.get('content-desc') or '')).strip()
+def name(n):
+    a, b = n.get('text') or '', n.get('content-desc') or ''
+    return a if not b or a == b else (a + ' ' + b).strip()
+
+
 kasten = lambda n: [int(z) for z in re.findall(r'\d+', n.get('bounds'))]
 texte = lambda: [name(n) for n in baum() if name(n)]
 
@@ -94,7 +106,7 @@ zurueck = lambda: (sh('input keyevent KEYCODE_BACK'), time.sleep(1))
 def starten(): sh(f'am start -W -n {START}'); time.sleep(4)
 def heim(): sh('input keyevent KEYCODE_HOME'); time.sleep(1.5)
 def uhr(z): sh(f'date {z}'); time.sleep(2)
-wecker = lambda: [l.strip() for l in sh('dumpsys alarm').split('\n') if A in l and 'TERMIN' in l]
+wecker = lambda: [l.strip() for l in sh('dumpsys alarm').split('\n') if A in l and 'RTC_WAKEUP' in l]
 def nachrichten():
     d = sh('dumpsys notification --noredact')
     return [b for b in re.split(r'NotificationRecord\(', d)[1:] if A in b[:200]]
@@ -107,10 +119,12 @@ def neuesHeute():
 
 def einrichten():
     sh(f'am start -W -n {START}'); time.sleep(1); bild('start'); time.sleep(6); bild('startseite')
+    if int(sh('getprop ro.build.version.sdk') or 0) < 33 and finde(r'System WebView', 8):
+        ok('Zu altes WebView: Die App sagt, was zu tun ist', True); print(f'{gut} OK, 0 FEHL'); os._exit(0)
     ok('Startseite steht', finde(r'Choose a place', 25), texte())
     for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('heute')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(4); tipp(r'^Got it$', 8); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -172,8 +186,11 @@ def sicherung():
 
 
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); tipp(r'Turn on photos', 6); tipp(r'^Body$', 3); time.sleep(1); bild('koerper')
-    if not finde(r'first photo', 4): print('   zu sehen:', texte()); tipp(r'^(Check-ins|Turn on)', 3); zurueck(); tipp(r'^Body$', 4)
+    neuesHeute(); tipp(r'^Body$'); tipp(r'Turn on photos', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
+    if not finde(r'first photo', 3):
+        if not finde(r'^Photo', 2): tipp(r'^Check-ins', 4)
+        print('   zu sehen:', texte()); zurueck(); tipp(r'^Body$', 4)
+    bild('koerper')
     tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
@@ -221,6 +238,7 @@ def geschuetzt():
 def netzAus(): sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
 
 
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'pillow'], capture_output=True)
 adb('root'); time.sleep(3); adb('wait-for-device'); adb('logcat', '-c')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
