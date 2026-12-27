@@ -1,0 +1,366 @@
+{
+ "version": 1,
+ "defaultTheme": "sporthalle",
+ "progressScope": "current_week",
+ "levels": [
+  0,
+  20,
+  40,
+  60,
+  80,
+  100
+ ],
+ "backgroundContentScale": "crop",
+ "themes": [
+  {
+   "id": "sporthalle",
+   "name": "Sporthalle",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/sporthalle/000.webp",
+     "width": 898,
+     "height": 1751
+    },
+    {
+     "level": 20,
+     "path": "themes/sporthalle/012.webp",
+     "width": 898,
+     "height": 1751
+    },
+    {
+     "level": 40,
+     "path": "themes/sporthalle/025.webp",
+     "width": 899,
+     "height": 1750
+    },
+    {
+     "level": 60,
+     "path": "themes/sporthalle/050.webp",
+     "width": 898,
+     "height": 1751
+    },
+    {
+     "level": 80,
+     "path": "themes/sporthalle/075.webp",
+     "width": 898,
+     "height": 1751
+    },
+    {
+     "level": 100,
+     "path": "themes/sporthalle/100.webp",
+     "width": 899,
+     "height": 1750
+    }
+   ],
+   "thumb": "themes/sporthalle/thumb.webp",
+   "verlauf": "themes/sporthalle/verlauf.webp",
+   "menue": "themes/sporthalle/menue.webp",
+   "focus": "62% 50%",
+   "band": "60% 34%",
+   "deck": {
+    "80": 0.86,
+    "100": 0.88
+   },
+   "wochenrueckblick": "themes/sporthalle/wochenrueckblick.webp",
+   "geschichte": "themes/sporthalle/geschichte.webp"
+  },
+  {
+   "id": "wellness",
+   "name": "Wellness",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/wellness/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/wellness/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/wellness/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/wellness/050.webp",
+     "width": 852,
+     "height": 1847
+    },
+    {
+     "level": 80,
+     "path": "themes/wellness/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/wellness/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/wellness/thumb.webp",
+   "verlauf": "themes/wellness/verlauf.webp",
+   "menue": "themes/wellness/menue.webp",
+   "focus": "60% 50%",
+   "band": "70% 48%",
+   "wochenrueckblick": "themes/wellness/wochenrueckblick.webp",
+   "geschichte": "themes/wellness/geschichte.webp"
+  },
+  {
+   "id": "wald",
+   "name": "Wald",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/wald/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/wald/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/wald/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/wald/050.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 80,
+     "path": "themes/wald/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/wald/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/wald/thumb.webp",
+   "verlauf": "themes/wald/verlauf.webp",
+   "menue": "themes/wald/menue.webp",
+   "focus": "50% 50%",
+   "band": "55% 38%",
+   "wochenrueckblick": "themes/wald/wochenrueckblick.webp",
+   "geschichte": "themes/wald/geschichte.webp"
+  },
+  {
+   "id": "laufbahn",
+   "name": "Laufbahn",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/laufbahn/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/laufbahn/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/laufbahn/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/laufbahn/050.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 80,
+     "path": "themes/laufbahn/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/laufbahn/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/laufbahn/thumb.webp",
+   "verlauf": "themes/laufbahn/verlauf.webp",
+   "menue": "themes/laufbahn/menue.webp",
+   "focus": "40% 50%",
+   "band": "35% 42%",
+   "wochenrueckblick": "themes/laufbahn/wochenrueckblick.webp",
+   "geschichte": "themes/laufbahn/geschichte.webp"
+  },
+  {
+   "id": "strand",
+   "name": "Strand",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/strand/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/strand/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/strand/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/strand/050.webp",
+     "width": 852,
+     "height": 1847
+    },
+    {
+     "level": 80,
+     "path": "themes/strand/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/strand/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/strand/thumb.webp",
+   "verlauf": "themes/strand/verlauf.webp",
+   "menue": "themes/strand/menue.webp",
+   "focus": "50% 50%",
+   "band": "50% 48%",
+   "wochenrueckblick": "themes/strand/wochenrueckblick.webp",
+   "geschichte": "themes/strand/geschichte.webp"
+  },
+  {
+   "id": "rooftop",
+   "name": "Rooftop",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/rooftop/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/rooftop/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/rooftop/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/rooftop/050.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 80,
+     "path": "themes/rooftop/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/rooftop/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/rooftop/thumb.webp",
+   "verlauf": "themes/rooftop/verlauf.webp",
+   "menue": "themes/rooftop/menue.webp",
+   "focus": "45% 50%",
+   "band": "50% 46%",
+   "deck": {
+    "100": 0.9
+   },
+   "wochenrueckblick": "themes/rooftop/wochenrueckblick.webp",
+   "geschichte": "themes/rooftop/geschichte.webp"
+  },
+  {
+   "id": "berge",
+   "name": "Berge",
+   "images": [
+    {
+     "level": 0,
+     "path": "themes/berge/000.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 20,
+     "path": "themes/berge/012.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 40,
+     "path": "themes/berge/025.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 60,
+     "path": "themes/berge/050.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 80,
+     "path": "themes/berge/075.webp",
+     "width": 852,
+     "height": 1846
+    },
+    {
+     "level": 100,
+     "path": "themes/berge/100.webp",
+     "width": 852,
+     "height": 1846
+    }
+   ],
+   "thumb": "themes/berge/thumb.webp",
+   "verlauf": "themes/berge/verlauf.webp",
+   "menue": "themes/berge/menue.webp",
+   "focus": "50% 50%",
+   "band": "50% 50%",
+   "wochenrueckblick": "themes/berge/wochenrueckblick.webp",
+   "geschichte": "themes/berge/geschichte.webp"
+  }
+ ]
+}

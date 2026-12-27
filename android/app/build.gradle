@@ -1,0 +1,77 @@
+apply plugin: 'com.android.application'
+
+// Zählt bei jedem Bau auf GitHub hoch. Google Play verlangt für jede Fassung eine größere Zahl
+def bauNummer = (System.getenv("BAU_NUMMER") ?: "1").toInteger()
+def fassung = new groovy.json.JsonSlurper().parse(rootProject.file("../package.json")).version
+
+// Der Schlüssel für den Store liegt nur in den GitHub-Secrets, nie im Projekt
+def storeSchluessel = System.getenv("SCHLUESSEL_DATEI")
+
+android {
+    namespace = "de.nyala.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "de.nyala.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode bauNummer
+        versionName fassung
+        aaptOptions {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    signingConfigs {
+        // Nur für Test-Apps. Dieser Schlüssel ist öffentlich und darf nie für den Store benutzt werden
+        probe {
+            storeFile file("probe.keystore")
+            storePassword "nyala-probe"
+            keyAlias "probe"
+            keyPassword "nyala-probe"
+        }
+        store {
+            if (storeSchluessel) {
+                storeFile file(storeSchluessel)
+                storePassword System.getenv("SCHLUESSEL_PASSWORT")
+                keyAlias System.getenv("SCHLUESSEL_NAME")
+                keyPassword System.getenv("SCHLUESSEL_PASSWORT")
+            }
+        }
+    }
+
+    buildTypes {
+        // „Nyala Test“ steht neben der echten App und teilt keine Daten mit ihr
+        debug {
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+            debuggable false
+            signingConfig signingConfigs.probe
+        }
+        release {
+            minifyEnabled false
+            if (storeSchluessel) signingConfig signingConfigs.store
+        }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.activity:activity:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

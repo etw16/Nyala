@@ -1,0 +1,22 @@
+{
+  "appId": "de.nyala.app",
+  "appName": "Nyala",
+  "webDir": "www",
+  "backgroundColor": "#0C1112",
+  "loggingBehavior": "none",
+  "android": {
+    "minWebViewVersion": 111,
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "errorPath": "veraltet.html"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
+  }
+}

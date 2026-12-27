@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/nacht</item>
+        <item name="colorPrimaryDark">@color/nacht</item>
+        <item name="colorAccent">@color/licht</item>
+        <item name="android:windowBackground">@color/nacht</item>
+    </style>
+
+    <!-- Diesen Namen erwartet Capacitor -->
+    <style name="AppTheme.NoActionBar" parent="AppTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- Startbild: dieselbe Farbe wie die erste Seite, in der Mitte die Lampe -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/nacht</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_start</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

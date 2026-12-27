@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+# wird gebaut
+www/app-*.js
+www/index.html
+www/nativ.js
+www/veraltet.html
+*.jks
+schluessel*
+.DS_Store

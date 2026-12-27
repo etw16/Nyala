@@ -1,0 +1,19 @@
+{
+  "name": "nyala",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Nyala: Challenge-App für Android. Ohne Konto, ohne Werbung, Daten nur auf dem Smartphone.",
+  "scripts": {
+    "pruefen": "node tests/regression.cjs www",
+    "bauen": "python3 tools/build_sprachen.py",
+    "android": "npm run bauen && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2"
+  }
+}

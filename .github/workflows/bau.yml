@@ -1,0 +1,98 @@
+name: Nyala bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      store:
+        description: 'Auch die Datei für den Play Store bauen (braucht die Secrets)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  bau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BAU_NUMMER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Fünf Sprachen bauen und in das Android-Projekt übernehmen
+        run: |
+          npm ci
+          npm run android
+      - name: Wochenlogik, Sicherung und Erinnerungen in allen fünf Sprachen prüfen
+        run: node tests/regression.cjs www
+      - name: Test-App bauen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Nyala-Test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nyala-Test
+          path: Nyala-Test.apk
+          if-no-files-found: error
+      - name: Datei für den Play Store bauen
+        if: ${{ inputs.store }}
+        working-directory: android
+        env:
+          SCHLUESSEL_BASE64: ${{ secrets.SCHLUESSEL_BASE64 }}
+          SCHLUESSEL_PASSWORT: ${{ secrets.SCHLUESSEL_PASSWORT }}
+          SCHLUESSEL_NAME: ${{ secrets.SCHLUESSEL_NAME }}
+        run: |
+          test -n "$SCHLUESSEL_BASE64" || { echo "Das Secret SCHLUESSEL_BASE64 fehlt"; exit 1; }
+          export SCHLUESSEL_DATEI="$RUNNER_TEMP/store.jks"
+          echo "$SCHLUESSEL_BASE64" | base64 -d > "$SCHLUESSEL_DATEI"
+          ./gradlew --no-daemon bundleRelease
+          rm -f "$SCHLUESSEL_DATEI"
+          cp app/build/outputs/bundle/release/app-release.aab ../Nyala.aab
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.store }}
+        with:
+          name: Nyala-Play-Store
+          path: Nyala.aab
+          if-no-files-found: error
+
+  # Startet die App auf einem simulierten Smartphone, prüft auf Abstürze und legt Bilder ab
+  probelauf:
+    needs: bau
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nyala-Test
+      - name: Schnellen Emulator erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: bash tools/probelauf.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Probelauf
+          path: probelauf/
