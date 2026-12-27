@@ -186,7 +186,7 @@ def sicherung():
 
 
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); tipp(r'Turn on photos', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
+    neuesHeute(); tipp(r'^Body$'); time.sleep(1); print('   Knopf', finde(r'Turn on photos', 6)); tipp(r'Turn on photos', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
     if not finde(r'first photo', 3):
         if not finde(r'^Photo', 2): tipp(r'^Check-ins', 4)
         print('   zu sehen:', texte()); zurueck(); tipp(r'^Body$', 4)
@@ -221,8 +221,8 @@ def verweigert():
 def grosseSchrift():
     heim(); sh('settings put system font_scale 1.0'); starten(); neuesHeute()
     nav = lambda: [kasten(n) for n in baum() if name(n) in ('Today', 'History', 'Body', 'More')]
-    bild('schrift-100'); sh('settings put system font_scale 2.0'); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(5); bild('schrift-200')
-    k = sorted(nav()); ok('Vier Reiter, nichts überlagert', len({tuple(x) for x in k}) >= 4 and all(a[2] <= b[0] + 6 or a[:1] == b[:1] or b[2] <= a[2] for a, b in zip(k, k[1:])), k)
+    bild('schrift-100'); sh('settings put system font_scale 2.0'); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(5); finde(r'^More$', 15); bild('schrift-200')
+    k = sorted(nav()); print('   Leiste', k, [(name(n), kasten(n)) for n in baum()][-14:]); ok('Vier Reiter, nichts überlagert', len({tuple(x) for x in k}) >= 4 and all(a[2] <= b[0] + 6 or a[:1] == b[:1] or b[2] <= a[2] for a, b in zip(k, k[1:])), k)
     ok('Vorhaben erreichbar', finde(r'Workout.*this week', 8), texte())
     tipp(r'^More$'); time.sleep(1); bild('mehr-200'); tipp(r'^About Nyala', rolle=True); bild('ueber-200'); tipp(r'^Story', 5); time.sleep(1); bild('geschichte-200')
     ok('Geschichte offen', finde(r'The Caretaker', 6), texte()); sh('settings put system font_scale 1.0')
@@ -238,15 +238,15 @@ def geschuetzt():
 def netzAus(): sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
 
 
-subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--break-system-packages', 'pillow'], capture_output=True)
 adb('root'); time.sleep(3); adb('wait-for-device'); adb('logcat', '-c')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt), ('Verweigerte Erlaubnis', verweigert)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
+teil('Verweigerte Erlaubnis', verweigert)
 log += adb('logcat', '-d', t=120)
 open(f'{O}/protokoll.txt', 'w').write(log)
 ok('Kein Absturz', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + r'|ANR in ' + re.escape(A), log))
