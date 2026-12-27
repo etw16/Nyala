@@ -1,0 +1,236 @@
+"""Bedient Nyala auf einem simulierten Android wie ein Mensch und prüft, was nur dort zu prüfen ist.
+Läuft auf GitHub (siehe .github/workflows/bau.yml). Die App ist dort englisch, das Netz ist aus."""
+import json, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+A = 'de.nyala.app.test'
+START = A + '/de.nyala.app.MainActivity'
+O = 'probelauf'
+os.makedirs(O, exist_ok=True)
+gut, schlecht, nr = 0, [], 0
+
+
+def adb(*a, t=60):
+    try:
+        return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout.decode('utf8', 'replace')
+    except subprocess.TimeoutExpired:
+        return ''
+
+
+sh = lambda c, t=60: adb('shell', c, t=t)
+
+
+def bild(name):
+    global nr
+    nr += 1
+    with open(f'{O}/{nr:02d}-{name}.png', 'wb') as f:
+        f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+
+
+def baum():
+    for _ in range(4):
+        sh('uiautomator dump /sdcard/u.xml')
+        x = adb('exec-out', 'cat', '/sdcard/u.xml')
+        try:
+            return list(ET.fromstring(x[x.index('<?xml'):]).iter('node'))
+        except (ValueError, ET.ParseError):
+            time.sleep(1)
+    return []
+
+
+name = lambda n: ' '.join((n.get('text') or '', n.get('content-desc') or '')).strip()
+kasten = lambda n: [int(z) for z in re.findall(r'\d+', n.get('bounds'))]
+texte = lambda: [name(n) for n in baum() if name(n)]
+
+
+def finde(muster, warte=12, rolle=False):
+    ende = time.time() + warte
+    while True:
+        for n in baum():
+            x0, y0, x1, y1 = kasten(n)
+            if re.search(muster, name(n), re.I | re.S) and x1 - x0 > 4 and y1 - y0 > 4:
+                return n
+        if time.time() > ende:
+            return None
+        if rolle:
+            sh('input swipe 500 1500 500 900 300')
+        time.sleep(1)
+
+
+def tipp(muster, warte=12, rolle=False, pause=1.2):
+    n = finde(muster, warte, rolle)
+    if n is None:
+        print('   nicht gefunden:', muster, '| zu sehen:', texte()[:30])
+        return False
+    x0, y0, x1, y1 = kasten(n)
+    sh(f'input tap {(x0 + x1) // 2} {(y0 + y1) // 2}')
+    time.sleep(pause)
+    return True
+
+
+def ok(was, bedingung, mehr=''):
+    global gut
+    if bedingung:
+        gut += 1
+        print('OK  ', was, flush=True)
+    else:
+        schlecht.append(was)
+        print('FEHL', was, str(mehr)[:600], flush=True)
+        bild('FEHL')
+
+
+def teil(was, f):
+    """Ein Abschnitt darf scheitern, ohne die anderen mitzureißen"""
+    print('---', was, flush=True)
+    try:
+        f()
+    except Exception as e:
+        ok(was, False, repr(e))
+
+
+zurueck = lambda: (sh('input keyevent KEYCODE_BACK'), time.sleep(1))
+def starten(): sh(f'am start -W -n {START}'); time.sleep(4)
+def heim(): sh('input keyevent KEYCODE_HOME'); time.sleep(1.5)
+def uhr(z): sh(f'date {z}'); time.sleep(2)
+wecker = lambda: [l.strip() for l in sh('dumpsys alarm').split('\n') if A in l and 'TERMIN' in l]
+def nachrichten():
+    d = sh('dumpsys notification --noredact')
+    return [b for b in re.split(r'NotificationRecord\(', d)[1:] if A in b[:200]]
+def neuesHeute():
+    for _ in range(5):
+        if finde(r'^Today$', 1) and not finde(r'^(Back|Cancel)$', 0): break
+        zurueck()
+    tipp(r'^Today$', 4)
+
+
+def einrichten():
+    sh(f'am start -W -n {START}'); time.sleep(1); bild('start'); time.sleep(6); bild('startseite')
+    ok('Startseite steht', finde(r'Choose a place', 25), texte())
+    for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
+    ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('heute')
+    ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
+
+
+def abhaken():
+    ok('Abhaken', tipp(r'Workout.*this week 0 of') and finde(r'Workout.*this week 1 of', 6), texte())
+    sh(f'am force-stop {A}'); starten(); time.sleep(3)
+    ok('Häkchen nach hartem Beenden noch da', finde(r'Workout.*this week 1 of', 15), texte()); bild('nach-neustart')
+
+
+def zurueckTaste():
+    tipp(r'^More$'); tipp(r'^Settings'); ok('Einstellungen offen', finde(r'Reminders', 6), texte())
+    zurueck(); ok('Zurück schließt nur die Seite', finde(r'^More$', 5) and finde(r'^Settings', 3), texte())
+    zurueck(); ok('Zurück führt zu Heute', finde(r'Workout.*this week', 6), texte())
+    zurueck(); ok('Danach geht die App in den Hintergrund', A not in sh('dumpsys activity activities | grep -m1 topResumedActivity')); starten()
+
+
+def erinnerungen():
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders'); tipp(r'^In the evening')
+    ok('Android fragt nach der Erlaubnis', finde(r'Allow .*send you notifications', 10), texte()); bild('erlaubnis')
+    tipp(r'^Allow$'); time.sleep(2); bild('erinnerungen'); zurueck(); zurueck(); time.sleep(2)
+    ok('Wecker ist gestellt', wecker(), sh('dumpsys alarm | grep -i nyala | head -5'))
+    heim(); sh(f'am kill {A}'); time.sleep(1); ok('App ist beendet', not sh(f'pidof {A}').strip())
+    uhr('122919592026.30')
+    n = []
+    for _ in range(40):
+        n = nachrichten()
+        if n: break
+        time.sleep(8)
+    ok('Erinnerung kommt bei beendeter App', n, (sh('date'), wecker()))
+    if not n: return
+    ok('Zwei Knöpfe zum Abhaken', 'Workout' in n[0] and 'No alcohol' in n[0], n[0][:900])
+    ok('Auf dem Sperrbildschirm ohne Namen', re.search(r'vis=PRIVATE', n[0]) and 'publicVersion' in n[0], n[0][:900])
+    sh('cmd statusbar expand-notifications'); time.sleep(3); bild('nachricht')
+    if not finde(r'^No alcohol$', 3): tipp(r'^Expand$', 4)
+    ok('Abhaken in der Nachricht', tipp(r'^No alcohol$', 8), texte()); time.sleep(2); bild('nachricht-abgehakt')
+    ok('Nachricht bestätigt das Häkchen', finde(r'Ticked off: No alcohol', 6), texte())
+    sh('cmd statusbar collapse'); starten(); time.sleep(3); bild('nach-nachricht')
+    ok('Häkchen aus der Nachricht zählt', finde(r'No alcohol.*this week 1 of', 15), texte())
+    heim(); starten(); ok('Es zählt nur einmal', finde(r'No alcohol.*this week 1 of', 10), texte())
+    ok('Nachricht ist weggeräumt', not nachrichten())
+
+
+def sicherung():
+    neuesHeute(); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True); bild('daten')
+    tipp(r'^(Back up|Export|Save).*file', 6) or tipp(r'file', 4); tipp(r'^Save backup file$', 8); time.sleep(2); bild('ablageort')
+    ok('Android fragt nach dem Ort', tipp(r'^SAVE$', 15), texte()); time.sleep(4)
+    f = sh('ls /sdcard/Download/').split()
+    ok('Datei liegt im Ordner', any('nyala' in x for x in f), f)
+    j = [x for x in f if 'nyala' in x]
+    if not j: return
+    try: d = json.loads(adb('exec-out', 'cat', '/sdcard/Download/' + j[0]))
+    except ValueError as e: d = None; print(e)
+    ok('Sicherung ist lesbar und vollständig', d and len(d['S']['goals']) == 2 and len(d['S']['log']) >= 2, d and d['S'].get('log'))
+    neuesHeute(); tipp(r'^No alcohol.*this week', 6); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True)
+    tipp(r'Replaces', 6); time.sleep(3); bild('auswahl')
+    ok('Sicherung auswählbar', tipp(r'^nyala', 15), texte()); time.sleep(2); bild('ersetzen')
+    ok('Nachfrage vor dem Ersetzen', tipp(r'^Replace data$', 10), texte()); ok('Sicherung wiederhergestellt', finde(r'Backup restored', 10), texte())
+    neuesHeute(); ok('Stand wie in der Datei', finde(r'No alcohol.*this week 1 of', 8), texte())
+
+
+def kamera():
+    neuesHeute(); tipp(r'^Body$'); tipp(r'Turn on photos', 6); tipp(r'^Body$', 3); time.sleep(1); bild('koerper')
+    if not finde(r'first photo', 4): print('   zu sehen:', texte()); tipp(r'^(Check-ins|Turn on)', 3); zurueck(); tipp(r'^Body$', 4)
+    tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
+    aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
+    ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
+    ok('Im Hintergrund ist die Kamera aus', not aktiv()); starten(); time.sleep(3)
+    ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv())
+
+
+def neustart():
+    neuesHeute(); heim(); adb('reboot'); time.sleep(20)
+    adb('wait-for-device', t=240)
+    for _ in range(60):
+        if sh('getprop sys.boot_completed').strip() == '1': break
+        time.sleep(3)
+    for _ in range(20):
+        time.sleep(4)
+        if wecker(): break
+    ok('Wecker steht nach dem Neustart des Geräts wieder', wecker(), sh('dumpsys alarm | grep -i nyala | head'))
+    sh('input keyevent 82'); netzAus(); starten(); time.sleep(5); ok('Daten nach dem Neustart da', finde(r'Workout.*this week', 25), texte())
+
+
+def verweigert():
+    neuesHeute(); heim(); sh(f'pm revoke {A} android.permission.POST_NOTIFICATIONS'); time.sleep(1); starten(); time.sleep(3)
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders'); tipp(r'^In the evening'); tipp(r'^In the evening')
+    ok('Ablehnen möglich', tipp(r'^Don.t allow$', 10), texte()); time.sleep(1); bild('verweigert')
+    ok('Hinweis statt stillem Einschalten', finde(r'turned off|switched off|not allowed|off for', 6), texte())
+
+
+def grosseSchrift():
+    heim(); sh('settings put system font_scale 1.0'); starten(); neuesHeute(); h = lambda: (lambda k: k[3] - k[1])(kasten(finde(r'^Woche|Workout.*this week', 8)))
+    nav = lambda: [kasten(n) for n in baum() if name(n) in ('Today', 'History', 'Body', 'More')]
+    bild('schrift-100'); sh('settings put system font_scale 2.0'); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(5); bild('schrift-200')
+    k = sorted(nav()); ok('Vier Reiter, nichts überlagert', len({tuple(x) for x in k}) >= 4 and all(a[2] <= b[0] + 6 or a[:1] == b[:1] or b[2] <= a[2] for a, b in zip(k, k[1:])), k)
+    ok('Vorhaben erreichbar', finde(r'Workout.*this week', 8), texte())
+    tipp(r'^More$'); time.sleep(1); bild('mehr-200'); tipp(r'^About Nyala', rolle=True); bild('ueber-200'); tipp(r'^Story', 5); time.sleep(1); bild('geschichte-200')
+    ok('Geschichte offen', finde(r'The Caretaker', 6), texte()); sh('settings put system font_scale 1.0')
+
+
+def geschuetzt():
+    d = sh(f'dumpsys package {A}')
+    r = sorted(set(re.findall(r'android\.permission\.[A-Z_]+', d.split('requested permissions:')[1].split('install permissions:')[0])))
+    ok('Nur die erklärten Berechtigungen', set(r) <= {'android.permission.' + x for x in ('INTERNET', 'CAMERA', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE', 'USE_BIOMETRIC')}, r)
+    print('   ', r); ok('Keine Datensicherung durch Google', 'ALLOW_BACKUP' not in d, re.findall(r'(?:pkgFlags|flags)=\[.*?\]', d))
+
+
+def netzAus(): sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
+
+
+adb('root'); time.sleep(3); adb('wait-for-device'); adb('logcat', '-c')
+print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
+print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
+netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt), ('Verweigerte Erlaubnis', verweigert)):
+    teil(was, f)
+log = adb('logcat', '-d', t=120)
+teil('Neustart', neustart)
+log += adb('logcat', '-d', t=120)
+open(f'{O}/protokoll.txt', 'w').write(log)
+ok('Kein Absturz', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + r'|ANR in ' + re.escape(A), log))
+fehler = [l for l in log.split('\n') if 'chromium' in l and re.search(r'Uncaught|Refused to|ERROR:CONSOLE', l)]
+ok('Keine Fehler in der Web-App', not fehler, fehler[:6])
+print(f'{gut} OK, {len(schlecht)} FEHL', schlecht)
+sys.exit(1 if schlecht else 0)
