@@ -49,7 +49,7 @@ def finde(muster, warte=12, rolle=False):
         for n in baum():
             x0, y0, x1, y1 = kasten(n)
             if re.search(muster, name(n), re.I | re.S) and x1 - x0 > 4 and y1 - y0 > 4:
-                return n
+                return [x0, y0, x1, y1]
         if time.time() > ende:
             return None
         if rolle:
@@ -62,7 +62,7 @@ def tipp(muster, warte=12, rolle=False, pause=1.2):
     if n is None:
         print('   nicht gefunden:', muster, '| zu sehen:', texte()[:30])
         return False
-    x0, y0, x1, y1 = kasten(n)
+    x0, y0, x1, y1 = n
     sh(f'input tap {(x0 + x1) // 2} {(y0 + y1) // 2}')
     time.sleep(pause)
     return True
@@ -82,6 +82,8 @@ def ok(was, bedingung, mehr=''):
 def teil(was, f):
     """Ein Abschnitt darf scheitern, ohne die anderen mitzureißen"""
     print('---', was, flush=True)
+    if adb('get-state').strip() != 'device':
+        print('Der Emulator ist weg. Das sagt nichts über die App'); print(f'{gut} OK, {len(schlecht)} FEHL', schlecht); os._exit(3)
     try:
         f()
     except Exception as e:
@@ -200,7 +202,7 @@ def verweigert():
 
 
 def grosseSchrift():
-    heim(); sh('settings put system font_scale 1.0'); starten(); neuesHeute(); h = lambda: (lambda k: k[3] - k[1])(kasten(finde(r'^Woche|Workout.*this week', 8)))
+    heim(); sh('settings put system font_scale 1.0'); starten(); neuesHeute()
     nav = lambda: [kasten(n) for n in baum() if name(n) in ('Today', 'History', 'Body', 'More')]
     bild('schrift-100'); sh('settings put system font_scale 2.0'); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(5); bild('schrift-200')
     k = sorted(nav()); ok('Vier Reiter, nichts überlagert', len({tuple(x) for x in k}) >= 4 and all(a[2] <= b[0] + 6 or a[:1] == b[:1] or b[2] <= a[2] for a, b in zip(k, k[1:])), k)
