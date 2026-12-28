@@ -68,6 +68,29 @@ final class Film {
         ebenen.add(name);
     }
 
+    /** Nyala weitergeben: ein fertiges Bild statt eines Films. Danach gelten dieselben Wege zum Speichern und Teilen */
+    synchronized void bild(byte[] d) throws IOException {
+        if (d.length > GROSS || d.length < 1000 || (d[0] & 0xFF) != 0xFF || (d[1] & 0xFF) != 0xD8) throw new IOException("Bild");
+        halt();
+        File o = new File(k.getCacheDir(), "film/" + UUID.randomUUID());
+        if (!o.mkdirs()) throw new IOException("Ordner");
+        ordner = o;
+        File z = new File(o, "bild.jpg");
+        try (OutputStream a = new FileOutputStream(z)) {
+            a.write(d);
+        }
+        fertig = z;
+    }
+
+    /** Bild oder Film, abgelesen am Namen */
+    static boolean istBild(String name) {
+        return name.endsWith(".jpg");
+    }
+
+    static String art(String name) {
+        return istBild(name) ? "image/jpeg" : "video/mp4";
+    }
+
     /** Läuft auf dem Arbeitsfaden. Gibt die Datei zurück oder wirft */
     File baue(int nr, JSONArray bilder, int w, int h, int fps, IntConsumer weiter) throws Exception {
         File o;
@@ -122,17 +145,17 @@ final class Film {
         File f = datei();
         ContentResolver r = k.getContentResolver();
         ContentValues v = new ContentValues();
-        v.put(MediaStore.Video.Media.DISPLAY_NAME, name);
-        v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
-        v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Nyala");
-        v.put(MediaStore.Video.Media.IS_PENDING, 1);
-        Uri u = r.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, art(name));
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, (istBild(name) ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_MOVIES) + "/Nyala");
+        v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri u = r.insert(istBild(name) ? MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
         if (u == null) throw new IOException("Galerie");
         Erinnerung.ablage(k).edit().putString("halb", u.toString()).commit();
         try {
             kopiere(f, u);
             ContentValues fertigWerte = new ContentValues();
-            fertigWerte.put(MediaStore.Video.Media.IS_PENDING, 0);
+            fertigWerte.put(MediaStore.MediaColumns.IS_PENDING, 0);
             if (r.update(u, fertigWerte, null, null) < 1) throw new IOException("Galerie");
         } catch (Exception e) {
             try {
@@ -183,7 +206,7 @@ final class Film {
         if (z.length() != f.length()) throw new IOException("unvollständig");
         Uri u = FileProvider.getUriForFile(k, k.getPackageName() + ".fileprovider", z);
         Intent s = new Intent(Intent.ACTION_SEND)
-            .setType("video/mp4")
+            .setType(art(name))
             .putExtra(Intent.EXTRA_STREAM, u)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         s.setClipData(ClipData.newRawUri("Nyala", u));
@@ -203,6 +226,6 @@ final class Film {
 
     /** Der Name kommt aus der App und enthält nie eigene Texte. Zur Sicherheit wird er trotzdem geprüft */
     static String name(String n) {
-        return n != null && n.matches("Nyala-[A-Za-z]{3,20}-\\d{4}-\\d{2}-\\d{2}\\.mp4") ? n : "Nyala-Film.mp4";
+        return n != null && n.matches("Nyala-[A-Za-z]{3,20}-\\d{4}-\\d{2}-\\d{2}\\.(mp4|jpg)") ? n : "Nyala-Film.mp4";
     }
 }

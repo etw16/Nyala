@@ -365,7 +365,7 @@ public class NyalaPlugin extends Plugin {
             draussen = true;
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("video/mp4")
+                .setType(Film.art(name))
                 .putExtra(Intent.EXTRA_TITLE, name);
             getActivity().runOnUiThread(() -> {
                 try {
@@ -397,6 +397,41 @@ public class NyalaPlugin extends Plugin {
                     // Nicht jeder Speicherort erlaubt das Löschen
                 }
                 call.reject("film");
+            }
+        });
+    }
+
+    /* Nyala weitergeben */
+
+    @PluginMethod
+    public void bildNeu(PluginCall call) {
+        film.arbeit.execute(() -> {
+            try {
+                film.bild(Base64.decode(call.getString("d", ""), Base64.DEFAULT));
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("bild");
+            }
+        });
+    }
+
+    /** Nur Text: der feste Satz und die Adresse im Play Store */
+    @PluginMethod
+    public void textTeilen(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text.isEmpty() || text.length() > 500) {
+            call.reject("text");
+            return;
+        }
+        Intent i = Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null);
+        getActivity().runOnUiThread(() -> {
+            try {
+                draussen = true;
+                getActivity().startActivity(i);
+                call.resolve();
+            } catch (Exception e) {
+                draussen = false;
+                call.reject("text");
             }
         });
     }

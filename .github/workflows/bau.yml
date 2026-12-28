@@ -122,6 +122,7 @@ jobs:
           - { api: 35, teil: c, orte: 'strand,rooftop' }
           - { api: 36, teil: d, orte: 'berge' }
           - { api: 35, teil: e, orte: 'grenzen' }
+          - { api: 36, teil: f, orte: 'weiter' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

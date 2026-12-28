@@ -4,7 +4,7 @@ import base64, io, json, os, re, subprocess, sys, time
 
 A = 'de.nyala.app.test'
 O = 'filme'
-ORTE = [] if sys.argv[1] == 'grenzen' else sys.argv[1].split(',')
+ORTE = [] if sys.argv[1] in ('grenzen', 'weiter') else sys.argv[1].split(',')
 os.makedirs(O, exist_ok=True)
 gut, schlecht = 0, []
 
@@ -111,8 +111,8 @@ def oeffne(art):
     if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
 
 
-def baue(name, soll):
-    t = time.time(); tipp('filmbau')
+def baue(name, soll, start='filmbau'):
+    t = time.time(); tipp(start)
     p = js("new Promise(r=>{const l=[],t=setInterval(()=>{const b=document.querySelector('.fbalken');if(b)l.push(+b.getAttribute('aria-valuenow'));const v=document.querySelector('.fbox video'),e=document.querySelector('.filmw .err');if(v||e?.textContent){clearInterval(t);r({l:[...new Set(l)],src:v?.src,fehl:e?.textContent})}},100)})")
     if not p.get('src'):
         ok(name + ': gebaut', False, p); print(sh('logcat -d -s NyalaFilm MediaCodec CCodec ACodec | tail -20')); return None
@@ -176,7 +176,45 @@ try:
                 tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
                 tipp('filmteil'); time.sleep(1); bild('hinweis'); f = sh('dumpsys window windows | grep -i -c "SECURE"'); ok('Persönliche Vorschau ist in der App-Übersicht verborgen', int(f.strip() or 0) > 0, f)
-    if not ORTE:
+    if sys.argv[1] == 'weiter':
+        # Nyala weitergeben: jeder Ort, jede Sprache, Bild, Film und Text. Eingetragen sind private Angaben, die nirgends auftauchen dürfen
+        vorn = lambda: 'MainActivity' in sh('dumpsys activity activities | grep -m1 topResumedActivity')
+        def zurueck():
+            for _ in range(5):
+                if vorn(): return True
+                sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+            return vorn()
+        waehler = lambda: re.search(r'[Cc]hooser|intentresolver', sh('dumpsys activity activities | grep -m3 -i "resumed"'))
+        WE = ('sporthalle', 'wellness', 'wald', 'laufbahn', 'strand', 'rooftop', 'berge')
+        for l, ort in zip(('de', 'de', 'de', 'en', 'fr', 'es', 'it'), WE):
+            lade(daten('sporthalle', False), l); stand = js("localStorage['challenge-v1']")
+            if ort == 'sporthalle': tipp('view', 'menu') or aktion('view', 'menu'); time.sleep(1.5); bild('w-mehr')
+            aktion('weitergeben'); time.sleep(1)
+            if ort == 'sporthalle':
+                bild('w-seite'); ok('Link ist gesperrt, solange es keine Store-Seite gibt', js("document.querySelector('[data-a=wglink]').disabled"))
+            else: tipp('wgort'); time.sleep(.5); tipp('wgwahl', ort); time.sleep(.5)
+            tipp('wgbild'); ok(f'{l} {ort}: Bild steht', bis("document.querySelector('.fbox img')?.naturalWidth===1080", 60)); time.sleep(1)
+            if ort in ('sporthalle', 'strand'): bild(f'w-bild-{l}')
+            tipp('wgsave'); ok(f'{l} {ort}: Bild gespeichert', bis("document.querySelector('.fstand')?.textContent.length>3", 60) and js("!document.querySelector('.err')"), text())
+            n = sh('ls -t /sdcard/Pictures/Nyala').split('\n')[0].strip(); d = adb('exec-out', 'cat', f"'/sdcard/Pictures/Nyala/{n}'"); open(f'{O}/bild-{ort}-{l}.jpg', 'wb').write(d)
+            try:
+                from PIL import Image
+                i = Image.open(io.BytesIO(d)); ok(f'{l} {ort}: JPG in der Galerie, 1080 × 1920', i.size == (1080, 1920) and i.format == 'JPEG' and n.startswith('Nyala-Einladung-'), (i.size, n)); ok(f'{l} {ort}: gespeicherte Datei gleicht der Vorschau', len(d) == js("fetch(document.querySelector('.fbox img').src).then(r=>r.blob()).then(b=>b.size)"))
+            except Exception as e: ok(f'{l} {ort}: JPG lesbar', False, repr(e))
+            if ort == 'sporthalle':
+                tipp('wgteil'); time.sleep(4); bild('w-teilen-bild'); ok('Android zeigt die Auswahl für das Bild', waehler()); ok('Zurück in der Vorschau ohne Erfolgsmeldung', zurueck() and js("!!document.querySelector('.fbox img')&&!document.querySelector('.fstand').textContent"), text())
+                js("NATIVE.textTeilen('Nyala Probe').then(()=>1)"); time.sleep(4); bild('w-teilen-text'); ok('Android zeigt die Auswahl für Text', waehler()); zurueck()
+            aktion('back'); time.sleep(.6)
+            z = baue(f'weiter-{ort}-{l}', 13, 'wgfilm')
+            if ort in ('sporthalle', 'strand'): time.sleep(5); bild(f'w-film-{l}')
+            if z and ort == 'sporthalle':
+                tipp('wgsave'); ok('Film gespeichert', bis("document.querySelector('.fstand')?.textContent.includes('Film gespeichert')", 60), text()); ok('Film liegt in der Galerie', 'Nyala-Einladung-' in sh('ls /sdcard/Movies/Nyala'))
+                tipp('wgteil'); time.sleep(4); ok('Android zeigt die Auswahl für den Film', waehler()); ok('Film-Vorschau bleibt', zurueck() and js("!!document.querySelector('.fbox video')"))
+            aktion('back'); time.sleep(1); ok(f'{l} {ort}: Challenge unverändert', js("localStorage['challenge-v1']") == stand); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok(f'{l} {ort}: Zwischenspeicher leer', not n.strip(), n)
+        sh('wm size 720x1280'); sh('wm density 320'); time.sleep(4); verbinde()
+        lade(daten('sporthalle', False), 'fr'); aktion('view', 'menu'); time.sleep(1.5); js("document.querySelector('[data-a=weitergeben]').scrollIntoView({block:'center'})"); time.sleep(1); bild('w-klein-mehr'); aktion('weitergeben'); time.sleep(1); bild('w-klein-seite'); tipp('wgbild'); bis("!!document.querySelector('.fbox img')", 60); time.sleep(1); bild('w-klein-bild'); aktion('back'); time.sleep(.5); baue('weiter-klein', 13, 'wgfilm'); time.sleep(2); bild('w-klein-film')
+        sh('wm size reset'); sh('wm density reset')
+    elif not ORTE:
         # Grenzfälle: fünf Sprachen, alles eingeschaltet, Fotos, fünf Vorhaben, schwierige Texte, kleiner Film
         def fotos():
             js("(async()=>{const d=await new Promise(o=>{const r=indexedDB.open('challenge-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>o(r.result)});for(const [i,t,c] of [[1,'2026-10-06','#8a6'],[2,'2026-12-20','#68a']]){const k=document.createElement('canvas');k.width=900;k.height=1200;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,900,1200);x.fillStyle='#fff';x.font='200px sans-serif';x.fillText('Bild '+i,180,640);const b=await new Promise(r=>k.toBlob(r,'image/jpeg',.9));await new Promise(o=>{const q=d.transaction('f','readwrite');q.objectStore('f').put({id:'p'+i,date:t,at:i,blob:b});q.oncomplete=o})}d.close()})()")

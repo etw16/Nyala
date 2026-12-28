@@ -95,8 +95,34 @@ async function plan(d){
     dreh(warm,.38+.62*ko,mx-kb/2,Math.min(-60,py),kb,ly+4*L.s*g-Math.min(-60,py));
     dreh(kg,li,lampeX-2*g,ly-2*g,...lh(L.kegel));dreh(kA,1,lampeX-2*g,ly-2*g,...lh(L.korbA));dreh(kB,ko,lampeX-2*g,ly-2*g,...lh(L.korbB));F.push(q);}
   return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef,mitte:{x:540,los,ende}};}
+/* ---------- Nyala weitergeben ---------- */
+/* Bild und Film zum Weitergeben, für alle gleich. d: {ort,bilder:[6 Pfade],fokus,saetze:[[a,b],[a,b]],claim:[a,b],fuss:[a,b?]}
+   nurBild: ein einziges Einzelbild, die feste Karte bei Licht 80. Sonst 13 Sekunden mit festem Licht und fester Einstellung */
+const BAND={sporthalle:.14,wellness:.23,wald:.22,laufbahn:.15,strand:.3,rooftop:.23,berge:.25};
+function ortMarke(m,fokus,band){const c=lw(W,H),x=c.getContext('2d'),s=Math.max(W/m.naturalWidth,H/m.naturalHeight),[fx,fy]=fokus.split(' ').map(v=>parseFloat(v)/100),w=m.naturalWidth*s,h=m.naturalHeight*s;
+  x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*fx,(H-h)*fy,w,h);for(const [y,z,st] of [[0,H,[[0,.28],[.22,.13],[.38,.13],[.56,.37],[.74,.56],[1,.6]]],[640,1320,[[0,0],[.4,band],[.65,band],[1,0]]]]){const g=x.createLinearGradient(0,y,0,z);for(const [p,a] of st)g.addColorStop(p,`rgba(6,8,9,${a})`);x.fillStyle=g;x.fillRect(0,y,W,z-y);}return c;}
+async function marke(d,nurBild){
+  await schriften();const E=[],fuege=(c,art)=>{E.push({c,art});return E.length-1;},T=[],pruef=[],DAUER=13,LOS=8.55,HF=px=>`550 ${px}px Hanken,"Noto Sans",sans-serif`;
+  const orte=[];for(const i of nurBild?[4]:[0,1,2,3,4,5])orte.push(fuege(ortMarke(await bildLaden(d.bilder[i]),d.fokus,BAND[d.ort]??.2),'jpg'));
+  /* Zusammengehörige Zeilen haben immer dieselbe Größe */
+  const gleich=(l,f,px,max)=>{while(px>38&&Math.max(...l.map(t=>breite(t,f(px))))>max)px-=2;return px;};
+  const setz=(t,f,px,farbe,links,grund,von,bis,weg,blur,deck)=>{const b=breite(t,f(px)),x0=links??540-b/2,c=lw(b+60,px*1.5+40),x=c.getContext('2d');x.font=f(px);x.fillStyle=farbe;x.shadowColor=`rgba(5,8,9,${deck})`;x.shadowBlur=blur;x.fillText(t,30,20+px*.95);pruef.push({t,x0,x1:x0+b,y0:grund-px*.82,y1:grund+px*.25,px,von,bis});T.push({b:fuege(c,'png'),x:x0-30,y:grund-20-px*.95,w:c.width,h:c.height,von,bis,weg});};
+  if(!nurBild)d.saetze.forEach((l,i)=>{const px=gleich(l,M,83,BREIT),[von,bis]=[[2.1,5.25],[5.45,8.5]][i];l.forEach((t,k)=>setz(t,M,px,WARM,X0,1110+k*103,von,bis,.45,17,.72));});
+  const cp=gleich(d.claim,M,78,864),fp=gleich(d.fuss,HF,45,820);d.claim.forEach((t,i)=>setz(t,M,cp,WARM,null,946+i*96,9.65,1e9,.55,15,.65));d.fuss.forEach((t,i)=>setz(t,HF,fp,i?ZWEIT:WARM,null,1390+i*62,10,1e9,.55,15,.65));
+  const L=logo(),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(faecher(1),'png');
+  const kurve=(k,t)=>{for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1];},AN=[[0,0],[.26,0],[.32,.5],[.37,.34],[.42,.4],[.52,.1],[.62,.16],[.8,.88],[1,1]],stufe=[[.5,1.2],[1.8,1.4],[3.3,1.7],[5.3,1.7],[7.3,1.1]];
+  const F=[],N=nurBild?1:DAUER*FPS;for(let k=0;k<N;k++){const s=nurBild?DAUER:k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
+    let i=0,m=0;if(!nurBild)for(const [v,w] of stufe){const z=glatt((s-v)/w);if(z>=1)i++;else{m=z;break;}}
+    viereck(orte[i],1,0,0,W,H);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,0,W,H);
+    const p=glatt((s-LOS)/1.17);viereck(tief,(nurBild?.28:.35)*p,0,0,W,H);
+    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(752-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g,oy=ly+38*L.s*g,li=kurve(AN,s),kb=3.6*L.s*g;
+    viereck(fa,p,mx-600*g,oy-20*g,1200*g,640*g);
+    for(const e of T)viereck(e.b,Math.min(glatt((s-e.von)/e.weg),e.bis>1e8?1:glatt((e.bis-s)/e.weg)),e.x,e.y,e.w,e.h);
+    viereck(warm,.38+.62*li,mx-kb/2,0,kb,ly+4*L.s*g);viereck(worte,1,lx-L.ue*g,ly-L.ue*g,L.wort.width*g,L.wort.height*g);
+    for(const [b,a,c] of [[kg,li,L.kegel],[kA,1,L.korbA],[kB,li,L.korbB]])viereck(b,a,lampeX-2*g,ly-2*g,c.width*g,c.height*g);F.push(q);}
+  return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef};}
 /* Ein Einzelbild auf eine Leinwand zeichnen. Reihenfolge und Zahlen genau wie in Filmbau.java */
 function zeichne(x,p,k){const s=x.canvas.width/p.w;x.imageSmoothingQuality='high';for(const [b,a,m0,m1,m2,m3,e,f] of p.bilder[Math.min(p.n-1,Math.max(0,k))]){const c=p.ebenen[b].c;x.globalAlpha=a;x.setTransform(m0/c.width*s,m1/c.width*s,m2/c.height*s,m3/c.height*s,e*s,f*s);x.drawImage(c,0,0);}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
 const base64=(c,art)=>new Promise((ja,nein)=>c.toBlob(b=>{if(!b)return nein(new Error('Ebene'));const r=new FileReader();r.onload=()=>ja(String(r.result).split(',')[1]);r.onerror=nein;r.readAsDataURL(b);},art==='jpg'?'image/jpeg':'image/png',.94));
-window.Film={plan,schriften,zeichne,base64,satz,malbar,seg};
+window.Film={plan,marke,schriften,zeichne,base64,satz,malbar,seg};
 })();

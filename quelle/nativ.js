@@ -44,6 +44,9 @@
     /* false heißt: abgebrochen */
     filmSave:name=>ruf('filmSpeichern',{name}).then(r=>!!r.ok),
     filmTeilen:name=>ruf('filmTeilen',{name}),
+    /* Nyala weitergeben: ein fertiges JPG, danach speichern und teilen wie beim Film */
+    bild:async blob=>ruf('bildNeu',{d:await base64(blob)}),
+    textTeilen:text=>ruf('textTeilen',{text}),
     /* Die erste Seite steht */
     async bereit(){
       if(da)return;da=true;leise(ruf('bereit'));
