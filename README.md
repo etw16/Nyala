@@ -34,6 +34,8 @@ Der Schlüssel gehört nie in dieses Projekt. `probe.keystore` ist absichtlich �
 3. Unter **Settings → Secrets and variables → Actions** anlegen: `SCHLUESSEL_BASE64`, `SCHLUESSEL_PASSWORT`, `SCHLUESSEL_NAME` (hier `nyala`).
 4. **Actions → Nyala bauen → Run workflow**, Haken bei „Auch die Datei für den Play Store bauen“. Das Ergebnis heißt „Nyala-Play-Store“.
 
+Vor dem Bau, der wirklich öffentlich wird: in `quelle/app.html` die Adresse der Store-Seite in `STORE` eintragen und im Browser aufrufen. Solange `STORE` leer ist, bleibt „App-Link teilen“ gesperrt, und im Bild und Film zum Weitergeben fehlt „Im Google Play Store“.
+
 ## Berechtigungen
 
 | Berechtigung | Wofür |

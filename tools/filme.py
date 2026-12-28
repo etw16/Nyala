@@ -171,7 +171,10 @@ try:
                     z2 = re.findall(r'ActivityRecord\{[^\n]*' + re.escape(A) + r'[\s\S]*?state=(\w+)', sh('dumpsys activity activities'))
                     if 'STOPPED' in z2[:1]: break
                     time.sleep(1)
-                print('    Zustand', z2[:2]); time.sleep(2); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
+                for _ in range(40):
+                    if not sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null').strip(): break
+                    time.sleep(1)
+                print('    Zustand', z2[:2], 'gewartet', _, sh('dumpsys activity activities | grep -A2 -m2 "topResumed\\|Stopping"').strip()[:300]); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
                 ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Und die Datei auch', not n.strip(), n)
                 tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
@@ -235,7 +238,7 @@ try:
             if z and l == 'de':
                 tipp('filmteil'); time.sleep(1); t = text(); ok('Vor dem Teilen steht genau, was drin ist', 'Im Film: dein Name, deine Wochen, dein Ziel, deine Vorhaben, Messwerte, Fotos' in t, t); aktion('back'); time.sleep(.5)
                 tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', (lambda m: m and m[0] < 1 and m[1] < 1 and abs(m[2] - m[4]) < 2 and abs(m[3] - m[5]) < 2)(js("(()=>{const r=document.querySelector('.fbox.gross')?.getBoundingClientRect();return r&&[Math.abs(r.left),Math.abs(r.top),r.width,r.height,document.documentElement.clientWidth,document.documentElement.clientHeight]})()")), js("(()=>{const b=document.querySelector('.fbox'),r=b?.getBoundingClientRect();return [b?.className,r?.left,r?.top,r?.width,r?.height,innerWidth,innerHeight,visualViewport.height]})()")); bild('gross'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); ok('Zurück verkleinert, die Vorschau bleibt', js("!!document.querySelector('.fbox:not(.gross) video')"))
-        print('   ', sh(f'run-as {A} touch files/film-klein; run-as {A} ls -Z files').strip()[:300])
+        print('   ', sh(f"run-as {A} sh -c 'touch files/film-klein' 2>&1; ls -laZ /data/data/{A}/files 2>&1; run-as {A} id 2>&1").strip()[:900])
         lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); z = baue('klein-teilen', 28)
         b = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', z or ''], capture_output=True).stdout.decode().strip(); ok('Ausweg auf 720 × 1280 funktioniert', b == '720,1280', b)
         bild('klein')
