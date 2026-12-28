@@ -38,7 +38,7 @@ for z in rest.split('\n'):
 for z in rest.split('\n'):
     for m in de.finditer(z): print('Deutsch?',z[max(0,m.start()-40):m.end()+40]); fehler=1
 # Jeder sichtbare Text muss durch das Wörterbuch gegangen sein, auch wenn er in mehreren Sprachen gleich aussieht („Pause“)
-OK={'Deutsch','English','Español','Français','Italiano','ArrowUp','ArrowDown','Nyala','Maximilian Welter'}
+OK={'Enter','Deutsch','English','Español','Français','Italiano','ArrowUp','ArrowDown','Nyala','Maximilian Welter'}
 for r in (r"'([A-ZÄÖÜ][a-zäöüß]{2,}[^'\n]{0,80})'",r">([A-ZÄÖÜa-zäöüß][^<>{}$`=;()\0]*[a-zäöüß]{2,}[^<>{}$`=;()\0]*)<",r'(?:aria-label|alt|placeholder)="([A-ZÄÖÜa-z][^"\0{}$]+)"'):
     for m in re.findall(r,rest):
         if m.strip() not in OK and not re.search(r'\w\.\w',m): print('Sichtbarer Text ohne Übersetzung:',m[:90]); fehler=1

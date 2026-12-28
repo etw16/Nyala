@@ -209,7 +209,7 @@ def eingaben():
     time.sleep(1); ok('Vorhaben steht in der Liste', finde(r'Violin.*3 days a week', 6), texte()); neuesHeute()
     # Gewicht mit offener Tastatur
     tipp(r'^Body$'); tipp(r'Choose what to track|Choose measurements', 5); tipp(r'^Weight', 4); zurueck(); tipp(r'^Body$', 3); tipp(r'^Weight', 6); time.sleep(1); bild('gewicht')
-    tipp(r'^Weight in kg', 5); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
+    a, b = finde(r'^Less$', 5), finde(r'^More$', 5); sh(f'input tap {(a[2] + b[0]) // 2} {(a[1] + a[3]) // 2}'); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
     ok('Speichern beim Gewicht erreichbar', tipp(r'^Save$', 5) , texte()); time.sleep(1.5); ok('Gewicht gespeichert', finde(r'85.7 kg', 6), texte()); bild('koerper-gewicht'); neuesHeute()
 
 
@@ -235,7 +235,7 @@ def flaechen():
     for _ in range(10): k.append(hell())
     j = next((i for i, x in enumerate(k) if x[1] < 60), len(k)); print('   Kaltstart', k); ok('Kaltstart bleibt dunkel', j <= 3 and all(x[1] < 75 for x in k[j:]), k)
     heim(); sh(f'am start -n {START}'); k = [hell() for _ in range(6)]; j = next((i for i, x in enumerate(k) if x[1] < 60), len(k)); print('   Rückkehr', k); ok('Rückkehr bleibt dunkel', j <= 2 and all(x[1] < 75 for x in k[j:]), k)
-    sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); time.sleep(4); starten(); neuesHeute(); bild('drei-tasten')
+    sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); time.sleep(6); starten(); finde(r'^Today$', 20); bild('drei-tasten')
     u = finde(r'^Today$', 4); h = int(re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1][1]); ok('Drei Tasten verdecken die Leiste nicht', u and u[3] <= h - 60, (u, h)); sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); time.sleep(3)
 
 
