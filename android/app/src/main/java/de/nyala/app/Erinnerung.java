@@ -195,6 +195,14 @@ final class Erinnerung {
         return ablage(c).edit().putString("haken", rest.toString()).commit();
     }
 
+    /** Zurücksetzen: kein Wecker, keine Nachricht, kein gespeicherter Text mehr */
+    static synchronized boolean allesWeg(Context c) {
+        boolean ok = ablage(c).edit().remove("plan").remove("haken").remove("zuletzt").commit();
+        naechsteStellen(c);
+        wegraeumen(c);
+        return ok;
+    }
+
     static void wegraeumen(Context c) {
         c.getSystemService(NotificationManager.class).cancelAll();
     }

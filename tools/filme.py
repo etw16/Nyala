@@ -289,6 +289,28 @@ try:
         ok('Gespeichert über die Dateiauswahl', m and bis("document.querySelector('.fstand')?.textContent.includes('Video gespeichert')", 40), text())
         f = sh('find /storage/emulated/0/ -name "Nyala-*.mp4" -newer /storage/emulated/0/w.xml 2>/dev/null').split('\n')[0].strip(); subprocess.run(['adb', 'pull', f, f'{O}/waehler.mp4'], capture_output=True)
         b = subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-show_entries', 'stream=codec_name,nb_read_packets', '-of', 'csv=p=0', f'{O}/waehler.mp4'], capture_output=True).stdout.decode().strip(); ok('Diese Datei lässt sich öffnen', b.startswith('h264,') and int(b.split(',')[1] or 0) > 600, (f, b, sh('ls -lR /storage/emulated/0/Download /storage/emulated/0/Movies')[:400]))
+        # Beendet Android die App genau beim Speichern: Fertiges bleibt, Halbes verschwindet
+        def marke(n): sh(f'cd /data/data/{A}/files; rm -f film-waehler ende-vor ende-nach' + (f'; touch {n}; chown $(stat -c %u:%g .) {n}; chcon $(stat -c %C .) {n}' if n else ''))
+        def neu(): sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(4); verbinde(); bis("!!document.querySelector('nav')&&!document.querySelector('nav').hidden&&!document.querySelector('#splash')&&!!window.NATIVE?.film", 60); time.sleep(2)
+        eintraege = lambda: re.findall(r'_display_name=(\S+), is_pending=(\d)', sh('content query --uri "content://media/external/video/media?includePending=1" --projection _display_name:is_pending'))
+        for wo in ('ende-nach', 'ende-vor'):
+            if not js("!!document.querySelector('.fbox video')"): lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); baue(f'abbruch-{wo}', 28)
+            marke(wo); vorher = sh('ls /sdcard/Movies/Nyala').split(); js("setTimeout(()=>document.querySelector('[data-a=filmsave]').click(),50);1")
+            for _ in range(30):
+                time.sleep(1)
+                if not sh(f'pidof {A}').strip(): break
+            ok(f'{wo}: App ist mitten im Speichern beendet', not sh(f'pidof {A}').strip()); marke(''); mitte = eintraege(); neu(); time.sleep(3); jetzt = sh('ls /sdcard/Movies/Nyala').split(); mehr = sorted(set(jetzt) - set(vorher)); print('    ', wo, mitte[-2:], mehr, eintraege()[-2:])
+            if wo == 'ende-nach':
+                subprocess.run(['adb', 'pull', '/sdcard/Movies/Nyala/' + (mehr[0] if mehr else 'x'), f'{O}/ende.mp4'], capture_output=True); b = subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', f'{O}/ende.mp4'], capture_output=True).stdout.decode().strip(); ok('Der fertige Film bleibt und lässt sich öffnen', len(mehr) == 1 and b.isdigit() and int(b) > 600, (mehr, b))
+            else: ok('Der halbe Eintrag ist weg', not mehr and all(p == '0' for _, p in eintraege()), (mehr, eintraege()))
+        # Gleich nach dem Start etwas erzeugen, während noch alte Reste aufgeräumt werden
+        g = 0
+        for k in range(5):
+            sh(f'am force-stop {A}; for i in 1 2 3 4 5 6; do mkdir -p /data/data/{A}/cache/film/alt$i; dd if=/dev/zero of=/data/data/{A}/cache/film/alt$i/e.png bs=1M count=4 2>/dev/null; done; chown -R $(stat -c %u:%g /data/data/{A}/files) /data/data/{A}/cache/film; chcon -R $(stat -c %C /data/data/{A}/files) /data/data/{A}/cache/film')
+            sh(f'am start -n {A}/de.nyala.app.MainActivity'); time.sleep(1.5); verbinde()
+            r = js("(async()=>{for(let i=0;i<200&&!window.NATIVE?.bild;i++)await new Promise(r=>setTimeout(r,20));const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').fillRect(0,0,9,9);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));try{await NATIVE.bild(b);await new Promise(r=>setTimeout(r,1200));return await NATIVE.filmSave('Nyala-Einladung-2026-12-28.jpg')?'gut':'?'}catch(e){return 'FEHL '+e.message}})()")
+            g += r == 'gut'; time.sleep(1); alt = sh(f'ls /data/data/{A}/cache/film').split(); print('    Kaltstart', k, r, alt)
+        ok('Direkt nach dem Start entsteht nichts Kaputtes, alte Reste sind weg', g == 5 and not [x for x in alt if x.startswith('alt')], (g, alt))
 except Exception as e:
     ok('Durchlauf', False, repr(e))
 log = adb('logcat', '-d').decode('utf8', 'replace'); open(f'{O}/protokoll.txt', 'w').write(log)

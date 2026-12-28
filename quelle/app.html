@@ -154,7 +154,7 @@ dialog.szenig[open]{display:flex;flex-direction:column;overflow:hidden;isolation
 .wpkt .offen i{background:none;border:1px solid #6d716a}.wpkt .jetzt small{color:var(--warm);font-weight:700}.wpkt .pau i{width:11px;border-radius:0;background:linear-gradient(90deg,#C9C5B8 3.5px,transparent 3.5px 7.5px,#C9C5B8 7.5px)}
 .lenk{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 6px;padding:0 8px;font:800 26px/1.15 var(--head);letter-spacing:-.025em;text-shadow:0 1px 12px rgba(8,12,13,.8)}.lenk>span:nth-child(2){flex:1}.lenk .lampe{flex:none;width:28px}.lenk .lampe svg{display:block;width:28px;height:27px;overflow:visible;fill:currentColor}.lenk .kabel{display:none}.lenk>.i{width:20px;height:20px;color:var(--text2)}
 .mehr .panel,dialog.full .panel{background:none;border:0;border-radius:0;box-shadow:none}.mehr .panel{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 8px}.mehr .panel .row,dialog.full .panel .row{padding-left:0;padding-right:0}
-.foto.verdeckt img{filter:blur(30px) brightness(.6);transform:scale(1.15)}.zeigen{position:absolute;z-index:3;left:50%;top:46%;transform:translate(-50%,-50%);min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(var(--warm-rgb),.55);font-size:17px;font-weight:600;white-space:nowrap}
+.foto.verdeckt img{filter:blur(30px) brightness(.6);transform:scale(1.15)}.gs .mehrbild::after{background:linear-gradient(rgba(12,17,18,.42),rgba(12,17,18,.3) 20%,rgba(12,17,18,.78) 40%,var(--bg) 80%)}.zeigen{position:absolute;z-index:3;left:50%;top:46%;transform:translate(-50%,-50%);min-height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(var(--warm-rgb),.55);font-size:17px;font-weight:600;white-space:nowrap}
 .leise{display:flex;justify-content:space-between;margin:-8px 0 -10px;padding:0 4px}.leise button{display:flex;align-items:center;gap:9px;min-height:48px;font-size:17px;font-weight:600}.leise .i{width:20px;height:20px}
 .album{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}@media(max-width:329px){.album{grid-template-columns:repeat(2,1fr)}}.gs .album{grid-template-columns:repeat(2,1fr)}.album img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 12%;border-radius:8px;display:block;background:#1b2122}.album span{display:block;margin-top:6px;font-size:14px;color:var(--text2)}.kino>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}.sheet .stack>.link{text-align:center;text-decoration:none;font-weight:600}.link.mitte{display:block;margin:14px auto 0}
 .kleiste{position:relative;flex:1;display:block}.kleiste i{position:absolute;left:13px;right:13px;top:50%;height:12px;margin-top:-6px;pointer-events:none;background:repeating-linear-gradient(90deg,#CFCBBE 0 2px,transparent 2px calc(100%/var(--n)));border-right:2px solid #CFCBBE}.kleiste input{position:relative;width:100%}
@@ -172,7 +172,7 @@ dialog.szenig[open]{display:flex;flex-direction:column;overflow:hidden;isolation
 .wann{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;margin-bottom:14px;border:solid rgba(185,176,155,.26);border-width:1px 0;font-size:18px;color:#DAD5C6}.gs .wann{flex-wrap:wrap;padding:6px 0}.wann input{margin-left:auto;border:0;background:none;padding:0;min-height:48px;text-align:right;font:600 18px Hanken,sans-serif;color:var(--warm);color-scheme:dark}
 /* Messwert eintragen: eine Zahl auf der Wand, sonst nichts Großes. Reicht die Höhe nicht, rollt die Seite */
 dialog.eing.szenig[open]{overflow-y:auto}.eing>*{flex:none}.eing .szene{position:fixed;left:50%;right:auto;width:min(100%,440px);transform:translateX(-50%)}.eing .platzo{flex:1 1 24px;min-height:20px}.eing .platzu{flex:1.35 1 24px;min-height:20px}
-.ezahl{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;column-gap:10px;align-items:center}.ezahl button{width:54px;height:54px;border-radius:50%;border:1.3px solid rgba(var(--warm-rgb),.55);display:grid;place-items:center;background:rgba(8,12,13,.3)}.ezahl button .i{width:22px;height:22px}
+.ezahl{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;column-gap:10px;align-items:center}.ezahl button{width:54px;height:54px;border-radius:50%;border:1.3px solid rgba(var(--warm-rgb),.72);display:grid;place-items:center;background:rgba(8,12,13,.62)}.ezahl button .i{width:22px;height:22px}
 .ezahl input{width:100%;height:1.24em;min-height:64px;padding:0;border:0;border-bottom:1px solid rgba(var(--warm-rgb),.34);border-radius:0;background:none;text-align:center;font:800 76px/1 var(--head);letter-spacing:-.045em;font-variant-numeric:tabular-nums lining-nums;color:var(--warm);text-shadow:0 2px 22px rgba(5,8,9,.7)}.ezahl input:focus{outline:none;border-bottom:2px solid var(--warm)}.ezahl input::placeholder{color:rgba(var(--warm-rgb),.42)}
 .ezahl .eh{grid-column:2;margin-top:10px;text-align:center;font-size:20px;font-weight:600;color:#E2DCCB;text-shadow:0 1px 8px rgba(5,8,9,.8)}.kont{margin-top:14px;text-wrap:balance;text-align:center;font-size:16px}.eing .err{margin-bottom:10px;text-align:center}
 /* Verlauf und Einträge */
@@ -334,7 +334,7 @@ select.in{font-family:inherit;appearance:none;-webkit-appearance:none;padding-ri
 select.weit{height:60px;min-height:60px;margin:0;font-size:22px;font-weight:650}
 .eng .task{min-height:43px;grid-template-columns:24px minmax(0,1fr);gap:12px}.eng .task .r{min-height:43px}.eng .task b{font-size:17px;padding:4px 0}.eng .ring{width:24px;height:24px;border-width:1.5px}.eng .ring svg{width:15px;height:15px}
 .zw{display:flex;align-items:center;border-top:1px solid var(--hair)}.zw:first-child{border:0}.zw>.task,.zw>.row{flex:1;min-width:0;border:0}.zw .task .r{border:0}
-.oft{flex:none;display:flex;align-items:center;margin-right:-8px}.oft button{width:44px;height:48px;display:grid;place-items:center}.oft button:disabled{opacity:.3}.oft .i{width:18px;height:18px}.oft b{min-width:46px;text-align:center;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}.zz1 .oft{margin-right:6px}.zz1 .row{padding-right:4px}
+.oft{flex:none;display:flex;align-items:center;margin-right:-8px}.oft button{position:relative;width:44px;height:48px;display:grid;place-items:center}.oft button::after{content:"";position:absolute;inset:-1px -6px}.oft button:disabled{opacity:.3}.oft .i{width:18px;height:18px}.oft b{min-width:46px;text-align:center;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}.zz1 .oft{margin-right:6px}.zz1 .row{padding-right:4px}
 
 .wozuk{width:100%;padding:14px 16px 15px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left}.wozuk small{font-size:15px;color:var(--text2)}.wozuk b{grid-column:1;font-size:19px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}.wozuk .i{grid-area:1/2/3/3;width:18px;height:18px;color:var(--text2)}
 .frueher{margin:22px 0 10px;font-size:15px;font-weight:450;color:var(--text2)}
@@ -679,7 +679,7 @@ dialog.sheet p+.hint{margin-top:8px}.seite.story .storyfilm{width:auto;margin:-8
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kegel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E7CC"/><stop offset="1" stop-color="#F4E7CC" stop-opacity=".42"/></linearGradient></defs></svg>
 <div id="app">
-  <div id="bg" aria-hidden="true"><img alt=""><img alt=""></div>
+  <div id="bg" aria-hidden="true"></div>
   <main id="main"></main>
   <nav id="nav" hidden></nav>
 </div>
@@ -725,13 +725,15 @@ const Theme={
   show(id,p,mode,sofort){
     const el=$('#bg'),t=this.get(id);const eigen=mode==='verlauf'&&t?.verlauf;el.className=(!eigen&&mode==='verlauf'?'band':mode==='koerper'||mode==='menu'?'off':'')+(sofort?' jetzt':'');if(!t)return;el.style.setProperty('--hell',{0:.45,20:.54,40:.64,60:.8,80:.95,100:1.1}[this.level(p)]);
     document.documentElement.style.setProperty('--deck',t.deck?.[this.level(p)]??{0:.68,20:.69,40:.7,60:.78,80:.86,100:.87}[this.level(p)]);
-    const [a,b]=el.children,on=a.classList.contains('on')?a:b.classList.contains('on')?b:null,lv=this.level(p),src=eigen||t.images.find(i=>i.level===lv).path,pos=eigen?'50% 100%':mode==='verlauf'?t.band:t.focus;
-    if(on&&on.dataset.src===src){on.style.objectPosition=pos;return;}
-    if(this.cur===src&&on)return;this.cur=src;
-    const n=on===a?b:a;n.dataset.src=src;n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);
-    if(sofort){n.classList.add('on');if(on)on.classList.remove('on');return;}
-    const go=()=>{if(this.cur!==src)return;n.classList.add('on');if(on)on.classList.remove('on');};
-    n.decode?n.decode().then(go,go):n.onload=go;
+    const lv=this.level(p),src=eigen||t.images.find(i=>i.level===lv).path,pos=eigen?'50% 100%':mode==='verlauf'?t.band:t.focus,ziel=el.lastElementChild;
+    if(this.cur===src&&ziel?.dataset.src===src){ziel.style.objectPosition=pos;return;}
+    /* Das alte Bild bleibt deckend stehen, das neue blendet darüber auf. Dazwischen wird es nie dunkler. Bei schnellen Wechseln gilt das letzte Ziel */
+    const n=new Image();n.alt='';n.dataset.src=src;n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);el.append(n);this.cur=src;
+    const fertig=()=>{if(el.lastElementChild===n)[...el.children].forEach(x=>x!==n&&x.remove());},
+      /* Lässt sich das Bild nicht laden, bleibt das alte */
+      weg=()=>{n.remove();if(this.cur===src)this.cur=[...el.children].filter(x=>x.classList.contains('on')).at(-1)?.dataset.src;};
+    if(sofort)n.classList.add('on');
+    n.decode().then(()=>{if(!n.isConnected||sofort)return fertig();if(this.cur!==src)return n.remove();n.getBoundingClientRect();n.classList.add('on');setTimeout(fertig,parseFloat(getComputedStyle(n).transitionDuration)*1000+80);},weg);
   }
 };
 
@@ -1135,7 +1137,7 @@ const spFaellig=()=>!!S.sp.da&&!S.sp.ok&&!S.sp.aus&&!gesperrt&&!offen&&today()>=
 function spende(){if(!spFaellig()||stack.length||dlg.open||$('#splash')||$('#finale')||ui.view!=='heute')return;const alt={...S.sp},t=today();S.sp.last=t;S.sp.next=add(t,30+Math.floor(Math.random()*31));if(!save()){S.sp=alt;return;}X.sphinweis();}
 
 /* Aufgaben für „Lenk mich ab“. Nichts mit Essen, nichts, wofür man etwas kaufen muss */
-const ABLENK=['Geh einmal um den Block.','Ruf jemanden an, den du lange nicht gehört hast.','Räum eine Schublade auf. Nur eine.','Putz dir die Zähne.','Hör drei Lieder am Stück. Ohne Handy in der Hand.','Trink langsam ein großes Glas Wasser.','Mach das Fenster auf und atme zehnmal tief durch.','Schreib auf, worauf du dich diese Woche freust.','Gieß die Pflanzen.','Dehn dich ein paar Minuten sanft, wenn dir danach ist.','Lies zehn Seiten.','Sortier ein paar Fotos auf deinem Handy.','Geh die Treppe einmal rauf und wieder runter.','Stell dich unter die Dusche.','Schick jemandem einen lieben Gruß.','Leg deine Sachen für morgen raus.','Koch dir einen Tee und trink ihn im Sitzen.','Putz ein Paar Schuhe.','Tanz ein Lied lang durch die Küche.','Schau zehn Minuten aus dem Fenster.','Bring den Müll raus und geh einen Umweg zurück.','Kümmere dich um eine kleine Sache, die dich schon lange stört.','Zeichne, was gerade vor dir liegt.','Such ein altes Foto raus und schick es jemandem.','Mach das Bett neu.'];
+const ABLENK=['Geh einmal um den Block.','Ruf jemanden an, den du lange nicht gehört hast.','Räum eine Schublade auf. Nur eine.','Putz dir die Zähne.','Hör drei Lieder am Stück. Ohne Handy in der Hand.','Trink langsam ein großes Glas Wasser.','Mach das Fenster auf und atme zehnmal tief durch.','Schreib auf, worauf du dich diese Woche freust.','Gieß die Pflanzen.','Dehn dich ein paar Minuten sanft, wenn dir danach ist.','Lies zehn Seiten.','Leer deine Jackentaschen aus.','Geh die Treppe einmal rauf und wieder runter.','Stell dich unter die Dusche.','Schick jemandem einen lieben Gruß.','Leg deine Sachen für morgen raus.','Koch dir einen Tee und trink ihn im Sitzen.','Putz ein Paar Schuhe.','Tanz ein Lied lang durch die Küche.','Schau zehn Minuten aus dem Fenster.','Bring den Müll raus und geh einen Umweg zurück.','Kümmere dich um eine kleine Sache, die dich schon lange stört.','Zeichne, was gerade vor dir liegt.','Such ein altes Foto raus und schick es jemandem.','Mach das Bett neu.'];
 const mische=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;};let F_ab=[];
 
 /* Ambiente: fest gewählt oder „Zufall“. Bei Zufall gilt jede Woche ein anderes, erst nach allen sieben beginnt es von vorn */
@@ -1311,7 +1313,7 @@ const X={
       ['Wo liegen meine Daten?','Auf deinem Smartphone, auch die Fotos. Vor einem Handywechsel sicherst du sie unter „Mehr“, „Einstellungen“, „Daten und Sicherung“ in einer Datei. Sie enthält auch Fotos und Messwerte und ist nicht verschlüsselt, also bewahre sie sicher auf.'],
       ['Was steht im Bericht?','Deine abgeschlossenen Wochen, nach dem Ende die ganze Challenge. In der ersten Woche zeigt er deinen bisherigen Stand. Die laufende Woche siehst du auf „Heute“ und im „Verlauf“.'],
       ['Welche Filme gibt es?','Den Auftaktfilm bekommst du nach dem Einrichten, später findest du ihn in der Geschichte der Figur. Den Erinnerungsfilm erstellst du nach dem Ende im Bericht. Beide entstehen auf deinem Smartphone, ohne Ton und ohne Internet.'],
-      ['Wie teile ich einen Film?','Tipp in der Vorschau auf „Video teilen“ und wähl eine App. Fehlt dort zum Beispiel Reel oder Status, speicherst du das Video und wählst es in der App aus deiner Galerie aus.'],
+      ['Wie teile ich einen Film?','Beim Auftaktfilm tippst du nach dem Ansehen auf „Teilen“, beim Erinnerungsfilm in der Vorschau auf „Video teilen“. Dann wählst du eine App. Fehlt dort zum Beispiel Reel oder Status, speicherst du das Video und wählst es in der App aus deiner Galerie aus.'],
       ['Was macht die Lampe im Logo?','Tipp auf „Heute“ oben auf die Lampe. Du bekommst eine kleine Idee für zehn Minuten, zum Beispiel wenn du eine Pause vom Handy brauchst.'],
       ['Was heißt Nyala?','Das Wort ist Indonesisch und bedeutet Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.']]]];
     push(()=>seite('Hilfe',`<div class="liste">${zeile('support','Nyala unterstützen')}</div>${Q.map(([t,l])=>`<h2>${t}</h2><div class="liste">${l.map(([q,a])=>`<details${q===frage?' open':''}><summary><span>${q}</span>${ic('plus')}</summary><p>${a}</p></details>`).join('')}</div>`).join('')}<h2>Noch eine Frage?</h2><p class="lead">${LINKS.mail}</p><a class="btn line" href="mailto:${LINKS.mail}">E-Mail öffnen</a>`,'menue'),'full seite hilfe');},
@@ -1455,7 +1457,7 @@ const X={
   export(){X.frei_(async()=>{await fotosLaden();push(()=>fotoFehl?`<h2>Fotos fehlen</h2><p>Deine Fotos konnten nicht geladen werden. Eine Sicherung enthält jetzt nur Einträge und Messwerte.</p><p class="err" role="alert"></p><div class="stack"><button class="btn" data-a="fotonochmal">Erneut versuchen</button><button class="btn line" data-a="sichern" data-v="ohne">Ohne Fotos sichern</button><button class="link" data-a="back">Abbrechen</button></div>`:`<h2>Daten sichern</h2><p>Die Datei enthält auch deine Fotos und Messwerte und ist nicht verschlüsselt. Bewahre sie sicher auf.</p><p class="err" role="alert"></p><div class="stack"><button class="btn" data-a="sichern">Sicherungsdatei speichern</button><button class="link" data-a="back">Abbrechen</button></div>`);});},
   async fotonochmal(){if(!await fotosLaden()){err('Die Fotos konnten nicht geladen werden. Versuch es erneut.');return;}refresh();},
   async sichern(art,el){const ohne=art==='ohne';if(el){el.disabled=true;el.textContent='Wird gespeichert …';}if(!ohne&&!await fotosLaden())return draw();try{const f=[],l=ohne?[]:photos,li=lids(l);for(const [k,p] of l.entries())f.push({id:li[k],date:p.date,at:p.at,um:p.um,data:await new Promise((r,no)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=no;x.readAsDataURL(p.blob);})});
-    const b=new Blob([JSON.stringify({app:KEY,S:{...S,pin:null,bio:false,gen:null},fotos:f,...(ohne?{ohneFotos:1}:{})})],{type:'application/json'}),n=`nyala-backup-${today()}${ohne?'-ohne-fotos':''}.json`;if(window.NATIVE?.save){if(await NATIVE.save(n,b)===false)return draw();}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}if(stack.length)pop();}catch(e){draw();err('Die Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und versuch es erneut.');}},
+    const b=new Blob([JSON.stringify({app:KEY,S:{...S,pin:null,bio:false,gen:null},fotos:f,...(ohne?{ohneFotos:1}:{})})],{type:'application/json'}),n=`nyala-backup-${today()}${ohne?'-ohne-fotos':''}.json`;if(window.NATIVE?.save){if(await NATIVE.save(n,b)===false)return draw();}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}if(stack.length)pop();}catch(e){draw();err(e?.rest?'Die Datei ist unvollständig und ließ sich dort nicht löschen. Lösch sie selbst und versuch es erneut.':'Die Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und versuch es erneut.');}},
   import(){$('#load').click();},
   rohdaten(){const b=new Blob([localStorage.getItem(KEY)||''],{type:'application/json'}),n='nyala-daten.json';if(window.NATIVE?.save)return NATIVE.save(n,b);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();},
   async ersetzen(_,el){const n=X.neuS;if(!n||el.disabled)return;el.disabled=true;el.textContent='Wird geladen …';const gut=await uebernehmen(n);X.neuS=null;
@@ -1767,7 +1769,7 @@ async function loeschen(){const war=gesperrt;let vermerkt=false;
   try{localStorage.setItem(WEG,'1');vermerkt=localStorage.getItem(WEG)==='1';}catch(e){}if(!vermerkt)return 'stand';
   gesperrt=true;clearTimeout(planUhr);
   try{await DB.clear();}catch(e){if(!fotosWeg){try{localStorage.removeItem(WEG);}catch(x){}gesperrt=war;}return 'fotos';}
-  fotosWeg=true;window.NATIVE?.filmWeg?.(true);try{const l=()=>Object.keys(localStorage).filter(k=>k.startsWith(KEY)&&k!==WEG);for(const k of l())localStorage.removeItem(k);if(l().length)throw 0;localStorage.removeItem(WEG);if(localStorage.getItem(WEG))throw 0;}catch(e){return 'stand';}
+  fotosWeg=true;if(window.NATIVE?.allesWeg)try{await NATIVE.allesWeg();}catch(e){return 'stand';}try{const l=()=>Object.keys(localStorage).filter(k=>k.startsWith(KEY)&&k!==WEG);for(const k of l())localStorage.removeItem(k);if(l().length)throw 0;localStorage.removeItem(WEG);if(localStorage.getItem(WEG))throw 0;}catch(e){return 'stand';}
   fotosWeg=false;gesperrt=false;return '';}
 let fotosWeg=false;
 const meins=p=>(p.gen||null)===(S.gen||null);

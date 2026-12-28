@@ -29,7 +29,7 @@
     async save(name,blob){
       const {ok}=await ruf('dateiNeu',{name});if(!ok)return false;
       try{for(let i=0;i<blob.size;i+=1572864)await ruf('dateiTeil',{d:await base64(blob.slice(i,i+1572864))});await ruf('dateiEnde',{gut:true});}
-      catch(e){await leise(ruf('dateiEnde',{gut:false}));throw e;}
+      catch(e){const r=await ruf('dateiEnde',{gut:false}).catch(()=>null);throw Object.assign(new Error('datei'),{rest:!!r?.rest});}
       return true;
     },
     /* Film: Ebenen einzeln hinüberreichen und gleich wieder freigeben, dann baut Android das Video. Fortschritt in Prozent, die Ebenen zählen bis 20 */
@@ -40,6 +40,8 @@
       filmP=p=>weiter(20+Math.round(p*.8));
       try{const r=await ruf('filmStart',{w:plan.w,h:plan.h,fps:plan.fps,bilder:JSON.stringify(plan.bilder)});window.NATIVE.filmInfo={pfad:r.pfad,ms:r.ms,groesse:r.groesse};return C.convertFileSrc(r.pfad);}finally{filmP=null;}
     },
+    /* Zurücksetzen: Wecker, Nachrichten, wartende Häkchen und Filmreste. Erst wenn Android das bestätigt, gilt es als erledigt */
+    allesWeg:()=>Promise.race([ruf('allesWeg'),new Promise((_,nein)=>setTimeout(()=>nein(new Error('zeit')),10000))]),
     filmWeg:alles=>leise(ruf('filmWeg',{alles:!!alles})),
     /* false heißt: abgebrochen */
     filmSave:name=>ruf('filmSpeichern',{name}).then(r=>!!r.ok),

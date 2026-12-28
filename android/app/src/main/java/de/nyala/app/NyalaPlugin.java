@@ -43,6 +43,10 @@ public class NyalaPlugin extends Plugin {
 
     private Film film;
     private boolean draussen;
+    /** Falsch, sobald die Ansicht abgebaut wird. Danach geht nichts mehr an die Web-Seite */
+    private volatile boolean lebt = true;
+    private volatile boolean vorn;
+    private boolean restBleibt;
     private OutputStream strom;
     private Uri datei;
 
@@ -52,10 +56,32 @@ public class NyalaPlugin extends Plugin {
         film = new Film(getContext());
     }
 
+    /* Antworten und Hinweise an die Web-Seite, nur solange es sie gibt. Bei neuer Schriftgröße baut Android die Ansicht neu auf */
+
+    private void gib(PluginCall call) {
+        if (lebt) call.resolve();
+    }
+
+    private void gib(PluginCall call, JSObject o) {
+        if (lebt) call.resolve(o);
+    }
+
+    private void nein(PluginCall call, String was) {
+        if (lebt) call.reject(was);
+    }
+
+    private void nein(PluginCall call, String was, Exception e) {
+        if (lebt) call.reject(was, e);
+    }
+
+    private void sag(String was, JSObject o) {
+        if (lebt) notifyListeners(was, o);
+    }
+
     /** Aus einer Nachricht wurde etwas abgehakt, während die App noch läuft */
     static void hakenGesetzt() {
         NyalaPlugin p = laufend.get();
-        if (p != null) p.notifyListeners("haken", new JSObject());
+        if (p != null) p.sag("haken", new JSObject());
     }
 
     @Override
@@ -74,19 +100,22 @@ public class NyalaPlugin extends Plugin {
         Erinnerung.wegraeumen(getContext());
         Erinnerung.naechsteStellen(getContext());
         draussen = false;
+        vorn = true;
     }
 
     /** Im Hintergrund entsteht kein Film. Nur die Auswahl von Android beim Speichern und Teilen zählt nicht als Verlassen */
     @Override
     protected void handleOnStop() {
         super.handleOnStop();
+        vorn = false;
         if (draussen) return;
-        film.halt();
-        notifyListeners("film", new JSObject().put("weg", true));
+        // Baut Android die Ansicht gerade neu auf, gibt es niemanden mehr, dem man es sagen könnte
+        if (film.halt() && !getActivity().isChangingConfigurations()) sag("film", new JSObject().put("weg", true));
     }
 
     @Override
     protected void handleOnDestroy() {
+        lebt = false;
         if (laufend.get() == this) laufend.clear();
         dateiSchliessen(false);
         film.halt();
@@ -98,7 +127,7 @@ public class NyalaPlugin extends Plugin {
     public void bereit(PluginCall call) {
         Activity a = getActivity();
         if (a instanceof MainActivity) ((MainActivity) a).seiteSteht = true;
-        call.resolve();
+        gib(call);
     }
 
     @PluginMethod
@@ -106,7 +135,24 @@ public class NyalaPlugin extends Plugin {
         // Mit TalkBack bleibt oben auf „Heute“ alles an seinem Platz
         AccessibilityManager m = getContext().getSystemService(AccessibilityManager.class);
         boolean vorlesen = m != null && m.isTouchExplorationEnabled();
-        call.resolve(new JSObject().put("finger", fingerEingerichtet()).put("vorlesen", vorlesen));
+        gib(call, new JSObject().put("finger", fingerEingerichtet()).put("vorlesen", vorlesen));
+    }
+
+    /** Zurücksetzen. Antwortet erst, wenn wirklich nichts mehr da ist, und lässt sich beliebig wiederholen */
+    @PluginMethod
+    public void allesWeg(PluginCall call) {
+        dateiSchliessen(false);
+        film.halt();
+        film.arbeit.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = Erinnerung.allesWeg(getContext()) & film.allesWeg();
+            } catch (Exception e) {
+                // Dann meldet die App, dass das Zurücksetzen noch nicht fertig ist
+            }
+            if (ok) gib(call);
+            else nein(call, "rest");
+        });
     }
 
     /* Erinnerungen */
@@ -115,9 +161,9 @@ public class NyalaPlugin extends Plugin {
     public void plan(PluginCall call) {
         try {
             Erinnerung.plan(getContext(), new JSONArray(call.getString("liste", "[]")));
-            call.resolve();
+            gib(call);
         } catch (Exception e) {
-            call.reject("plan", e);
+            nein(call, "plan", e);
         }
     }
 
@@ -133,19 +179,19 @@ public class NyalaPlugin extends Plugin {
     @PermissionCallback
     private void erlaubnisDa(PluginCall call) {
         NotificationManager m = getContext().getSystemService(NotificationManager.class);
-        call.resolve(new JSObject().put("ok", m.areNotificationsEnabled()));
+        gib(call, new JSObject().put("ok", m.areNotificationsEnabled()));
     }
 
     @PluginMethod
     public void abholen(PluginCall call) {
-        call.resolve(new JSObject().put("liste", Erinnerung.haken(getContext())));
+        gib(call, new JSObject().put("liste", Erinnerung.haken(getContext())));
     }
 
     @PluginMethod
     public void abgeholt(PluginCall call) {
         JSONArray nr = call.getArray("nr");
-        if (nr != null && Erinnerung.hakenWeg(getContext(), nr)) call.resolve();
-        else call.reject("abgeholt");
+        if (nr != null && Erinnerung.hakenWeg(getContext(), nr)) gib(call);
+        else nein(call, "abgeholt");
     }
 
     /* Schutz */
@@ -158,7 +204,7 @@ public class NyalaPlugin extends Plugin {
             if (an) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         });
-        call.resolve();
+        gib(call);
     }
 
     private boolean fingerEingerichtet() {
@@ -172,7 +218,7 @@ public class NyalaPlugin extends Plugin {
     @PluginMethod
     public void finger(PluginCall call) {
         if (!fingerEingerichtet()) {
-            call.resolve(new JSObject().put("ok", false));
+            gib(call, new JSObject().put("ok", false));
             return;
         }
         final AtomicBoolean fertig = new AtomicBoolean(false);
@@ -196,8 +242,8 @@ public class NyalaPlugin extends Plugin {
         });
     }
 
-    private static void antworte(PluginCall call, AtomicBoolean fertig, boolean ok) {
-        if (fertig.compareAndSet(false, true)) call.resolve(new JSObject().put("ok", ok));
+    private void antworte(PluginCall call, AtomicBoolean fertig, boolean ok) {
+        if (fertig.compareAndSet(false, true)) gib(call, new JSObject().put("ok", ok));
     }
 
     /* Vibration */
@@ -210,7 +256,7 @@ public class NyalaPlugin extends Plugin {
             else if (Build.VERSION.SDK_INT >= 29) v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
             else v.vibrate(VibrationEffect.createOneShot(11, VibrationEffect.DEFAULT_AMPLITUDE));
         }
-        call.resolve();
+        gib(call);
     }
 
     /* Sicherung: Du wählst den Ort, die Datei kommt in Stücken an */
@@ -218,6 +264,7 @@ public class NyalaPlugin extends Plugin {
     @PluginMethod
     public void dateiNeu(PluginCall call) {
         dateiSchliessen(false);
+        restBleibt = false;
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("application/json")
@@ -230,17 +277,17 @@ public class NyalaPlugin extends Plugin {
         if (call == null) return;
         Uri u = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
         if (u == null) {
-            call.resolve(new JSObject().put("ok", false));
+            gib(call, new JSObject().put("ok", false));
             return;
         }
         try {
             strom = getContext().getContentResolver().openOutputStream(u, "wt");
             datei = u;
             if (strom == null) throw new IOException("kein Zugriff");
-            call.resolve(new JSObject().put("ok", true));
+            gib(call, new JSObject().put("ok", true));
         } catch (Exception e) {
             dateiSchliessen(false);
-            call.reject("datei", e);
+            nein(call, "datei", e);
         }
     }
 
@@ -249,17 +296,17 @@ public class NyalaPlugin extends Plugin {
         try {
             if (strom == null) throw new IOException("keine Datei offen");
             strom.write(Base64.decode(call.getString("d", ""), Base64.DEFAULT));
-            call.resolve();
+            gib(call);
         } catch (Exception e) {
-            call.reject("datei", e);
+            nein(call, "datei", e);
         }
     }
 
     @PluginMethod
     public void dateiEnde(PluginCall call) {
         boolean gut = Boolean.TRUE.equals(call.getBoolean("gut", false));
-        if (dateiSchliessen(gut) || !gut) call.resolve();
-        else call.reject("datei");
+        if (dateiSchliessen(gut) || !gut) gib(call, new JSObject().put("rest", restBleibt));
+        else nein(call, "datei");
     }
 
     /** Schließt die Datei. Eine halbe Sicherung bleibt nicht liegen */
@@ -278,25 +325,37 @@ public class NyalaPlugin extends Plugin {
         } catch (IOException e) {
             ok = false;
         }
-        if (!ok && u != null) {
-            try {
-                DocumentsContract.deleteDocument(getContext().getContentResolver(), u);
-            } catch (Exception e) {
-                // Nicht jeder Speicherort erlaubt das Löschen
-            }
-        }
+        if (!ok && u != null) restBleibt = !entferne(u);
         return ok;
+    }
+
+    /** Nicht jeder Speicherort erlaubt das Löschen. Dann wird die Datei wenigstens geleert. Falsch heißt: Sie liegt noch da */
+    private boolean entferne(Uri u) {
+        try {
+            if (DocumentsContract.deleteDocument(getContext().getContentResolver(), u)) return true;
+        } catch (Exception e) {
+            // Weiter mit Leeren
+        }
+        try (OutputStream o = getContext().getContentResolver().openOutputStream(u, "wt")) {
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /* Film: Die App schickt fertige Bildebenen und die Liste der Einzelbilder. Gegenstück: quelle/film.js */
 
     @PluginMethod
     public void filmNeu(PluginCall call) {
+        if (!vorn) {
+            nein(call, "film");
+            return;
+        }
         try {
             film.neu();
-            call.resolve();
+            gib(call);
         } catch (Exception e) {
-            call.reject("voll".equals(e.getMessage()) ? "voll" : "film");
+            nein(call, "voll".equals(e.getMessage()) ? "voll" : "film");
         }
     }
 
@@ -304,16 +363,16 @@ public class NyalaPlugin extends Plugin {
     public void filmEbene(PluginCall call) {
         try {
             film.ebene("jpg".equals(call.getString("art")), Base64.decode(call.getString("d", ""), Base64.DEFAULT));
-            call.resolve();
+            gib(call);
         } catch (Exception e) {
-            call.reject("film");
+            nein(call, "film");
         }
     }
 
     @PluginMethod
     public void filmStart(PluginCall call) {
         if (film.laeuft) {
-            call.reject("laeuft");
+            nein(call, "laeuft");
             return;
         }
         film.laeuft = true;
@@ -326,18 +385,18 @@ public class NyalaPlugin extends Plugin {
                 java.io.File f = film.baue(nr, bilder, call.getInt("w", 0), call.getInt("h", 0), call.getInt("fps", 0), p -> {
                     if (p == zuletzt[0]) return;
                     zuletzt[0] = p;
-                    notifyListeners("film", new JSObject().put("p", p));
+                    sag("film", new JSObject().put("p", p));
                 });
                 film.laeuft = false;
-                call.resolve(new JSObject().put("pfad", f.getPath()).put("groesse", f.length()).put("ms", android.os.SystemClock.elapsedRealtime() - t));
+                gib(call, new JSObject().put("pfad", f.getPath()).put("groesse", f.length()).put("ms", android.os.SystemClock.elapsedRealtime() - t));
             } catch (Filmbau.Abgebrochen e) {
                 film.laeuft = false;
-                call.reject("halt");
+                nein(call, "halt");
             } catch (Throwable e) {
                 film.laeuft = false;
                 // Ohne Texte: nur, an welcher Stelle es gehakt hat
                 android.util.Log.w("NyalaFilm", e.getClass().getSimpleName() + ": " + e.getMessage());
-                call.reject("film");
+                nein(call, "film");
             }
         });
     }
@@ -346,7 +405,7 @@ public class NyalaPlugin extends Plugin {
     public void filmWeg(PluginCall call) {
         film.halt();
         if (Boolean.TRUE.equals(call.getBoolean("alles", false))) film.arbeit.execute(() -> film.alteGeteilte(0));
-        call.resolve();
+        gib(call);
     }
 
     @PluginMethod
@@ -356,7 +415,7 @@ public class NyalaPlugin extends Plugin {
             if (Build.VERSION.SDK_INT >= 29 && !film.probe("film-waehler")) {
                 try {
                     film.inGalerie(name);
-                    call.resolve(new JSObject().put("ok", true));
+                    gib(call, new JSObject().put("ok", true));
                     return;
                 } catch (Exception e) {
                     // Dann wählst du den Ort selbst
@@ -372,7 +431,7 @@ public class NyalaPlugin extends Plugin {
                     startActivityForResult(call, i, "filmOrt");
                 } catch (Exception e) {
                     draussen = false;
-                    call.reject("film");
+                    nein(call, "film");
                 }
             });
         });
@@ -383,20 +442,16 @@ public class NyalaPlugin extends Plugin {
         if (call == null) return;
         Uri u = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
         if (u == null) {
-            call.resolve(new JSObject().put("ok", false));
+            gib(call, new JSObject().put("ok", false));
             return;
         }
         film.arbeit.execute(() -> {
             try {
                 film.kopiere(film.datei(), u);
-                call.resolve(new JSObject().put("ok", true));
+                gib(call, new JSObject().put("ok", true));
             } catch (Exception e) {
-                try {
-                    DocumentsContract.deleteDocument(getContext().getContentResolver(), u);
-                } catch (Exception x) {
-                    // Nicht jeder Speicherort erlaubt das Löschen
-                }
-                call.reject("film");
+                entferne(u);
+                nein(call, "film");
             }
         });
     }
@@ -408,9 +463,9 @@ public class NyalaPlugin extends Plugin {
         film.arbeit.execute(() -> {
             try {
                 film.bild(Base64.decode(call.getString("d", ""), Base64.DEFAULT));
-                call.resolve();
+                gib(call);
             } catch (Exception e) {
-                call.reject("bild");
+                nein(call, "bild");
             }
         });
     }
@@ -420,7 +475,7 @@ public class NyalaPlugin extends Plugin {
     public void textTeilen(PluginCall call) {
         String text = call.getString("text", "");
         if (text.isEmpty() || text.length() > 500) {
-            call.reject("text");
+            nein(call, "text");
             return;
         }
         Intent i = Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null);
@@ -428,10 +483,10 @@ public class NyalaPlugin extends Plugin {
             try {
                 draussen = true;
                 getActivity().startActivity(i);
-                call.resolve();
+                gib(call);
             } catch (Exception e) {
                 draussen = false;
-                call.reject("text");
+                nein(call, "text");
             }
         });
     }
@@ -446,14 +501,14 @@ public class NyalaPlugin extends Plugin {
                     try {
                         draussen = true;
                         getActivity().startActivity(i);
-                        call.resolve();
+                        gib(call);
                     } catch (Exception e) {
                         draussen = false;
-                        call.reject("film");
+                        nein(call, "film");
                     }
                 });
             } catch (Exception e) {
-                call.reject("film");
+                nein(call, "film");
             }
         });
     }

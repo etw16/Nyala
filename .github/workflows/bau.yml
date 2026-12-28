@@ -48,6 +48,11 @@ jobs:
           path: Nyala-Test.apk
           if-no-files-found: error
       # Dieselbe Fassung wie für den Store, nur zum Prüfen mit dem öffentlichen Probe-Schlüssel signiert
+      - name: Googles Prüfung des Quelltexts (Lint) für die Store-Fassung
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon :app:lintRelease || { cat app/build/reports/lint-results-release.txt; exit 1; }
+          cat app/build/reports/lint-results-release.txt || ls app/build/reports
       - name: Store-Fassung zur Probe bauen
         working-directory: android
         run: |
@@ -68,6 +73,7 @@ jobs:
           ./gradlew --no-daemon bundleRelease
           cp app/build/outputs/bundle/release/app-release.aab ../Nyala-ohne-Unterschrift.aab
           ls -l ../*.aab ../*.apk && sha256sum ../*.aab ../*.apk
+          echo "Maschinencode in der Store-Datei: $(unzip -l ../Nyala-ohne-Unterschrift.aab | grep -c '\.so$' || true)"
       - uses: actions/upload-artifact@v4
         with:
           name: Nyala-Store-ohne-Unterschrift

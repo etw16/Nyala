@@ -41,9 +41,11 @@ final class Film {
 
     Film(Context k) {
         this.k = k;
-        // Reste eines beendeten Programms. Geteilte Dateien dürfen einen Tag bleiben, vielleicht liest sie noch jemand
+        // Reste eines beendeten Programms. Nur, was jetzt schon da liegt: Ein Film, der gleich danach entsteht, bleibt unberührt.
+        // Geteilte Dateien dürfen einen Tag bleiben, vielleicht liest sie noch jemand
+        final File[] reste = new File(k.getCacheDir(), "film").listFiles();
         arbeit.execute(() -> {
-            loesche(new File(k.getCacheDir(), "film"));
+            if (reste != null) for (File r : reste) loesche(r);
             alteGeteilte(TAG);
             halbeWeg();
         });
@@ -130,13 +132,23 @@ final class Film {
         return fertig;
     }
 
-    /** Hält an und wirft alles weg, was nicht gespeichert oder geteilt ist */
-    synchronized void halt() {
+    /** Hält an und wirft alles weg, was nicht gespeichert oder geteilt ist. Wahr, wenn es etwas gab */
+    synchronized boolean halt() {
         nummer.incrementAndGet();
         File o = ordner;
         ordner = null;
         fertig = null;
         if (o != null) arbeit.execute(() -> loesche(o));
+        return o != null;
+    }
+
+    /** Zurücksetzen, auf dem Arbeitsfaden. Was du selbst gespeichert hast, liegt außerhalb der App und bleibt */
+    boolean allesWeg() {
+        halbeWeg();
+        File f = new File(k.getCacheDir(), "film"), t = new File(k.getCacheDir(), "teilen");
+        loesche(f);
+        loesche(t);
+        return !f.exists() && !t.exists();
     }
 
     /* Speichern in der Galerie, ab Android 10. Sichtbar wird die Datei erst, wenn sie vollständig ist */
@@ -154,9 +166,11 @@ final class Film {
         Erinnerung.ablage(k).edit().putString("halb", u.toString()).commit();
         try {
             kopiere(f, u);
+            if (probe("ende-vor")) android.os.Process.killProcess(android.os.Process.myPid());
             ContentValues fertigWerte = new ContentValues();
             fertigWerte.put(MediaStore.MediaColumns.IS_PENDING, 0);
             if (r.update(u, fertigWerte, null, null) < 1) throw new IOException("Galerie");
+            if (probe("ende-nach")) android.os.Process.killProcess(android.os.Process.myPid());
         } catch (Exception e) {
             try {
                 r.delete(u, null, null);
@@ -184,8 +198,16 @@ final class Film {
     private void halbeWeg() {
         String u = Erinnerung.ablage(k).getString("halb", null);
         if (u == null) return;
+        // Brach es genau nach dem Veröffentlichen ab, ist die Datei fertig und gehört dir. Gelöscht wird nur, was Android noch als halb führt
+        Uri uri = Uri.parse(u);
+        boolean fertigDa = false;
+        try (android.database.Cursor q = k.getContentResolver().query(uri, new String[] { MediaStore.MediaColumns.IS_PENDING }, null, null, null)) {
+            fertigDa = q != null && q.moveToFirst() && q.getInt(0) == 0;
+        } catch (Exception e) {
+            // Dann ist sie nicht lesbar und nicht fertig
+        }
         try {
-            k.getContentResolver().delete(Uri.parse(u), null, null);
+            if (!fertigDa) k.getContentResolver().delete(uri, null, null);
         } catch (Exception e) {
             // Schon weg
         }

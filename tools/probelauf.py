@@ -124,7 +124,7 @@ def einrichten():
     ok('Startseite steht', finde(r'Choose a place', 25), texte())
     for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'I.ve got something for your way ahead', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Got it$', 4); bild('heute')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'I.ve got something for the road ahead', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Got it$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -269,6 +269,26 @@ def grosseSchrift():
     ok('Geschichte offen', finde(r'The Caretaker', 6), texte()); sh('settings put system font_scale 1.0')
 
 
+def schriftWechsel():
+    """Schriftgröße und Navigation ändern, während Nyala offen ist. Android baut die Ansicht dabei neu auf"""
+    neuesHeute()
+    for g in ('2.0', '1.0', '2.0', '1.0'):
+        sh(f'settings put system font_scale {g}'); time.sleep(5)
+    sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); time.sleep(5); sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); time.sleep(5)
+    starten(); ok('Nach dem Wechsel der Schriftgröße steht alles noch da', finde(r'Workout.*this week', 25), texte())
+
+
+def zuruecksetzen():
+    ablage = lambda: sh(f'cat /data/data/{A}/shared_prefs/nyala.xml')
+    starten(); neuesHeute(); print('   vorher', len(ablage()), wecker())
+    ok('Vor dem Zurücksetzen kennt Android den Plan', 'Workout' in ablage() or 'Violin' in ablage(), ablage()[:300])
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True); tipp(r'^Reset', 8, rolle=True); time.sleep(1); bild('zuruecksetzen')
+    ok('Zurücksetzen bestätigt', tipp(r'^Delete all app data', 8), texte()); time.sleep(2.5); sh(f'kill -9 $(pidof {A})'); time.sleep(2); a = ablage()
+    ok('Danach sofort beendet: Android hat keinen Text mehr', not re.search(r'Workout|alcohol|Violin|name="(?:plan|haken|zuletzt)"', a) or re.search(r'name="plan">\[\]<', a) and not re.search(r'Workout|alcohol|Violin', a), a[:500])
+    ok('Kein Wecker, keine Nachricht', not wecker() and not nachrichten()); n = sh(f'find /data/data/{A}/cache/film /data/data/{A}/cache/teilen -type f 2>/dev/null'); ok('Keine Filmreste', not n.strip(), n)
+    starten(); ok('Beginnt von vorn', finde(r'Choose a place', 30), texte())
+
+
 def geschuetzt():
     d = sh(f'dumpsys package {A}')
     r = sorted(set(re.findall(r'android\.permission\.[A-Z_]+', d.split('requested permissions:')[1].split('install permissions:')[0])))
@@ -285,14 +305,16 @@ sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Schriftwechsel', schriftWechsel), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
 teil('Verweigerte Erlaubnis', verweigert)
+teil('Zurücksetzen', zuruecksetzen)
 log += adb('logcat', '-d', t=120)
 open(f'{O}/protokoll.txt', 'w').write(log)
 ok('Kein Absturz', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + r'|ANR in ' + re.escape(A), log))
+z = [l for l in log.split('\n') if 'destroyed WebView' in l]; ok('Kein Aufruf an eine abgebaute Ansicht', not z, z[:6])
 fehler = [l for l in log.split('\n') if 'chromium' in l and re.search(r'Uncaught|Refused to|ERROR:CONSOLE', l)]
 ok('Keine Fehler in der Web-App', not fehler, fehler[:6])
 print(f'{gut} OK, {len(schlecht)} FEHL', schlecht)
