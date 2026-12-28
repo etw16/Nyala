@@ -165,7 +165,13 @@ try:
                     sh('input keyevent KEYCODE_BACK'); time.sleep(2)
                 ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
                 n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
-                sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
+                time.sleep(2); sh('input keyevent KEYCODE_HOME')
+                # Android meldet der App erst nach einer Weile, dass sie wirklich im Hintergrund ist
+                for _ in range(30):
+                    z2 = re.findall(r'ActivityRecord\{[^\n]*' + re.escape(A) + r'[\s\S]*?state=(\w+)', sh('dumpsys activity activities'))
+                    if 'STOPPED' in z2[:1]: break
+                    time.sleep(1)
+                print('    Zustand', z2[:2]); time.sleep(2); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
                 ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Und die Datei auch', not n.strip(), n)
                 tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
