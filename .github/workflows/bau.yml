@@ -47,6 +47,20 @@ jobs:
           name: Nyala-Test
           path: Nyala-Test.apk
           if-no-files-found: error
+      # Dieselbe Fassung wie für den Store, nur zum Prüfen mit dem öffentlichen Probe-Schlüssel signiert
+      - name: Store-Fassung zur Probe bauen
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          W=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $W/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/r.apk
+          $W/apksigner sign --ks app/probe.keystore --ks-pass pass:nyala-probe --ks-key-alias probe --key-pass pass:nyala-probe --out ../Nyala-Release-Probe.apk /tmp/r.apk
+          $W/aapt2 dump badging ../Nyala-Release-Probe.apk | grep -E "^package|sdkVersion|debuggable|uses-permission"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nyala-Release-Probe
+          path: Nyala-Release-Probe.apk
+          if-no-files-found: error
       - name: Datei für den Play Store bauen
         if: ${{ inputs.store }}
         working-directory: android
@@ -107,6 +121,30 @@ jobs:
         with:
           name: Probelauf-${{ matrix.api }}-${{ matrix.gpu }}
           path: probelauf/
+
+  # Startet die Store-Fassung einmal
+  release:
+    needs: bau
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nyala-Release-Probe
+      - name: Schnellen Emulator erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
+          script: python3 tools/release.py
 
   # Baut in der App echte Filme und prüft die fertigen Dateien
   filme:

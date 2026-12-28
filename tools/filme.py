@@ -270,6 +270,25 @@ try:
         lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); z = baue('klein-teilen', 28)
         b = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', z or ''], capture_output=True).stdout.decode().strip(); ok('Ausweg auf 720 × 1280 funktioniert', b == '720,1280', b)
         bild('klein')
+        # Speichern über die Dateiauswahl, der Weg für Android 8 und 9
+        sh(f'cd /data/data/{A}/files; rm -f film-klein; touch film-waehler; chown $(stat -c %u:%g .) film-waehler; chcon $(stat -c %C .) film-waehler; rm -rf /sdcard/Download/Nyala*')
+        auswahl = lambda: 'documentsui' in sh('dumpsys activity activities | grep -m1 topResumedActivity').lower()
+        def warte(f, n=20):
+            for _ in range(n):
+                if f(): return True
+                time.sleep(1)
+            return False
+        tipp('filmsave'); ok('Dateiauswahl öffnet sich', warte(auswahl)); time.sleep(2); bild('waehler')
+        for _ in range(4):
+            if not auswahl(): break
+            sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+        time.sleep(2); ok('Abbruch: keine Meldung, keine Datei, Vorschau bleibt', js("document.querySelector('.fstand').textContent==='' && !!document.querySelector('.fbox video')") and not sh('find /sdcard/Download -name "Nyala*"').strip(), text())
+        tipp('filmsave'); warte(auswahl); time.sleep(3); sh('uiautomator dump /sdcard/w.xml'); x = sh('cat /sdcard/w.xml')
+        m = re.search(r'text="(?:SAVE|Save)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if m: a = list(map(int, m.groups())); sh(f'input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}')
+        ok('Gespeichert über die Dateiauswahl', m and bis("document.querySelector('.fstand')?.textContent.includes('Video gespeichert')", 40), text())
+        f = sh('find /sdcard -name "Nyala-*.mp4" -newer /sdcard/w.xml 2>/dev/null').split('\n')[0].strip(); subprocess.run(['adb', 'pull', f, f'{O}/waehler.mp4'], capture_output=True)
+        b = subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-show_entries', 'stream=codec_name,nb_read_packets', '-of', 'csv=p=0', f'{O}/waehler.mp4'], capture_output=True).stdout.decode().strip(); ok('Diese Datei lässt sich öffnen', b.startswith('h264,') and int(b.split(',')[1] or 0) > 600, (f, b))
 except Exception as e:
     ok('Durchlauf', False, repr(e))
 log = adb('logcat', '-d').decode('utf8', 'replace'); open(f'{O}/protokoll.txt', 'w').write(log)

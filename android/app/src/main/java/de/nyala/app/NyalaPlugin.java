@@ -353,7 +353,7 @@ public class NyalaPlugin extends Plugin {
     public void filmSpeichern(PluginCall call) {
         final String name = Film.name(call.getString("name"));
         film.arbeit.execute(() -> {
-            if (Build.VERSION.SDK_INT >= 29) {
+            if (Build.VERSION.SDK_INT >= 29 && !film.probe("film-waehler")) {
                 try {
                     film.inGalerie(name);
                     call.resolve(new JSObject().put("ok", true));

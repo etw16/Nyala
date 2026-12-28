@@ -103,7 +103,7 @@ final class Film {
         }
         File ziel = new File(o, "film.mp4");
         try {
-            new Filmbau(o, e, bilder, w, h, fps, () -> nr != nummer.get(), weiter).baue(ziel, probeKlein());
+            new Filmbau(o, e, bilder, w, h, fps, () -> nr != nummer.get(), weiter).baue(ziel, probe("film-klein"));
             for (String x : e) new File(o, x).delete();
             synchronized (this) {
                 if (nr != nummer.get()) throw new Filmbau.Abgebrochen();
@@ -116,9 +116,9 @@ final class Film {
         }
     }
 
-    /** Nur in der Test-App: Mit dieser Datei lässt sich prüfen, ob der Ausweg auf 720 × 1280 funktioniert */
-    private boolean probeKlein() {
-        return k.getPackageName().endsWith(".test") && new File(k.getFilesDir(), "film-klein").exists();
+    /** Nur in der Test-App: Eine Datei mit diesem Namen löst einen Ausweg aus, damit er sich prüfen lässt */
+    boolean probe(String was) {
+        return k.getPackageName().endsWith(".test") && new File(k.getFilesDir(), was).exists();
     }
 
     int jetzt() {

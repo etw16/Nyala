@@ -652,7 +652,10 @@ summary small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:
 /* Filme */
 @media(min-width:360px){html:not(.gs) .filmw .sst{hyphens:manual}}
 /* Der Auftaktfilm als Geschenk */
-dialog.gabe{background:#060a0b}.gabe>.logo{flex:none;align-self:flex-start;margin-top:16px}.gbild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}.gabe:not(.gkino)::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 20%,rgba(5,8,9,0) 36%,rgba(5,8,9,.7) 58%,#060a0b 78%)}
+dialog.gabe{background:#060a0b}dialog.gabe[open]{animation:none}dialog.gneu::backdrop{background:none}
+dialog.gneu[open]{animation:gdeck .14s ease-out both}.gneu>*,.gneu::after{animation:seite-an .2s .14s ease-out both}@keyframes gdeck{from{background-color:rgba(6,10,11,0)}}
+@media(prefers-reduced-motion:reduce){dialog.gneu[open],.gneu>*,.gneu::after,.zeig .dunkel,.zs,.zeig .zm>.link,.zl .ring{animation:none!important}}
+.gabe>.logo{flex:none;align-self:flex-start;margin-top:16px}.gbild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}.gabe:not(.gkino)::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 20%,rgba(5,8,9,0) 36%,rgba(5,8,9,.7) 58%,#060a0b 78%)}
 .gname{margin:0 0 4px;font-size:17.5px;font-weight:600;overflow-wrap:break-word;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gsatz{margin:0;font:800 clamp(25px,7.9vw,33px)/1.17 var(--head);letter-spacing:-.022em;text-wrap:pretty;overflow-wrap:break-word;text-shadow:0 2px 18px rgba(5,8,9,.7)}.gfigur{margin:16px 0 0;font-size:18px;color:#D5CBB7;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gabe .inhalt .err{margin-top:16px}.gabe .unten1{padding-top:18px}.gabe .unten1 .link{min-height:48px}.gbaut{min-height:54px;margin:0;display:grid;place-items:center;font-size:18px;font-weight:600;text-align:center}
 .gfilm{--gw:min(100vw - 28px,412px,calc((100dvh - var(--st) - var(--sb) - 196px)*.5625));position:absolute;top:calc(var(--st) + 50px);left:50%;width:var(--gw);height:calc(var(--gw)*16/9);margin-left:calc(var(--gw)/-2)}.gfilm canvas{display:block;width:100%;height:100%}.gflaeche{position:absolute;inset:0;width:100%}.gflaeche .i{position:absolute;right:12px;bottom:12px;width:26px;height:26px;opacity:0;filter:drop-shadow(0 1px 4px #000);transition:opacity .25s}.gfilm[data-z=ende] .gflaeche .i{opacity:.9}.gflaeche:focus-visible{outline-offset:-4px}
 .gkino .gzu{position:absolute;z-index:3;top:calc(var(--st) + 2px);right:8px;background:none}.gunten{position:absolute;z-index:2;left:24px;right:24px;bottom:calc(var(--sb) + 8px);display:grid;justify-items:center}.gunten .btn{margin:0}.gunten>.round{margin:10px 0 22px}.gunten .gbaut{min-height:40px}.gunten>.link{margin:6px 0 0;min-height:48px;text-decoration:none;font-weight:600}.gunten .hint{margin:12px 0 0;text-align:center}
@@ -1564,7 +1567,7 @@ const filmSag=t=>{const e=$('.fstand',dlg);if(e)e.textContent=t;};
 const filmFort=()=>{if(WG)return wgFort();if(FI?.auftakt)return gabeFort();if(!FI||FI.phase==='wahl')return;filmNr++;while(stack.length&&!stack.at(-1).cls.includes('filmw'))stack.pop();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false,fehl:'Du hast Nyala verlassen. Deshalb wurde die Vorschau gelöscht.'});geheimJetzt();if(stack.length)draw(true);};
 Object.assign(X,{
   /* Gleich nach dem Einrichten, genau einmal. Die Challenge ist da schon gespeichert */
-  auftaktda(){setTimeout(()=>{if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();gabeStart(false);},80);},
+  async auftaktda(){const m=new Image(),t=Theme.da&&Theme.get(filmOrt(lauf()));if(t){m.src=t.menue||t.images[1].path;await Promise.race([m.decode().catch(()=>{}),warte(300)]);}if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();gabeStart(false);},
   auftaktfilm(){if(Theme.da)gabeStart(true);},
   film(){const r=BR||lauf();if(Theme.da&&today()>r.end)filmStart(r);},
   filmort(id){FI.ort=id;FI.fehl='';draw();},
@@ -1596,7 +1599,7 @@ Object.assign(X,{
 /* Die Figur übergibt ihn in ihrem eigenen Raum. Ein Tippen, dann läuft er. Gezeichnet wird er direkt auf der Leinwand,
    das Video entsteht erst beim Speichern oder Teilen. phase: gabe, baut, film. z: spielt, halt, ende */
 function gabeStart(story){const r=lauf();FI={auftakt:true,story,r,ort:filmOrt(r),modus:'ich',an:new Set(['ziel','vorh']),goals:active(),drin:new Set(),phase:story?'baut':'gabe',hin:null,k:0,z:''};
-  push(gabeSeite,'full szenig gabe',gabeEnde);if(story)gabeBau();}
+  push(gabeSeite,'full szenig gabe'+(story?'':' gneu'),gabeEnde);if(story)gabeBau();}
 /* Nach der Fassung zum Teilen ist der eigene Film wieder da. Eine fertige Videodatei liegt dann nicht mehr vor */
 function gabeEnde(){filmNr++;window.NATIVE?.filmWeg?.();FI=FI?.eltern||null;if(FI)FI.datei=0;geheimJetzt();}
 function gabeSeite(){const f=FI,T=Theme.get(f.ort),g=FIG[f.ort],bild=`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">`;if(f.phase==='film')return gabeFilm(f,bild);
@@ -1619,7 +1622,7 @@ function gabeAn(){const f=FI,b=$('.gfilm',dlg),c=b&&$('canvas',b);if(!c||!f.plan
     laufe=t=>{if(f.z!=='spielt'||!c.isConnected||FI!==f)return;pos+=letzt?Math.min(t-letzt,200)*24/1000:0;letzt=t;const k=Math.min(n-1,Math.floor(pos));if(k!==f.k){f.k=k;bild();}if(k>=n-1){setz('ende');return gabeZeig();}requestAnimationFrame(laufe);};
   setz(f.z);bild();if(f.z==='spielt')requestAnimationFrame(laufe);
   f.spiel=()=>{if(f.job)return;if(f.z==='spielt')setz('halt');else{if(f.k>=n-1)f.k=0;pos=f.k;letzt=0;setz('spielt');bild();requestAnimationFrame(laufe);}if(f.modus!=='teil')gabeZeig();bild();};}
-async function gabeBau(){const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'});geheimJetzt();
+async function gabeBau(){stack.at(-1).cls='full szenig gabe';const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'});geheimJetzt();
   const warte=setTimeout(()=>{if(gilt()&&f.phase==='baut'){f.lang=1;draw();}},300);
   try{await filmDa();if(!gilt())return;const d=filmDaten(f);f.drin=new Set(d.szenen.map(x=>x.was).filter(Boolean));const plan=await Film.plan(d);if(!gilt())return;
     Object.assign(f,{plan,phase:'film',z:matchMedia('(prefers-reduced-motion:reduce)').matches?'halt':'spielt'});stack.at(-1).cls='full szenig gabe gkino';draw(true);
