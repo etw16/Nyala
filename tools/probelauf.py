@@ -239,6 +239,8 @@ def netzAus(): sh('svc wifi disable'); sh('svc data disable'); time.sleep(2)
 
 
 adb('root'); time.sleep(3); adb('wait-for-device'); adb('logcat', '-c')
+# Hängt auf dem langsamen Rechner eine Google-App, darf ihre Meldung nicht im Weg stehen. Abstürze von Nyala stehen im Protokoll
+sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
