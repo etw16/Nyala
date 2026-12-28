@@ -75,6 +75,7 @@ def tipp(muster, warte=12, rolle=False, pause=1.2):
         print('   nicht gefunden:', muster, '| zu sehen:', texte()[:30])
         return False
     x0, y0, x1, y1 = n
+    print('   tipp', muster[:30], (x0 + x1) // 2, (y0 + y1) // 2)
     sh(f'input tap {(x0 + x1) // 2} {(y0 + y1) // 2}')
     time.sleep(pause)
     return True
@@ -228,7 +229,9 @@ def fotowahl():
     sh(f'input tap {(n[0] + n[2]) // 2} {(n[1] + n[3]) // 2}'); time.sleep(3); tipp(r'^(Done|Add.*|Select)$', 2)
     ok('Bild kommt in Nyala an', finde(r'^Save photo$|Without concrete wall|concrete', 25), texte()); time.sleep(6); bild('foto-gewaehlt')
     r = sh(f'find /data/data/{A}/cache/fotowahl -type f 2>/dev/null'); ok('Zwischendatei ist wieder weg', not r.strip(), r)
-    ok('Foto gespeichert', tipp(r'^Save$', 20) and finde(r'second photo', 20), texte()); bild('koerper-foto')
+    # Das Freistellen rechnet auf dem Gerät. Ohne Grafikkarte dauert es hier lange
+    t = time.time(); ok('Hintergrund ausgetauscht', bis(lambda: not finde(r'Replacing the background', 0), 240), texte()); print('   Freistellen: %.0f s' % (time.time() - t)); bild('foto-wand')
+    ok('Foto gespeichert', tipp(r'^Save$', 20, rolle=True) and finde(r'second photo', 20), texte()); bild('koerper-foto')
 
 
 def haptik():
