@@ -280,7 +280,13 @@ def schriftWechsel():
 
 def zuruecksetzen():
     ablage = lambda: sh(f'cat /data/data/{A}/shared_prefs/nyala.xml')
-    starten(); neuesHeute(); print('   vorher', len(ablage()), wecker())
+    # Nach dem Neustart des Geräts braucht der Test wieder seine Rechte, sonst liest er nichts und alles sähe leer aus
+    adb('root'); time.sleep(4); adb('wait-for-device'); heim(); sh(f'pm grant {A} android.permission.POST_NOTIFICATIONS'); starten(); neuesHeute()
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders')
+    for _ in range(3):
+        if wecker(): break
+        tipp(r'^In the evening'); time.sleep(4)
+    neuesHeute(); time.sleep(2); print('   vorher', len(ablage()), wecker()); ok('Vor dem Zurücksetzen ist ein Wecker gestellt', wecker())
     ok('Vor dem Zurücksetzen kennt Android den Plan', 'Workout' in ablage() or 'Violin' in ablage(), ablage()[:300])
     tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True); tipp(r'^Reset', 8, rolle=True); time.sleep(1); bild('zuruecksetzen')
     ok('Zurücksetzen bestätigt', tipp(r'^Delete all app data', 8), texte()); time.sleep(2.5); sh(f'kill -9 $(pidof {A})'); time.sleep(2); a = ablage()

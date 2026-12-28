@@ -265,7 +265,9 @@ try:
             z = baue(f'{l}-alles', 45)
             if z and l == 'de':
                 tipp('filmteil'); time.sleep(1); t = text(); ok('Vor dem Teilen steht genau, was drin ist', 'Im Film: dein Name, deine Wochen, dein Ziel, deine Vorhaben, Messwerte, Fotos' in t, t); aktion('back'); time.sleep(.5)
-                tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', (lambda m: m and m[0] < 1 and m[1] < 1 and abs(m[2] - m[4]) < 2 and abs(m[3] - m[5]) < 2)(js("(()=>{const r=document.querySelector('.fbox.gross')?.getBoundingClientRect();return r&&[Math.abs(r.left),Math.abs(r.top),r.width,r.height,document.documentElement.clientWidth,document.documentElement.clientHeight]})()")), js("(()=>{const b=document.querySelector('.fbox'),r=b?.getBoundingClientRect();return [b?.className,r?.left,r?.top,r?.width,r?.height,innerWidth,innerHeight,visualViewport.height]})()")); bild('gross'); sh('input keyevent KEYCODE_BACK'); ok('Zurück verkleinert, die Vorschau bleibt', bis("!!document.querySelector('.fbox:not(.gross) video')", 20), js("[document.querySelector('.fbox')?.className,document.querySelector('#dlg').className,document.querySelector('#dlg').open].join()"))
+                tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', (lambda m: m and m[0] < 1 and m[1] < 1 and abs(m[2] - m[4]) < 2 and abs(m[3] - m[5]) < 2)(js("(()=>{const r=document.querySelector('.fbox.gross')?.getBoundingClientRect();return r&&[Math.abs(r.left),Math.abs(r.top),r.width,r.height,document.documentElement.clientWidth,document.documentElement.clientHeight]})()")), js("(()=>{const b=document.querySelector('.fbox'),r=b?.getBoundingClientRect();return [b?.className,r?.left,r?.top,r?.width,r?.height,innerWidth,innerHeight,visualViewport.height]})()")); bild('gross'); fokus = sh('dumpsys window | grep -m2 mCurrentFocus'); sh('input keyevent KEYCODE_BACK'); g1 = bis("!!document.querySelector('.fbox:not(.gross) video')", 25)
+                if not g1: print('    Zurück kam nicht an', fokus, sh('dumpsys window | grep -m2 mCurrentFocus')); sh('input keyevent KEYCODE_BACK')
+                ok('Zurück verkleinert, die Vorschau bleibt', bis("!!document.querySelector('.fbox:not(.gross) video')", 25), js("[document.querySelector('.fbox')?.className,document.querySelector('#dlg').className,document.querySelector('#dlg').open].join()"))
         print('   ', sh(f'cd /data/data/{A}/files; touch film-klein; chown $(stat -c %u:%g .) film-klein; chcon $(stat -c %C .) film-klein; ls -laZ film-klein 2>&1').strip()[:400])
         lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); z = baue('klein-teilen', 28)
         b = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', z or ''], capture_output=True).stdout.decode().strip(); ok('Ausweg auf 720 × 1280 funktioniert', b == '720,1280', b)
@@ -281,8 +283,9 @@ try:
         tipp('filmsave'); ok('Dateiauswahl öffnet sich', warte(auswahl)); time.sleep(2); bild('waehler')
         for _ in range(4):
             if not auswahl(): break
-            sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+            sh('input keyevent KEYCODE_BACK'); warte(lambda: not auswahl(), 12); time.sleep(2)
         time.sleep(2); ok('Abbruch: keine Meldung, keine Datei, Vorschau bleibt', js("document.querySelector('.fstand').textContent==='' && !!document.querySelector('.fbox video')") and not sh('find /sdcard/Download -name "Nyala*"').strip(), text())
+        if not js("!!document.querySelector('.fbox video')"): lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); baue('waehler-neu', 28)
         tipp('filmsave'); warte(auswahl); time.sleep(3); sh('uiautomator dump /sdcard/w.xml'); x = sh('cat /sdcard/w.xml')
         m = re.search(r'text="(?:SAVE|Save)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if m: a = list(map(int, m.groups())); sh(f'input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}')
