@@ -114,13 +114,26 @@ def oeffne(art):
     if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
 
 
+def innen(name):
+    """Bild aus der App selbst. Von außen ist der persönliche Film gegen Bildschirmfotos gesperrt"""
+    global nr
+    nr += 1; S.send(json.dumps({'id': nr, 'method': 'Page.captureScreenshot', 'params': {'format': 'jpeg', 'quality': 60}}))
+    while True:
+        r = json.loads(S.recv())
+        if r.get('id') == nr: break
+    from PIL import Image
+    i = Image.open(io.BytesIO(base64.b64decode(r['result']['data']))).convert('RGB'); i.thumbnail((412, 900)); b = io.BytesIO(); i.save(b, 'JPEG', quality=70)
+    print(f'BILD {name} ' + base64.b64encode(b.getvalue()).decode(), flush=True)
+    return max(max(k) for k in i.resize((40, 80)).getextrema())
+
+
 def geschenk(name, teil):
     """Ansehen bis zum Schluss, dann erst speichern. Das Video entsteht erst dabei"""
     z = lambda w, n=90: bis(f"document.querySelector('.gfilm')?.dataset.z==='{w}'", n)
-    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', z('spielt', 60), text()); time.sleep(6); bild(f'g-{name}-2')
-    ok(name + ': Schlussbild steht', z('ende') and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); bild(f'g-{name}-3')
+    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', z('spielt', 60), text()); time.sleep(6); innen(f'g-{name}-2')
+    ok(name + ': Schlussbild steht', z('ende') and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); ok(name + ': Der Film ist wirklich zu sehen', innen(f'g-{name}-3') > 90); bild(f'gesperrt-{name}')
     if teil:
-        tipp('gabeteil'); time.sleep(1); bild(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben läuft', z('spielt', 60)); z('ende'); tipp('gabesave')
+        tipp('gabeteil'); time.sleep(1); innen(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben läuft', z('spielt', 60)); time.sleep(6); bild(f'g-{name}-5'); z('ende'); tipp('gabesave')
     else: tipp('gabesave'); time.sleep(.6); tipp('gabesaveok')
 
 
