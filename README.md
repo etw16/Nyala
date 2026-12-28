@@ -26,7 +26,7 @@ Selbst bauen: Node 22, Python 3, Java 21 und Android SDK 36, dann `npm ci`, `npm
 
 ## Für den Play Store bauen
 
-Der Schlüssel gehört nie in dieses Projekt. `probe.keystore` ist absichtlich öffentlich und nur für Test-Apps da.
+Der Schlüssel gehört nie in dieses Projekt. Es darf derselbe Upload-Schlüssel sein wie bei einer anderen eigenen App, solange Google den eigentlichen App-Schlüssel verwaltet. `probe.keystore` ist absichtlich öffentlich und nur für Test-Apps da.
 
 1. Einmalig einen Schlüssel anlegen und sicher aufbewahren:
    `keytool -genkeypair -v -keystore nyala-store.jks -alias nyala -keyalg RSA -keysize 4096 -validity 10000`

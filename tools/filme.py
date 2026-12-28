@@ -287,8 +287,8 @@ try:
         m = re.search(r'text="(?:SAVE|Save)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
         if m: a = list(map(int, m.groups())); sh(f'input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}')
         ok('Gespeichert über die Dateiauswahl', m and bis("document.querySelector('.fstand')?.textContent.includes('Video gespeichert')", 40), text())
-        f = sh('find /sdcard -name "Nyala-*.mp4" -newer /sdcard/w.xml 2>/dev/null').split('\n')[0].strip(); subprocess.run(['adb', 'pull', f, f'{O}/waehler.mp4'], capture_output=True)
-        b = subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-show_entries', 'stream=codec_name,nb_read_packets', '-of', 'csv=p=0', f'{O}/waehler.mp4'], capture_output=True).stdout.decode().strip(); ok('Diese Datei lässt sich öffnen', b.startswith('h264,') and int(b.split(',')[1] or 0) > 600, (f, b))
+        f = sh('find /storage/emulated/0/ -name "Nyala-*.mp4" -newer /storage/emulated/0/w.xml 2>/dev/null').split('\n')[0].strip(); subprocess.run(['adb', 'pull', f, f'{O}/waehler.mp4'], capture_output=True)
+        b = subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-show_entries', 'stream=codec_name,nb_read_packets', '-of', 'csv=p=0', f'{O}/waehler.mp4'], capture_output=True).stdout.decode().strip(); ok('Diese Datei lässt sich öffnen', b.startswith('h264,') and int(b.split(',')[1] or 0) > 600, (f, b, sh('ls -lR /storage/emulated/0/Download /storage/emulated/0/Movies')[:400]))
 except Exception as e:
     ok('Durchlauf', False, repr(e))
 log = adb('logcat', '-d').decode('utf8', 'replace'); open(f'{O}/protokoll.txt', 'w').write(log)
