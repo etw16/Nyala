@@ -30,7 +30,8 @@ android {
             keyAlias "probe"
             keyPassword "nyala-probe"
         }
-        store {
+        // Nicht „store“ nennen: So heißt in Gradle schon etwas Internes
+        playStore {
             if (storeSchluessel) {
                 storeFile file(storeSchluessel)
                 storePassword System.getenv("SCHLUESSEL_PASSWORT")
@@ -50,7 +51,7 @@ android {
         }
         release {
             minifyEnabled false
-            if (storeSchluessel) signingConfig signingConfigs.store
+            if (storeSchluessel) signingConfig signingConfigs.playStore
         }
     }
 
