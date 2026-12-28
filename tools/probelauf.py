@@ -198,6 +198,21 @@ def kamera():
     ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv())
 
 
+def tastatur(): return 'mInputShown=true' in sh('dumpsys input_method')
+
+
+def eingaben():
+    # Neues Vorhaben mit offener Tastatur
+    neuesHeute(); tipp(r'^More$'); tipp(r'^Goal and actions'); bild('ziele'); ok('Ziele als Liste', finde(r'Your actions', 4) and finde(r'Workout.*days a week', 4), texte())
+    tipp(r'^Add an action'); tipp(r'^Your own action'); tipp(r'What will you do', 5); time.sleep(1.5); ok('Tastatur offen', tastatur())
+    sh('input text Violin'); time.sleep(1); bild('neues-vorhaben'); ok('Speichern neben der Tastatur erreichbar', tipp(r'^Save$', 6, rolle=False) or (zurueck(), tipp(r'^Save$', 4))[1], texte())
+    time.sleep(1); ok('Vorhaben steht in der Liste', finde(r'Violin.*3 days a week', 6), texte()); neuesHeute()
+    # Gewicht mit offener Tastatur
+    tipp(r'^Body$'); tipp(r'Choose what to track|Choose measurements', 5); tipp(r'^Weight', 4); zurueck(); tipp(r'^Body$', 3); tipp(r'^Weight', 6); time.sleep(1); bild('gewicht')
+    tipp(r'^Weight in kg', 5); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
+    ok('Speichern beim Gewicht erreichbar', tipp(r'^Save$', 5) , texte()); time.sleep(1.5); ok('Gewicht gespeichert', finde(r'85.7 kg', 6), texte()); bild('koerper-gewicht'); neuesHeute()
+
+
 def neustart():
     neuesHeute(); heim(); adb('reboot'); time.sleep(20)
     adb('wait-for-device', t=240)
@@ -244,7 +259,7 @@ sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
