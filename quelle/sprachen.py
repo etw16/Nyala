@@ -679,3 +679,4 @@ T.update({
 # 5.5.1: Startanimation im Alltag wieder da
 T.update({
 "n===1?'1 Woche hast du schon geschafft.':`${n} Wochen hast du schon geschafft.`":("n===1?'1 week behind you.':`${n} weeks behind you.`", "n===1?'Déjà 1 semaine à ton rythme.':`Déjà ${n} semaines à ton rythme.`", "n===1?'Ya llevas 1 semana.':`Ya llevas ${n} semanas.`", "n===1?'È già passata 1 settimana.':`Sono già passate ${n} settimane.`")})
+T.update({"'Animation beim Öffnen'":("'Animation on opening'","'Animation à l’ouverture'","'Animación al abrir'","'Animazione all’apertura'")})
