@@ -118,7 +118,7 @@ final class Film {
 
     /** Nur in der Test-App: Mit dieser Datei lässt sich prüfen, ob der Ausweg auf 720 × 1280 funktioniert */
     private boolean probeKlein() {
-        return (k.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && new File(k.getFilesDir(), "film-klein").exists();
+        return k.getPackageName().endsWith(".test") && new File(k.getFilesDir(), "film-klein").exists();
     }
 
     int jetzt() {
