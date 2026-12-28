@@ -38,7 +38,7 @@
       for(let i=0;i<l.length;i++){if(!gilt())throw new Error('halt');await ruf('filmEbene',{art:l[i].art,d:await Film.base64(l[i].c,l[i].art)});l[i].c.width=l[i].c.height=1;weiter(Math.round((i+1)/l.length*20));}
       if(!gilt())throw new Error('halt');
       filmP=p=>weiter(20+Math.round(p*.8));
-      try{const r=await ruf('filmStart',{w:plan.w,h:plan.h,fps:plan.fps,bilder:JSON.stringify(plan.bilder)});window.NATIVE.filmInfo={ms:r.ms,groesse:r.groesse};return C.convertFileSrc(r.pfad);}finally{filmP=null;}
+      try{const r=await ruf('filmStart',{w:plan.w,h:plan.h,fps:plan.fps,bilder:JSON.stringify(plan.bilder)});window.NATIVE.filmInfo={pfad:r.pfad,ms:r.ms,groesse:r.groesse};return C.convertFileSrc(r.pfad);}finally{filmP=null;}
     },
     filmWeg:alles=>leise(ruf('filmWeg',{alles:!!alles})),
     /* false heißt: abgebrochen */

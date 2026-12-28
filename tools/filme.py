@@ -106,14 +106,35 @@ def lade(s, sprache='de'):
 
 
 def oeffne(art):
-    if art == 'auftakt': aktion('auftaktfilm')
-    else: aktion('bericht'); time.sleep(.6); tipp('film')
+    if art == 'auftakt':
+        aktion('auftaktda')
+        if not bis("!!document.querySelector('.gabe .gsatz')", 20): raise RuntimeError('Geschenk fehlt: ' + str(text())[:200])
+        time.sleep(1); return
+    aktion('bericht'); time.sleep(.6); tipp('film')
     if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
 
 
+def geschenk(name, teil):
+    """Ansehen, bis zum Schluss vorspulen, dann erst speichern. Das Video entsteht erst dabei"""
+    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', bis("APP.F()?.z==='spielt'&&APP.F().k>12", 60), text()); bild(f'g-{name}-2')
+    vor = "(()=>{const f=APP.F();if(f.z==='spielt')f.spiel();f.k=f.plan.n-30;f.spiel();return 1})()"; js(vor); ok(name + ': Schlussbild steht', bis("document.querySelector('.gfilm')?.dataset.z==='ende'", 60) and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); bild(f'g-{name}-3')
+    if teil:
+        tipp('gabeteil'); time.sleep(1); bild(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben', bis("APP.F()?.eltern&&APP.F().z==='spielt'", 60) and js("!/5 km|draußen|Alex/.test(JSON.stringify(APP.F().plan.pruef))")); js(vor); bis("APP.F().z==='ende'", 60); tipp('gabesave')
+    else: tipp('gabesave'); time.sleep(.6); tipp('gabesaveok')
+
+
 def baue(name, soll, start='filmbau'):
-    t = time.time(); tipp(start)
+    t = time.time()
+    if start == 'geschenk':
+        geschenk(name, name.endswith('teil')); t = time.time()
+        p = js("new Promise(r=>{const l=[],t=setInterval(()=>{const b=document.querySelector('.gunten .fbalken');if(b)l.push(+b.getAttribute('aria-valuenow'));const m=document.querySelector('.gunten .fstand')?.textContent;if(m){clearInterval(t);r({l:[...new Set(l)],src:/gespeichert/.test(m)?'_capacitor_file_'+NATIVE.filmInfo.pfad:'',fehl:m})}},100)})")
+        return fertig(name, soll, t, p)
+    tipp(start)
     p = js("new Promise(r=>{const l=[],t=setInterval(()=>{const b=document.querySelector('.fbalken');if(b)l.push(+b.getAttribute('aria-valuenow'));const v=document.querySelector('.fbox video'),e=document.querySelector('.filmw .err');if(v||e?.textContent){clearInterval(t);r({l:[...new Set(l)],src:v?.src,fehl:e?.textContent})}},100)})")
+    return fertig(name, soll, t, p)
+
+
+def fertig(name, soll, t, p):
     if not p.get('src'):
         ok(name + ': gebaut', False, p); print(sh('logcat -d -s NyalaFilm MediaCodec CCodec ACodec | tail -20')); return None
     sek = time.time() - t; i = js('NATIVE.filmInfo'); pfad = p['src'].split('_capacitor_file_')[1]
@@ -149,8 +170,8 @@ try:
     for ort in ORTE:
         for art, modus, soll in (('erinnerung', 'ich', 33), ('erinnerung', 'teil', 28), ('auftakt', 'ich', 22.5), ('auftakt', 'teil', 22)):
             lade(daten(ort, art == 'erinnerung')); oeffne(art)
-            if modus == 'teil': tipp('filmmod', 'teil')
-            z = baue(f'{ort}-{art}-{modus}', soll)
+            if modus == 'teil' and art == 'erinnerung': tipp('filmmod', 'teil')
+            z = baue(f'{ort}-{art}-{modus}', soll, 'geschenk' if art == 'auftakt' else 'filmbau')
             if z and ort == ORTE[0] and modus == 'teil' and art == 'erinnerung':
                 time.sleep(1.5); bild('vorschau')
                 ok('Vorschau spielt das fertige Video', bis("(()=>{const v=document.querySelector('.fbox video');return v&&v.currentTime>.5&&v.videoWidth})()", 30), js("(()=>{const v=document.querySelector('.fbox video');return [v.currentTime,v.videoWidth,v.error&&v.error.message,v.paused]})()"))

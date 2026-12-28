@@ -631,3 +631,30 @@ T.update({
 "[['Du musst niemandem','etwas beweisen.'],['Aber du darfst dir selbst','etwas Gutes tun.']]":("[['You have nothing','to prove to anyone.'],['But you can do something','good for yourself.']]", "[['Tu n’as rien à prouver','à personne.'],['Mais tu peux faire quelque','chose de bien pour toi.']]", "[['No tienes que demostrarle','nada a nadie.'],['Pero puedes hacer algo','bueno por ti.']]", "[['Non devi dimostrare','niente a nessuno.'],['Ma puoi fare qualcosa','di buono per te.']]"),
 "'Kostenfrei. Werbefrei.'":("'Free. Ad-free.'", "'Gratuite. Sans publicité.'", "'Gratis. Sin publicidad.'", "'Gratis. Senza pubblicità.'"),
 "'Im Google Play Store'":("'On Google Play'", "'Sur Google Play'", "'En Google Play'", "'Su Google Play'")})
+
+# 5.3 Auftaktfilm als Geschenk, Kurz durchatmen
+for _k in ['Kurz durchatmen?</h2><p>Wenn du einen Moment für dich brauchst, tipp oben auf die Lampe im Logo.</p>', '>Gleich ausprobieren<', "'Dein Auftaktfilm':'Dein Erinnerungsfilm'", '>Dein Auftaktfilm<', "'Ein kurzer Film darüber, wofür du losgehst.':'Ein kurzer Film über deine Challenge.'", "'Für mich',f.auftakt?'Mit deinem Ziel und deinen Vorhaben':'Mit deinem Weg und deinem Ziel'", '>„Bevor du losgehst, hab ich noch etwas für dich.“<', 'Du findest ihn jederzeit auf „Heute“, wenn du oben die Figur antippst.', 'aria-label="Kurz durchatmen"']:T.pop(_k)
+T.update({
+'Kurz durchatmen: ausprobieren':('Take a breather: try it now', 'Souffler un instant : essayer', 'Tomarte un respiro: probarlo', 'Prenditi una pausa: prova'),
+'<h2>Kurz durchatmen?</h2><p>Wenn du einen Moment für dich brauchst, tipp auf die Lampe im Logo.</p>':('<h2>Need a breather?</h2><p>When you need a moment for yourself, tap the lamp in the logo.</p>', '<h2>Souffler un instant ?</h2><p>Quand tu as besoin d’un moment pour toi, touche la lampe du logo.</p>', '<h2>¿Un respiro?</h2><p>Cuando necesites un momento para ti, toca la lámpara del logo.</p>', '<h2>Un attimo di respiro?</h2><p>Quando hai bisogno di un momento per te, tocca la lampada nel logo.</p>'),
+'Auf „Heute“ ist sie immer für dich da.':('You’ll always find it on “Today”.', 'Tu la trouveras toujours dans « Aujourd’hui ».', 'Siempre la encontrarás en «Hoy».', 'La trovi sempre in «Oggi».'),
+"titel='Dein Erinnerungsfilm'":("titel='Your keepsake film'", "titel='Ton film souvenir'", "titel='Tu vídeo de recuerdo'", "titel='Il tuo video ricordo'"),
+'>Ein kurzer Film über deine Challenge.<':('>A short film about your challenge.<', '>Un petit film sur ton défi.<', '>Un vídeo corto sobre tu reto.<', '>Un breve video sulla tua sfida.<'),
+"'Für mich','Mit deinem Weg und deinem Ziel'":("'For me','With your path and your goal'", "'Pour moi','Avec ton chemin et ton objectif'", "'Para mí','Con tu camino y tu objetivo'", "'Per me','Con il tuo cammino e il tuo obiettivo'"),
+'<span>Film ansehen</span>':('<span>Watch film</span>', '<span>Voir le film</span>', '<span>Ver vídeo</span>', '<span>Guarda il video</span>'),
+'Dein Film entsteht …':('Your film is taking shape …', 'Ton film prend forme…', 'Tu vídeo se está creando…', 'Il tuo video prende forma…'),
+'>Los geht’s<':('>Let’s go<', '>C’est parti<', '>Vamos allá<', '>Si parte<'),
+'>Zurück<':('>Back<', '>Retour<', '>Volver<', '>Indietro<'),
+"'l','Zurück'":("'l','Back'", "'l','Retour'", "'l','Volver'", "'l','Indietro'"),
+"'laden','Speichern'":("'laden','Save'", "'laden','Enregistrer'", "'laden','Guardar'", "'laden','Salva'"),
+"'teilen','Teilen'":("'teilen','Share'", "'teilen','Partager'", "'teilen','Compartir'", "'teilen','Condividi'"),
+'>Teilen<':('>Share<', '>Partager<', '>Compartir<', '>Condividi<'),
+"'Noch einmal ansehen'":("'Watch again'", "'Revoir le film'", "'Volver a ver'", "'Riguarda il video'"),
+"'Der Film konnte nicht erstellt werden.'":("'The film couldn’t be created.'", "'Le film n’a pas pu être créé.'", "'No se ha podido crear el vídeo.'", "'Non è stato possibile creare il video.'"),
+"'Abgebrochen, weil du Nyala verlassen hast.'":("'Cancelled because you left Nyala.'", "'Annulé, car tu as quitté Nyala.'", "'Cancelado porque has salido de Nyala.'", "'Annullato perché hai lasciato Nyala.'"),
+"'dein Ziel und deine Vorhaben':f.drin.has('ziel')?'dein Ziel':'deine Vorhaben'":("'your goal and your actions':f.drin.has('ziel')?'your goal':'your actions'", "'ton objectif et tes actions':f.drin.has('ziel')?'ton objectif':'tes actions'", "'tu objetivo y tus propósitos':f.drin.has('ziel')?'tu objetivo':'tus propósitos'", "'il tuo obiettivo e i tuoi propositi':f.drin.has('ziel')?'il tuo obiettivo':'i tuoi propositi'"),
+'`Dein Film enthält ${gabeDrin(f)}. Die gewählte App erhält die Datei.`':('`Your film contains ${gabeDrin(f)}. The app you choose will receive the file.`', '`Ton film contient ${gabeDrin(f)}. L’application que tu choisis recevra le fichier.`', '`Tu vídeo contiene ${gabeDrin(f)}. La aplicación que elijas recibirá el archivo.`', '`Il tuo video contiene ${gabeDrin(f)}. L’app che scegli riceverà il file.`'),
+'<h2>Film speichern</h2>':('<h2>Save film</h2>', '<h2>Enregistrer le film</h2>', '<h2>Guardar vídeo</h2>', '<h2>Salva il video</h2>'),
+'Das Video wird außerhalb von Nyala gespeichert. Andere Apps mit Medienzugriff könnten darauf zugreifen.':('The video will be saved outside Nyala. Other apps with access to your media may be able to access it.', 'La vidéo sera enregistrée en dehors de Nyala. D’autres applications ayant accès à tes médias pourraient y accéder.', 'El vídeo se guardará fuera de Nyala. Otras aplicaciones con acceso a tus archivos multimedia podrían acceder a él.', 'Il video sarà salvato al di fuori di Nyala. Altre app che hanno accesso ai tuoi contenuti multimediali potrebbero accedervi.'),
+'Ohne persönliche Angaben</button>':('Without personal details</button>', 'Sans données personnelles</button>', 'Sin datos personales</button>', 'Senza dati personali</button>'),
+'>Meinen Film teilen<':('>Share my film<', '>Partager mon film<', '>Compartir mi vídeo<', '>Condividi il mio video<')})
