@@ -1,6 +1,6 @@
 """Bedient Nyala auf einem simulierten Android wie ein Mensch und prüft, was nur dort zu prüfen ist.
 Läuft auf GitHub (siehe .github/workflows/bau.yml). Die App ist dort englisch, das Netz ist aus."""
-import json, os, re, subprocess, sys, time
+import io, json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 A = 'de.nyala.app.test'
