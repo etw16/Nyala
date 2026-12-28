@@ -675,3 +675,7 @@ T.update({
 "ich?'Mit deinem Weg und deinem Ziel':'Ohne persönliche Angaben'":("ich?'With your path and your goal':'Without personal details'", "ich?'Avec ton chemin et ton objectif':'Sans informations personnelles'", "ich?'Con tu camino y tu objetivo':'Sin datos personales'", "ich?'Con il tuo cammino e il tuo obiettivo':'Senza dati personali'"),
 '"filmbau">Film ansehen<':('"filmbau">Watch film<', '"filmbau">Voir le film<', '"filmbau">Ver vídeo<', '"filmbau">Guarda il video<'),
 '>Inhalt ändern<':('>Change content<', '>Modifier le contenu<', '>Cambiar el contenido<', '>Modifica il contenuto<')})
+
+# 5.5.1: Startanimation im Alltag wieder da
+T.update({
+"n===1?'1 Woche hast du schon geschafft.':`${n} Wochen hast du schon geschafft.`":("n===1?'1 week behind you.':`${n} weeks behind you.`", "n===1?'Déjà 1 semaine à ton rythme.':`Déjà ${n} semaines à ton rythme.`", "n===1?'Ya llevas 1 semana.':`Ya llevas ${n} semanas.`", "n===1?'È già passata 1 settimana.':`Sono già passate ${n} settimane.`")})

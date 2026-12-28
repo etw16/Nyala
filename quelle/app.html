@@ -62,7 +62,7 @@ h1{font:800 34px/40px var(--head);letter-spacing:-.02em}
 /* Mehr: jemand zieht am Schalter, sie federt zurück und geht an */
 .neu.menu .titel .lampe{animation:titel-zug 1.05s .2s both}.neu.menu .titel .kegel{animation:kegel-zug .3s .52s both}.neu.menu .titel>span:first-child{animation:titel-hell .5s .52s both}
 /* Heute: sie pendelt im Logo aus */
-.auf .logo .kegel{animation:lampe-an .35s both}.neu .logo .lampe{animation:logo-pendel 1.5s both}.neu .logo .kegel{animation:lampe-an .5s .1s both}
+.neu .logo .lampe{animation:logo-pendel 1.5s both}.neu .logo .kegel{animation:lampe-an .5s .1s both}
 @keyframes titel-blitz{0%,22%,46%,100%{filter:none}8%{filter:brightness(1.6) drop-shadow(0 0 16px #FFE9BE) drop-shadow(0 0 34px #FFD98F)}32%{filter:brightness(2) drop-shadow(0 0 22px #fff3d6) drop-shadow(0 0 54px #FFD98F)}}
 @keyframes kegel-blitz{0%{opacity:.25}8%{opacity:1}22%{opacity:.25}32%{opacity:1}46%{opacity:.5}100%{opacity:1}}
 @keyframes schrift-blitz{0%{opacity:.6}8%{opacity:1}22%{opacity:.6}32%,100%{opacity:1}}
@@ -606,6 +606,8 @@ summary .i{flex:none;width:18px;height:18px;color:var(--text2);transition:transf
 #splash .sagt{margin:34px 28px 0;font-size:20px;line-height:1.35;font-weight:600;text-align:center;text-wrap:balance;opacity:0;transition:opacity .5s ease}
 #splash .sagt small{display:block;margin-top:4px;font-size:16px;font-weight:500;color:#CFCBBE}
 /* Täglicher Start: Logo sofort da, dann nur das Licht */
+#splash.kurz .logo b{opacity:1;transform:none;transition:none}#splash.kurz .lampe{transform:none}#splash.kurz.name .sagt{transition-delay:.05s;transition-duration:.35s}
+#splash.kurz.heim .logo{transition-duration:.65s}#splash.kurz.heim .halle{transition:opacity .5s ease .25s}
 #splash.faellt .lampe{animation:lampe-faellt 1.55s both}
 #splash.an .lampe .korb{fill:var(--warm)}#splash.an .lampe .kabel{stroke:var(--warm)}
 #splash.an .lampe .kegel{animation:lampe-an .55s both}
@@ -962,6 +964,7 @@ const inWo=n=>inW(n).replace(/,$/,'');
 const wozu=(r=lauf())=>{const x=wozuKurz(r).trim(),n=info(r).wn,p=/[.!?…]$/.test(x)?'':'.',a=inWo(n);return {'':'',weiter:`${inW(n)} ${x}${p}`,stich:`${a}: ${x}${p}`,satz:`${x}${p} ${a}.`,zeit:x+p}[zielForm(r)].replace(/(\d) (?=\p{L}{1,3}(?!\p{L}))/gu,'$1\u00a0');};
 /* Ganze Wochen, die schon hinter einem liegen. Pausen zählen nicht mit */
 const hinter=()=>{let n=0;for(let m=monday(S.start),h=monday(today());m<h&&m<=S.end;m=add(m,7))if(!pausiert(m,lauf()))n++;return n;};
+const schon=()=>{const n=hinter();return n?`<small>${n===1?'1 Woche hast du schon geschafft.':`${n} Wochen hast du schon geschafft.`}</small>`:'';};
 const etappe=w=>Theme.level(w.p)/20;
 /* Lichter bis zur nächsten Etappe, wenn die noch zu schaffen ist, sonst 0 */
 function naechste(w,d){const e=etappe(w)+1,n=Math.ceil(w.sum*e/5-1e-9)-w.hit,rest=w.items.reduce((a,g)=>a+Math.min(Math.max(0,g.need-g.n),w.days.filter(x=>x>=d&&!met(g,x)).length),0);return n>0&&n<=rest?n:0;}
@@ -1056,7 +1059,7 @@ function render(){
   schrift();const m=$('#main'),keep={};m.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=e.scrollTop);
   const k=focusKey(m),view=S.start?ui.view:'start';
   const alt=view==='heute'?zahlDa():null;
-  m.className=view+(ui.wechsel?' neu':'')+(ui.auf?' auf':'');m.innerHTML=V[view]();
+  m.className=view+(ui.wechsel?' neu':'');m.innerHTML=V[view]();
   for(const e of m.querySelectorAll('[data-keep]'))e.scrollTop=keep[e.dataset.keep]||0;refocus(m,k);
   const nav=$('#nav');nav.hidden=view==='start';nav.setAttribute('aria-label','Hauptnavigation');
   nav.innerHTML=[['heute','Heute','kal'],['verlauf','Verlauf','bal'],['koerper','Körper','per'],['menu','Mehr','men']].map(([id,l,i])=>`<button data-a="view" data-v="${id}" ${view===id?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
@@ -1314,7 +1317,7 @@ const X={
   haptik(){S.haptik=S.haptik===false;save();refresh();if(S.haptik)tick();},
   sprache(){push(()=>seite('Sprache',`<div class="liste wahl" role="radiogroup">${Object.entries(SPRACHEN).map(([k,n])=>radio('spr',k,k===LANG,n,'',` lang="${k}"`)).join('')}</div>`),'full seite');},
   spr(k){if(k===LANG)return pop();if(!save()&&!gesperrt)return;try{localStorage.setItem('nyala-sprache',k);sessionStorage.setItem('start','1');}catch(e){}location.reload();},
-  namensfilm(){ui.view='heute';closeAll();splash(true);},
+  auftakt(name){if(S.start)ui.view='heute';closeAll();splash(true,name);},namensfilm(){X.auftakt(true);},
   hilfe(frage){const Q=[['Deine Challenge',[
       ['Ich habe vergessen, etwas abzuhaken.','Öffne „Verlauf“, wähl die Woche und dann den Tag. Dort kannst du etwas nachtragen oder ein Häkchen wieder entfernen.'],
       ['Kann ich meine Vorhaben ändern?','Jederzeit, unter „Mehr“ bei „Ziel und Vorhaben“. Änderungen gelten ab dem nächsten Montag oder auf Wunsch schon diese Woche. Vergangene Wochen bleiben, wie sie waren. Was dir zur Gewohnheit geworden ist, kannst du so markieren. Dann ist Platz für etwas Neues.'],
@@ -1826,7 +1829,7 @@ $('#load').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 let lastDay=today();document.addEventListener('visibilitychange',()=>{
   if(document.hidden){weg=Date.now();if(S.verdeckt&&ui.zeig){ui.zeig=false;closeAll();}}else if(S.pin&&frei&&Date.now()-weg>60000){frei=false;neuZ('auf');closeAll();}
   /* Nach mehr als 30 Minuten im Hintergrund gilt es wieder als Öffnen */
-  if(!document.hidden&&weg&&Date.now()-weg>18e5&&S.start&&!stack.length&&!$('#finale')){weg=0;ui.view='heute';LW.phase=0;oeffnen();rueckDa=false;splash();}
+  if(!document.hidden&&weg&&Date.now()-weg>18e5&&S.start&&!stack.length&&!$('#finale')){weg=0;ui.view='heute';LW.phase=0;render();rueckDa=false;splash(true);}
   neuerTag();});
 /* Neuer Tag, auch wenn die App über Mitternacht offen liegt: Stand festhalten, Ansicht erneuern, montags einmal der Rückblick */
 /* Ist gerade etwas offen, wird nicht gestört. Der Rückblick wartet, bis es zu ist und „Heute“ zu sehen ist */
@@ -1867,25 +1870,24 @@ function anmachen(){
   m.classList.add('anlauf');const w=['pointerdown','keydown','visibilitychange'],aus=()=>{m.classList.remove('anlauf');merk();clearTimeout(z);w.forEach(n=>document.removeEventListener(n,aus,true));},z=setTimeout(aus,1150);
   w.forEach(n=>document.addEventListener(n,aus,true));
 }
-/* „Heute“ beim Öffnen: sofort bedienbar, nur die Lampe im Logo geht kurz an */
-const oeffnen=()=>{ui.auf=true;render();ui.auf=false;};
-async function splash(name){
-  /* Nur auf Wunsch unter „Über Nyala“. Im Alltag steht „Heute“ sofort da, dort geht nur die Lampe im Logo an */
-  let el=$('#splash');const t=Theme.get(ambiente());
-  if(!name||!t||!S.start||matchMedia('(prefers-reduced-motion:reduce)').matches){el?.remove();setTimeout(begruessen,300);return;}
+async function splash(nochmal,name){
+  /* Läuft bei jedem Öffnen. Nur nach einem Sprachwechsel nicht, der lädt die App neu. Kurz im Alltag, lang nur unter „Über Nyala“ */
+  let still=0;try{still=sessionStorage.getItem('start');sessionStorage.removeItem('start');}catch(e){}
+  let el=$('#splash');const t=Theme.get(ambiente()),satz=!name&&wozu();
+  if(!t||!S.start||(still&&!nochmal)||matchMedia('(prefers-reduced-motion:reduce)').matches){el?.remove();if(!nochmal)setTimeout(begruessen,900);return;}
   if(!el){el=document.createElement('div');el.id='splash';el.setAttribute('aria-hidden','true');document.body.append(el);}
-  el.innerHTML=`<div class="halle"></div><div class="buehne">${logo()}<p class="sagt">Nyala ist Indonesisch und heißt: Das Licht brennt.</p></div>`;
-  const cl=el.classList,h=$('.halle',el),lg=$('.logo',el);let aus=false;
+  el.innerHTML=`<div class="halle"></div><div class="buehne">${logo()}<p class="sagt">${name?'Nyala ist Indonesisch und heißt: Das Licht brennt.':satz?esc(satz)+schon():''}</p></div>`;
+  const cl=el.classList,h=$('.halle',el),lg=$('.logo',el);let aus=false;if(!name)cl.add('kurz');
   document.body.classList.add('auftakt');
   const ende=()=>{if(aus)return;aus=true;document.body.classList.remove('auftakt');cl.add('weg');setTimeout(()=>{el.remove();begruessen();},420);};
   el.onclick=ende;
   const l=t.images.map(i=>{const m=new Image();m.src=i.path;m.style.objectPosition=t.focus;h.append(m);return m;});
-  await Promise.race([Promise.all([document.fonts.load('800 60px Montserrat'),...l.map(m=>m.decode().catch(()=>{}))]),warte(1500)]);
+  await Promise.race([Promise.all([document.fonts.load('800 60px Montserrat'),...(name?l:l.slice(0,1)).map(m=>m.decode().catch(()=>{}))]),warte(name?1500:400)]);
   const an=k=>l[k]?.classList.add('on');
-  const plan=[[60,()=>{an(0);cl.add('faellt');}],[1500,()=>{cl.add('an');an(1);}],[330,()=>{an(2);cl.add('name');}],[200,()=>an(3)],[180,()=>an(4)],[180,()=>an(5)],
-    [2400,()=>{const z=$('#main .logo');if(!z)return ende();const a=lg.getBoundingClientRect(),b=z.getBoundingClientRect();cl.add('heim');lg.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`;}],
-    [900,()=>{document.body.classList.remove('auftakt');}],[60,()=>{lg.style.transition='opacity .32s linear';lg.style.opacity=0;}],
-    [380,()=>{if(aus)return;aus=true;el.remove();setTimeout(begruessen,450);}]];
+  const plan=[...(name?[[60,()=>{an(0);cl.add('faellt');}],[1500,()=>{cl.add('an');an(1);}],[330,()=>{an(2);cl.add('name');}],[200,()=>an(3)],[180,()=>an(4)],[180,()=>an(5)]]:[[60,()=>an(0)],[240,()=>{cl.add('an','name');an(1);}],[130,()=>an(2)],[110,()=>an(3)],[110,()=>an(4)],[110,()=>an(5)]]),
+    [name?2400:950,()=>{const z=$('#main .logo');if(!z)return ende();const a=lg.getBoundingClientRect(),b=z.getBoundingClientRect();cl.add('heim');lg.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`;}],
+    [name?900:700,()=>{document.body.classList.remove('auftakt');}],[60,()=>{lg.style.transition='opacity .32s linear';lg.style.opacity=0;}],
+    [name?380:330,()=>{if(aus)return;aus=true;el.remove();setTimeout(begruessen,name?450:250);}]];
   for(const [ms,f] of plan){await warte(ms);if(aus)return;f();}
 }
 (async()=>{
@@ -1903,8 +1905,7 @@ async function splash(name){
   if(gesperrt&&rest){S=norm(null);render();$('#splash')?.remove();window.NATIVE?.bereit?.();push(()=>`<h2>App zurücksetzen?</h2><p>Das Zurücksetzen wurde unterbrochen und ist noch nicht abgeschlossen.</p><p class="err" role="alert"></p><div class="stack"><button class="btn" data-a="resetok">Erneut versuchen</button></div>`);return;}
   if(gesperrt){render();$('#splash')?.remove();window.NATIVE?.bereit?.();push(()=>`<h2>Deine Daten sind noch da</h2><p>Nyala kann sie gerade nicht lesen und hat deshalb nichts verändert. Du kannst sie als Datei sichern oder neu beginnen.</p><div class="stack"><button class="btn" data-a="rohdaten">Datei speichern</button><button class="btn line" data-a="reset">App zurücksetzen</button></div>`);return;}
   if(neu){if(!S.start)light();try{sessionStorage.removeItem('start');}catch(e){}return;}
-  let still=0;try{still=sessionStorage.getItem('start');sessionStorage.removeItem('start');}catch(e){}
-  if(still)render();else oeffnen();window.NATIVE?.bereit?.();anmachen();const film=splash();
+  render();window.NATIVE?.bereit?.();anmachen();const film=splash();
   if(S.start&&info().after&&S.finale!==S.end)film.then(()=>setTimeout(finale,600));
 })();
 }
