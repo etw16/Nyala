@@ -121,6 +121,7 @@ jobs:
           - { api: 36, teil: b, orte: 'wald,laufbahn' }
           - { api: 35, teil: c, orte: 'strand,rooftop' }
           - { api: 36, teil: d, orte: 'berge' }
+          - { api: 35, teil: e, orte: 'grenzen' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

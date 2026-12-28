@@ -649,7 +649,8 @@ summary small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:
 /* Filme */
 @media(min-width:360px){html:not(.gs) .filmw .sst{hyphens:manual}}
 .filmw .welten{margin-top:24px}.filmw .liste.nach{margin-top:24px}.fbau{display:grid;gap:18px;justify-items:center;text-align:center;font-size:18px}.fbau img{width:min(52vw,200px);aspect-ratio:9/16;object-fit:cover;border-radius:14px;opacity:.8}.fbalken{width:100%;height:3px;border-radius:3px;background:rgba(var(--warm-rgb),.2);overflow:hidden}.fbalken i{display:block;height:100%;background:var(--warm);transition:width .3s linear}
-.fschau{display:grid;justify-items:center;margin-bottom:16px}.fbox{position:relative;width:min(100%,calc((100dvh - 440px)*.5625),340px);min-width:180px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#060809}.fbox video,.fbox canvas{width:100%;height:100%;display:block;object-fit:cover}
+.fschau{display:grid;justify-items:center;margin-bottom:16px}.fbox{position:relative;width:min(100%,calc((100dvh - 440px)*.5625),340px);min-width:230px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#060809}.fbox video,.fbox canvas{width:100%;height:100%;display:block;object-fit:cover}
+.fgross{position:absolute;z-index:1;right:0;bottom:0;width:52px;height:52px;display:grid;place-items:center;color:var(--warm)}.fgross .i{width:20px;height:20px;filter:drop-shadow(0 1px 4px #000)}dialog.fvoll{overflow:hidden}.fbox.gross{position:fixed;z-index:9;inset:0;margin:0!important;width:100%;min-width:0;height:100%;aspect-ratio:auto;border-radius:0}.fbox.gross video,.fbox.gross canvas{object-fit:contain}.fbox.gross .fgross{top:var(--st);bottom:auto;right:4px}
 .fplay{position:absolute;inset:0;width:100%;display:grid;place-items:center}.fplay .i{width:64px;height:64px;padding:19px 17px 19px 21px;border-radius:50%;background:rgba(6,8,9,.62);border:1px solid rgba(var(--warm-rgb),.5);color:var(--warm);fill:currentColor;transition:opacity .25s}.spielt .fplay .i{opacity:0}.fplay:focus-visible{outline-offset:-4px}
 .filmw .fsatz{margin:14px 0 0;font-size:16px;text-align:center;color:#D8D2C1;text-wrap:balance}.fzwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.fzwei .btn{margin:0;font-size:17px;padding:8px 6px}.fstand{min-height:22px;margin:10px 0 0;text-align:center;font-size:15px;color:var(--warm)}.gs .fzwei{grid-template-columns:1fr}@media(max-width:359px){.fzwei{grid-template-columns:1fr}}
 dialog.sheet p+.hint{margin-top:8px}.fgabe{font:700 24px/1.32 var(--head);letter-spacing:-.015em;text-wrap:balance}.seite.story .storyfilm{width:auto;margin:-8px 0 0 var(--k,24px);display:block;text-align:left;text-decoration:underline;font-weight:500}
@@ -672,7 +673,7 @@ dialog.sheet p+.hint{margin-top:8px}.fgabe{font:700 24px/1.32 var(--head);letter
 /* ---------- Helfer ---------- */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={play:'M7 4.5l12.5 7.5L7 19.5z',griff:'M5 9h14M5 15h14',kal:'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4',bal:'M4 20v-3M9 20v-7M14 20V9M19 20V4',per:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 21a7.500 7.500 0 0 1 15 0',reg:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',cam:'M3 8.500A1.500 1.500 0 0 1 4.500 7H7l1.500-2.500h7L17 7h2.500A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',vgl:'M12 3v18M9 6H4v12h5M15 6h5v12h-5',l:'M14.500 5L8 12l6.500 7',r:'M9.500 5L16 12l-6.500 7',x:'M6 6l12 12M18 6L6 18',ok:'M5 12.500l4.500 4.500L19 7.500',plus:'M12 5v14M5 12h14',minus:'M5 12h14',hilfe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1',wart:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.200L19 4.200M16 7.200l2.500 2.500',men:'M5.500 12h.01M12 12h.01M18.500 12h.01'};
+const P={gross:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',play:'M7 4.5l12.5 7.5L7 19.5z',griff:'M5 9h14M5 15h14',kal:'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4',bal:'M4 20v-3M9 20v-7M14 20V9M19 20V4',per:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 21a7.500 7.500 0 0 1 15 0',reg:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',cam:'M3 8.500A1.500 1.500 0 0 1 4.500 7H7l1.500-2.500h7L17 7h2.500A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',vgl:'M12 3v18M9 6H4v12h5M15 6h5v12h-5',l:'M14.500 5L8 12l6.500 7',r:'M9.500 5L16 12l-6.500 7',x:'M6 6l12 12M18 6L6 18',ok:'M5 12.500l4.500 4.500L19 7.500',plus:'M12 5v14M5 12h14',minus:'M5 12h14',hilfe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1',wart:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.200L19 4.200M16 7.200l2.500 2.500',men:'M5.500 12h.01M12 12h.01M18.500 12h.01'};
 const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const PLAY='<path d="M6 3.500v17l15-8.500z"/>',PAUSE='<path d="M5 4h5v16H5zM14 4h5v16h-5z"/>';
 /* Sprache: tools/build_sprachen.py baut aus dieser deutschen Quelle www/app-<sprache>.js */
@@ -919,8 +920,17 @@ const abz=n=>`<svg class="l5 abz l5-${n}" viewBox="0 0 106 100" aria-hidden="tru
 /* Das „Wofür“: Nummer aus der Liste (wird übersetzt) oder eigener Satz */
 const WOZU=['bin ich so fit wie lange nicht','lebe ich gesünder als heute','fühle ich mich wohl in meiner Haut','habe ich Energie für den ganzen Tag','bin ich stolz auf mich'];
 const inW=n=>n===1?'In einer Woche':`In ${n} Wochen`;
-const wozuKurz=(r=lauf())=>typeof r.wofuer==='number'?WOZU[r.wofuer]||'':r.wofuer?.e||'';
-const wozu=(r=lauf())=>{const x=wozuKurz(r);return x?`${inW(info(r).wn)} ${x}${/[.!?…]$/.test(x)?'':'.'}`:'';};
+const wozuKurz=(r=lauf())=>typeof r.wofuer==='number'?WOZU[r.wofuer]||'':typeof r.wofuer?.e==='string'?r.wofuer.e:'';
+/* Der eigene Text bleibt immer, wie er ist. Nur der Zeitrahmen richtet sich nach ihm:
+   weiter    „laufe ich 5 km“           In 12 Wochen laufe ich 5 km.
+   stich     „Mehr Energie“             In 12 Wochen: Mehr Energie.
+   satz      „Ich möchte abnehmen.“     Ich möchte abnehmen. In 12 Wochen.
+   zeit      nennt die Wochen selbst    steht allein. Im Zweifel stich, das passt zu allem */
+const WEITER=/^(?=\p{Ll})\p{L}+ (ich|wir|es|mir|mich|mein\p{L}*|unser\p{L}*|der|die|das)(?!\p{L})/u;
+const SATZ=/^(i\u0063h|w\u0069r|i|we|je|nous|yo|io)(?!\p{L})|^(i|we|j)['’]\p{L}/iu;
+const zielForm=(r=lauf())=>{const x=wozuKurz(r).trim(),n=info(r).wn;return !x?'':typeof r.wofuer==='number'?'weiter':new RegExp(`(^|\\D)${n}[\\s\\u00a0]*(woch|week|semain|seman|settiman)`,'i').test(x)?'zeit':WEITER.test(x)?'weiter':SATZ.test(x)||/[.!?…]$/.test(x)&&x.split(/\s+/).length>2?'satz':'stich';};
+const inWo=n=>inW(n).replace(/,$/,'');
+const wozu=(r=lauf())=>{const x=wozuKurz(r).trim(),n=info(r).wn,p=/[.!?…]$/.test(x)?'':'.',a=inWo(n);return {'':'',weiter:`${inW(n)} ${x}${p}`,stich:`${a}: ${x}${p}`,satz:`${x}${p} ${a}.`,zeit:x+p}[zielForm(r)];};
 /* Ganze Wochen, die schon hinter einem liegen. Pausen zählen nicht mit */
 const hinter=()=>{let n=0;for(let m=monday(S.start),h=monday(today());m<h&&m<=S.end;m=add(m,7))if(!pausiert(m,lauf()))n++;return n;};
 const schon=()=>{const n=hinter();return n?`<small>${n===1?'1 Woche hast du schon geschafft.':`${n} Wochen hast du schon geschafft.`}</small>`:'';};
@@ -1054,7 +1064,7 @@ const neuZ=(art,danach)=>{Z={art,v:'',erst:'',fehl:Z.fehl,bis:Z.bis,txt:'',danac
 /* ---------- Dialoge: ein Stapel, die Zurück-Taste nimmt den obersten weg ---------- */
 const dlg=$('#dlg'),stack=[];
 function push(fn,cls='sheet',end){const v=stack.at(-1);if(v)v.y=[dlg.scrollTop,$('.inhalt',dlg)?.scrollTop||0,[...dlg.querySelectorAll('details')].map(d=>d.open)];stack.push({fn,cls,end});draw(true);}
-function pop(){const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
+function pop(){if($('.fbox.gross',dlg))return filmGross(false);const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
 function closeAll(){while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();}
 /* Das Bild der Szene bleibt beim Neuzeichnen stehen und blendet nur auf die neue Helligkeit um */
 const szene=(n,w='')=>`<div class="szene" data-n="${n}" data-w="${w}" aria-hidden="true"></div>`;
@@ -1142,7 +1152,7 @@ const X={
   smess(v){F.mess=!!v;draw();},swas(k){F.was.has(k)?F.was.delete(k):F.was.add(k);draw();},
   ab(k){const t=today();F.start=k?add(monday(t),7):t;draw();},
   /* Mit jedem gewählten Ziel wird das Ambiente eine Etappe heller */
-  zielwahl(){if(rufLang(rufSauber(F.ruf))>30)return err('Verwende höchstens 30 Zeichen.','ruf');push(()=>{const n=F.sel.size+F.eig.length,voll=n>=MAX,sum=[...F.sel].reduce((a,i)=>a+(F.wo[i]??IDEEN[i][1]),0)+F.eig.reduce((a,g)=>a+g.week,0);return `${szene(n)}${head('Deine Vorhaben',3)}<div class="ansage oben"><h2 class="wucht">Was nimmst du dir vor?</h2><p>Wähle bis zu fünf Vorhaben, die dich deinem Ziel näherbringen. Mit jedem Häkchen wird es ein bisschen heller.</p></div>
+  zielwahl(){if(rufLang(rufSauber(F.ruf))>30)return err('Verwende höchstens 30 Zeichen.','ruf');push(()=>{const n=F.sel.size+F.eig.length,voll=n>=MAX,sum=[...F.sel].reduce((a,i)=>a+(F.wo[i]??IDEEN[i][1]),0)+F.eig.reduce((a,g)=>a+g.week,0);return `${szene(n)}${head('Deine Vorhaben',3)}<div class="ansage oben"><h2 class="wucht">Was nimmst du dir vor?</h2><p>Wähle bis zu fünf Vorhaben, die dich deinem Ziel näherbringen. Mit deinen abgehakten Vorhaben machst du nach und nach das Licht an.</p></div>
     <div class="inhalt">${F.eig.map(g=>`<div class="zw">${kreis('eigen',g.id,true,esc(gn(g)))}${oft('eoft',g.id,g.week,gn(g))}</div>`).join('')}<button class="kz dazu" data-a="eigen"${voll?' disabled':''}>${ic('plus')}<b>Eigenes Vorhaben</b></button>${IDEEN.map((g,i)=>{const an=F.sel.has(i);return !F.alle&&i>5&&!an?'':`<div class="zw">${kreis('sel',i,an,g[0],!an&&voll?' disabled':'')}${an?oft('soft',i,F.wo[i]??g[1],g[0]):''}${an&&GEN[i]?`<button class="genau" data-a="sab" data-v="${i}">${F.ab?.[i]?esc(abT(F.ab[i],1)):'Konkretisieren (optional)'}</button>`:''}</div>`;}).join('')}${F.alle?'':`<button class="kz dazu" data-a="allei">${ic('plus')}<b>Weitere Beispiele</b></button>`}</div>
     <div class="unten1"><p class="err" role="alert"></p><p class="summe" role="status">${n?(sum===1?'1 Licht pro Woche':`${sum} Lichter pro Woche`):''}${voll?'. Fünf Vorhaben sind das Maximum.':''}</p><button class="btn" data-a="los">Weiter</button></div>`;},'full szenig dicht zwahl');},
   allei(){F.alle=1;draw();},
@@ -1191,7 +1201,7 @@ const X={
   berichtseite(){push(()=>{const B=bilanz(),n=B.wn.length,x=B.voll,g=B.koerper.find(k=>k.m.id==='gewicht')||B.koerper[0],leer=!B.gez,w=wozuKurz(B.r)?wozu(B.r):'';
       return `${seite('Bericht','')}<p class="bzeit">${B.vorher?`Los geht’s am ${dShort(B.ab0)}.`:`${B.ende?'Abschluss':'Zwischenbilanz'}, ${spanne(B.ab0,B.bis0)}`}</p>
       ${B.alle.length?`<div class="chron">${streifen(B.alle,B.r)}</div>${B.alle.length>1?'<p class="hint">Jeder Streifen ist eine Woche.</p>':''}`:''}${BR&&!BR.theme&&!B.alle.some(w=>w.t)?'<p class="hint">Das damalige Ambiente wurde nicht gespeichert.</p>':''}
-      <p class="bhaupt">${leer?'Noch keine Einträge.':x?(x===1?'1 Woche ganz hell.':`${x} Wochen ganz hell.`):B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`}</p>${B.ende||B.vorher?'':`<p class="hint">${n?'Gezählt sind deine abgeschlossenen Wochen.':'Deine erste Woche läuft noch.'}</p>`}
+      <p class="bhaupt">${leer?(nurRuhe(B)||ohneHaken(B)==='Keine Vorhaben abgehakt.'?'Deine Zeit.':'Noch keine Einträge.'):x?(x===1?'1 Woche ganz hell.':`${x} Wochen ganz hell.`):B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`}</p>${leer&&!B.vorher&&!nurRuhe(B)&&ohneHaken(B)==='Keine Vorhaben abgehakt.'?'<p class="hint">Keine Vorhaben abgehakt.</p>':''}${B.ende||B.vorher?'':`<p class="hint">${n?'Gezählt sind deine abgeschlossenen Wochen.':'Deine erste Woche läuft noch.'}</p>`}
       ${w?`<p class="bziel"><small>Dein Ziel</small>${esc(w)}</p>`:''}
       <div class="liste bw">${B.ziele.length?zeile('bziele','Deine Vorhaben'):''}${B.koerper.length?zeile('bkoerper','Dein Körper',g&&!g.eins?anders(g):''):''}${B.ph.length>1?zeile('bfotos','Erstes und letztes Foto'):''}</div>
       ${B.ende&&!B.vorher?'<button class="btn line" data-a="film">Meinen Erinnerungsfilm erstellen</button>':''}${!BR&&(info().after||window.PREVIEW)?'<button class="link" data-a="finale">Abschluss ansehen</button>':''}`;},'full seite rueck',()=>{BR=null;});},
@@ -1251,7 +1261,7 @@ const X={
   losneu(){pop();},
   gesamt(){const i=info(),rest=i.wn-i.wo;push(()=>{const x=wozu();return `${szene(5)}<button class="round" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="ansage"><h2 class="wucht${x.length>44?' lang':''}">${x?esc(x):'Wofür machst du das?'}</h2></div>
     <div class="stand2"><span>${i.before?`Los geht’s am ${dShort(S.start)}.`:i.after?'Beendet':`<span>${wText(i)}</span>`}</span><span>${i.before||i.after?'':rest<1?'Letzte Woche':rest===1?'Noch 1 Woche':`Noch ${rest} Wochen`}</span><i aria-hidden="true" style="--w:${i.before?0:Math.round(i.wo/i.wn*100)}%"></i></div>
-    <button class="btn" data-a="gverlauf">Verlauf ansehen</button><button class="link" data-a="wofuerz">${x?'Mein Ziel ändern':'Ein Ziel festlegen'}</button>`;},'full szenig');},
+    <button class="btn" data-a="gverlauf">Verlauf ansehen</button><button class="link" data-a="wofuerz">${x?'Mein Ziel ändern':'Ein Ziel festlegen'}</button><button class="link gst" data-a="story">Geschichte: ${figur().k}</button>`;},'full szenig');},
   gverlauf(){closeAll();X.view('verlauf');},
   einst(){push(()=>seite('Einstellungen',`<div class="liste">${zeile('messwahl','Messen',S.nurZiele?'aus':S.mtag===null?'ohne festen Tag':WT[S.mtag])}${zeile('erinnern','Erinnerungen',S.erin.abend||S.erin.mess?'an':'aus')}</div><div class="liste">${zeile('anrede','Persönliche Ansprache',ruf()?rufHtml():'Nicht angegeben')}${zeile('sprache','Sprache',SPRACHEN[LANG])}${schalter('haptik','',S.haptik!==false,'Vibration beim Abhaken')}</div><div class="liste">${zeile('schutz','Fotos und Messwerte schützen',S.pin||S.verdeckt?'an':'aus')}${zeile('daten','Daten und Sicherung')}</div>`),'full seite');},
   ueber(){push(()=>seite('Über Nyala',`<div class="signet" aria-hidden="true">${LAMPE}</div><p class="lead">Nyala ist Indonesisch und heißt Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.</p><div class="liste">${zeile('story','Geschichte: '+figur().k)}${zeile('namensfilm','Startanimation ansehen')}${zeile('support','Nyala unterstützen')}${zeile('impressum','Impressum und Datenschutz')}${zeile('lizenzen','Lizenzen')}</div>`),'full seite kolophon');},
@@ -1265,7 +1275,7 @@ const X={
   hilfe(frage){const Q=[['Deine Challenge',[
       ['Ich habe vergessen, etwas abzuhaken.','Öffne „Verlauf“, wähl die Woche und dann den Tag. Dort kannst du etwas nachtragen oder ein Häkchen wieder entfernen.'],
       ['Kann ich meine Vorhaben ändern?','Jederzeit, unter „Mehr“ bei „Ziel und Vorhaben“. Änderungen gelten ab dem nächsten Montag oder auf Wunsch schon diese Woche. Vergangene Wochen bleiben, wie sie waren. Was dir zur Gewohnheit geworden ist, kannst du so markieren. Dann ist Platz für etwas Neues.'],
-      ['Wie wird es heller?','Jedes Häkchen, das zu deinem Wochenplan zählt, ist ein Licht. Je mehr Lichter du sammelst, desto heller wird dein Ambiente. Montags beginnt eine neue Woche im Dunkeln. Zusätzliche Häkchen nach erfülltem Wochenplan bleiben gespeichert.'],
+      ['Wie wird es heller?','Jedes Häkchen, das zu deinem Wochenplan zählt, ist ein Licht. Dein Ambiente wird in Stufen heller, nicht mit jedem einzelnen Licht. Montags beginnt eine neue Woche im Dunkeln. Zusätzliche Häkchen nach erfülltem Wochenplan bleiben gespeichert.'],
       ['Was bedeuten Kreis und Punkte?','Der Kreis links gilt für heute: Ein Häkchen heißt erledigt. Die Punkte rechts stehen für die Tage, die du dir in dieser Woche vorgenommen hast.'],
       ['Wie kann ich eine Pause machen?','Unter „Mehr“ bei „Zeitraum“ kannst du Wochen als Pause planen. Sie zählen nicht mit, dein Enddatum bleibt gleich.'],
       ['Was zeigt der Verlauf?','Jeder Lichtpunkt ist eine Woche: je heller, desto mehr Etappen. Wähl eine Woche, dann siehst du ihre Tage. Die große Zahl zeigt die ganz hellen Wochen, darunter stehen alle erreichten Etappen.'],
@@ -1467,6 +1477,9 @@ function lichtspur(m){const v=m.vals,kg=m.id==='gewicht',l=kg?schnitt(v):v,gr=do
   const mitte=diff(v[0].d,v.at(-1).d)>90&&!gr&&W>300?new Date((x0+x1)/2).toISOString().slice(0,10):null,p=v.length>150?1.5:v.length>60?2:2.6;
   return `<div class="lspur"><div class="lbild" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${m.name}, von ${num(v[0].v)} auf ${num(v.at(-1).v)} ${m.unit}">${mk.map(k=>`<path d="M${L} ${Y(k)}H${W}" stroke="rgba(185,176,155,.2)"/>`).join('')}<polyline points="${l.map(q=>X(q.d)+','+Y(q.v)).join(' ')}" fill="none" stroke="#F4E7CC" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${v.map((q,i)=>`<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="${i===v.length-1?4:p}" fill="#F4E7CC"${i===v.length-1?' stroke="#0C1112" stroke-width="2"':kg?' opacity=".6"':''}/>`).join('')}</svg>${mk.map(k=>`<span class="lmark" aria-hidden="true" style="top:${(Y(k)/H*100).toFixed(2)}%">${num(k)} ${m.unit}</span>`).join('')}</div>
   <div class="ldat" style="padding-left:${L}px">${[v[0].d,mitte,v.at(-1).d].filter(Boolean).map((d,_,l)=>`<span>${l.length>2?df(d,{day:'numeric',month:'short',...(v[0].d.slice(0,4)===today().slice(0,4)?{}:{year:'2-digit'})}):dJahr(d)}</span>`).join('')}</div>${kg?'<p class="lleg"><span class="li">Linie: Durchschnitt aus sieben Tagen</span><span class="pu">Punkte: einzelne Messwerte</span></p>':''}</div>`;}
+/* Ohne ein einziges Häkchen: nur Pausen, andere Einträge oder wirklich nichts */
+const nurRuhe=B=>!B.gez&&B.alle.length>0&&B.alle.every(w=>w.pause);
+const ohneHaken=B=>B.koerper.length||B.ph.length||Object.keys(S.log).some(d=>d>=B.ab0&&d<=B.bis0&&Object.keys(S.log[d]).length)?'Keine Vorhaben abgehakt.':'Noch keine Einträge.';
 /* ---------- Filme: der Auftakt nach dem Einrichten, die Erinnerung nach dem Ende. Die Regie steht in quelle/film.js, gebaut wird in Android ----------
    Eigene Texte stehen immer für sich, genau so, wie sie eingetragen sind. Nie werden sie in einen Satz eingebaut oder gekürzt */
 let FI=null,filmNr=0;
@@ -1477,45 +1490,47 @@ const passt=(t,rolle)=>!!t&&Film.malbar(t)&&!!Film.satz(t,rolle);
 /* Zum Teilen: bekommt nur Dauer und Art, sonst nichts. Eigene Angaben können hier nicht hineingeraten */
 const filmNeutral=(auftakt,D)=>auftakt?[{dauer:3.15,teile:[{t:D+'.',r:'gross'},{t:'Für mich.',r:'kopf',ab:.5}]},{dauer:3.55,luecke:.3,teile:[{t:'Wofür ich losgehe.',r:'klein'},{t:'Für das, was mir wichtig ist.',r:'haupt',ab:.4}]},{dauer:4.4,luecke:.35,teile:[{t:'Schritt für Schritt.',r:'haupt'},{t:'In meinem eigenen Tempo.',r:'klein',ab:.6}]}]
   :[{dauer:4.55,teile:[{t:'Meine Zeit gehört mir.',r:'kopf'},{t:`${D} mit Nyala.`,r:'klein',ab:.6}]},{dauer:5,luecke:.7,teile:[{t:'Ich öffne Nyala,\num loszugehen.',r:'haupt'}]},{dauer:5.3,luecke:1.2,teile:[{t:'Nicht, um zu bleiben.',r:'kopf'}]}];
-/* Das Ziel: Überschrift, dann wie beim Eintragen „In 12 Wochen …“, dann der eigene Text */
+/* Das Ziel: Überschrift, „In 12 Wochen …“ und der eigene Text. In der Erinnerung ist es der Blick zurück auf das, was man sich am Anfang vorgenommen hat, nie die Behauptung, es sei erreicht */
 function filmZiel(f,titel){const w=f.r.wofuer,t=typeof w==='number'?WOZU[w]||'':filmText(w?.e);if(!t)return null;
-  if(passt(t,'haupt'))return {dauer:5.3,luecke:.4,teile:[{t:titel,r:'klein'},{t:inW(info(f.r).wn)+' …',r:'klein',vor:4,ab:.2},{t,r:'haupt',ab:.6}]};f.hin='Dein vollständiges Ziel bleibt in Nyala.';return 0;}
+  if(!passt(t,'haupt')){f.hin='Dein vollständiges Ziel bleibt in Nyala.';return 0;}
+  const n=info(f.r).wn,a=zielForm(f.r),z={t,r:'haupt',ab:a==='satz'||a==='zeit'?.3:.6};
+  return {was:'ziel',dauer:5.3,luecke:.4,teile:[{t:titel,r:'klein'},...(a==='satz'?[z,{t:inWo(n)+'.',r:'klein',vor:18,ab:.8}]:a==='zeit'?[z]:[{t:inWo(n)+' …',r:'klein',vor:4,ab:.2},z])]};}
 const nochN=n=>n===1?'+ 1 weiteres Vorhaben':`+ ${n} weitere Vorhaben`;
 function filmEigen(f){const D=filmDauer(f.r),l=[],nichtAlles='Für den Film wurde nicht alles übernommen.';
   if(f.auftakt){l.push({dauer:3.15,teile:[{t:D+'.',r:'gross'},{t:'Für mich.',r:'kopf',ab:.5}]});
     if(f.an.has('ziel')){const z=filmZiel(f,'Mein Ziel.');if(z)l.push({...z,dauer:4.1,luecke:.3});else if(z===0)l.push({dauer:3.55,luecke:.3,teile:[{t:'Mein Ziel.',r:'klein'},{t:'Mein Ziel bleibt bei mir.',r:'haupt',ab:.4}]});}
     if(f.an.has('vorh')){const g=f.goals.map(x=>filmText(gn(x))).filter(Boolean),p=g.filter(t=>passt(t,'klein')),z=g.length<=3&&p.length===g.length?p:p.slice(0,2);
-      if(z.length)l.push({dauer:4.4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'kopf'},...z.map((t,i)=>({t,r:'klein',ab:.35*(i+1)})),...(g.length>z.length?[{t:nochN(g.length-z.length),r:'name',vor:18,ab:.35*(z.length+1)}]:[])]});
+      if(z.length)l.push({was:'vorh',dauer:4.4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'kopf'},...z.map((t,i)=>({t,r:'klein',ab:.35*(i+1)})),...(g.length>z.length?[{t:nochN(g.length-z.length),r:'name',vor:18,ab:.35*(z.length+1)}]:[])]});
       else if(g.length){l.push({dauer:4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'kopf'},{t:String(g.length),r:'riese',ab:.4}]});f.hin??=nichtAlles;}}
     return l.length>1?l:filmNeutral(true,D);}
   const B=bilanz(f.r),nam=f.an.has('name')?ruf():'';
-  l.push({dauer:5,teile:[...(nam&&passt(nam,'name')?[{t:`Für ${nam}`,r:'name'}]:[]),{t:D+'.',r:'gross',vor:6},{t:'Das, was zählt,\npassiert nicht in der App.',r:'text',ab:.6}]});if(nam&&!passt(nam,'name'))f.hin??=nichtAlles;
-  l.push({dauer:4.8,luecke:.35,teile:!B.gez?[{t:'Deine Zeit.',r:'gross'},{t:'Noch keine Einträge.',r:'klein',ab:.4}]:B.voll?[{t:B.voll===1?'1 Woche':`${B.voll} Wochen`,r:'zahl'},{t:'ganz hell.',r:'klein',ab:.4}]:[{t:'Dein Weg.',r:'gross'},{t:B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`,r:'klein',ab:.4}]});
+  l.push({was:nam&&passt(nam,'name')?'name':'',dauer:5,teile:[...(nam&&passt(nam,'name')?[{t:`Für ${nam}`,r:'name'}]:[]),{t:D+'.',r:'gross',vor:6},{t:'Das, was zählt,\npassiert nicht in der App.',r:'text',ab:.6}]});if(nam&&!passt(nam,'name'))f.hin??=nichtAlles;
+  l.push({was:B.gez?'weg':'',dauer:4.8,luecke:.35,teile:!B.gez?[{t:'Deine Zeit.',r:'gross'},...(nurRuhe(B)?[]:[{t:ohneHaken(B),r:'klein',ab:.4}])]:B.voll?[{t:B.voll===1?'1 Woche':`${B.voll} Wochen`,r:'zahl'},{t:'ganz hell.',r:'klein',ab:.4}]:[{t:'Dein Weg.',r:'gross'},{t:B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`,r:'klein',ab:.4}]});
   /* Reihenfolge wie in der App, nie nach Leistung. Zählt das Vorhaben nur bis zum Wochenplan, steht das dabei */
-  if(B.gez&&B.ziele.length){const nm=q=>{const t=filmText(gn(q.g)),a=q.g.ab&&B.ziele.filter(x=>gn(x.g)===gn(q.g)).length>1?abT(q.g.ab,1):'';return t&&a?`${t}, ${filmText(a)}`:t;},da=B.ziele.filter(q=>q.n>0),p=da.filter(q=>passt(nm(q),'klein')),z=B.ziele.length<=3&&p.length===B.ziele.length?p:p.slice(0,2),rest=B.ziele.length-z.length;
-    if(z.length)l.push({dauer:5.6,luecke:.4,teile:[...(z.some(q=>q.t>q.n)?[{t:'Angerechnete Tage.',r:'name'}]:[]),...z.flatMap((q,i)=>[{t:q.n===1?'1 Tag':`${q.n} Tage`,r:'wert',ab:.7*i},{t:nm(q),r:'klein',ab:.7*i}]),...(rest?[{t:nochN(rest),r:'name',ab:.7*z.length}]:[])]});
+  if(f.an.has('vorh')&&B.gez&&B.ziele.length){const nm=q=>{const t=filmText(gn(q.g)),a=q.g.ab&&B.ziele.filter(x=>gn(x.g)===gn(q.g)).length>1?abT(q.g.ab,1):'';return t&&a?`${t}, ${filmText(a)}`:t;},da=B.ziele.filter(q=>q.n>0),p=da.filter(q=>passt(nm(q),'klein')),z=B.ziele.length<=3&&p.length===B.ziele.length?p:p.slice(0,2),rest=B.ziele.length-z.length;
+    if(z.length)l.push({was:'vorh',dauer:5.6,luecke:.4,teile:[...(z.some(q=>q.t>q.n)?[{t:'Angerechnete Tage.',r:'name'}]:[]),...z.flatMap((q,i)=>[{t:q.n===1?'1 Tag':`${q.n} Tage`,r:'wert',ab:.7*i},{t:nm(q),r:'klein',ab:.7*i}]),...(rest?[{t:nochN(rest),r:'name',ab:.7*z.length}]:[])]});
     else{l.push({dauer:4.4,luecke:.4,teile:[{t:'Deine Vorhaben.',r:'kopf'},{t:String(B.ziele.length),r:'riese',ab:.4}]});f.hin??=nichtAlles;}}
-  if(f.an.has('werte')){const k=[B.gw,...B.koerper.filter(x=>x!==B.gw)].filter(Boolean),z=k.slice(0,2);if(z.length)l.push({dauer:4.6,luecke:.4,teile:z.flatMap((x,i)=>[{t:`${num(x.z)} ${x.m.unit}`,r:'wert',ab:.7*i},{t:x.m.name,r:'klein',ab:.7*i},{t:x.m.id==='gewicht'&&!x.eins?`Durchschnitt aus sieben Tagen bis ${dJahr(x.bis)}`:dJahr(x.bis),r:'name',vor:4,ab:.7*i}])});}
-  if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'name'}]});
-  if(f.an.has('ziel')){const z=filmZiel(f,'Dein Ziel.');if(z)l.push(z);}
+  if(f.an.has('werte')){const k=[B.gw,...B.koerper.filter(x=>x!==B.gw)].filter(Boolean),z=k.slice(0,2);if(z.length)l.push({was:'werte',dauer:4.6,luecke:.4,teile:z.flatMap((x,i)=>[{t:`${num(x.z)} ${x.m.unit}`,r:'wert',ab:.7*i},{t:x.m.name,r:'klein',ab:.7*i},{t:x.m.id==='gewicht'&&!x.eins?`Durchschnitt aus sieben Tagen bis ${dJahr(x.bis)}`:dJahr(x.bis),r:'name',vor:4,ab:.7*i}])});}
+  if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({was:'fotos',dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'name'}]});
+  if(f.an.has('ziel')){const z=filmZiel(f,'Dein Ziel am Anfang.');if(z)l.push(z);}
   return l;}
 const filmDaten=f=>{const T=Theme.get(f.ort),g=FIG[T.id];return {art:f.auftakt?'auftakt':f.modus==='teil'?'teilen':'erinnerung',ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,szenen:f.modus==='teil'?filmNeutral(f.auftakt,filmDauer(f.r)):filmEigen(f),zitat:g.z,figur:ohneShy(g.n),claim:['Für dein Leben.','Nicht für andere.']};};
 /* Was wirklich im Film steht, für den Hinweis vor dem Teilen */
-const filmDrin=f=>[f.drin.has('name')&&'dein Name',f.drin.has('ziel')&&'dein Ziel',f.drin.has('vorh')&&'deine Vorhaben',f.drin.has('werte')&&'Messwerte',f.drin.has('fotos')&&'Fotos'].filter(Boolean);
+const filmDrin=f=>[f.drin.has('name')&&'dein Name',f.drin.has('weg')&&'deine Wochen',f.drin.has('ziel')&&'dein Ziel',f.drin.has('vorh')&&'deine Vorhaben',f.drin.has('werte')&&'Messwerte',f.drin.has('fotos')&&'Fotos'].filter(Boolean);
 const filmName=f=>`Nyala-${f.auftakt?'Auftaktfilm':'Erinnerungsfilm'}-${today()}.mp4`;
 function filmStart(auftakt,r){const t=r.theme&&r.theme!=='zufall'&&Theme.get(r.theme)?r.theme:ambiente();
   FI={auftakt,r,ort:Theme.get(t)?.id||'sporthalle',modus:'ich',an:new Set(['ziel','vorh']),phase:'wahl',goals:auftakt?active():[],hin:null};
   push(filmSeite,'full seite filmw',()=>{filmNr++;window.NATIVE?.filmWeg?.();FI=null;geheimJetzt();});}
 function filmSeite(){const f=FI,B=!f.auftakt&&f.phase==='wahl'?bilanz(f.r):null,ich=f.modus==='ich',titel=f.auftakt?'Dein Auftaktfilm':'Dein Erinnerungsfilm';
   if(f.phase==='baut')return `${seite(titel,'')}<div class="fbau"><img src="${Theme.get(f.ort).images[1].path}" alt="" style="object-position:${Theme.get(f.ort).focus}"><p role="status">Dein Film entsteht.</p><div class="fbalken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${f.p}" aria-label="Dein Film entsteht."><i style="width:${f.p}%"></i></div></div><button class="link" data-a="filmhalt">Abbrechen</button>`;
-  if(f.phase==='fertig')return `${seite(titel,'')}<div class="fschau"><div class="fbox">${f.url?`<video src="${f.url}" muted playsinline preload="auto"></video>`:'<canvas width="540" height="960"></canvas>'}<button class="fplay" data-a="filmspiel" aria-label="Abspielen">${ic('play')}</button></div></div>${f.hin?`<p class="hint">${f.hin}</p>`:''}
+  if(f.phase==='fertig')return `${seite(titel,'')}<div class="fschau"><div class="fbox">${f.url?`<video src="${f.url}" muted playsinline preload="auto"></video>`:'<canvas width="540" height="960"></canvas>'}<button class="fplay" data-a="filmspiel" aria-label="Abspielen">${ic('play')}</button><button class="fgross" data-a="filmgross" aria-label="Groß ansehen">${ic('gross')}</button></div></div>${f.hin?`<p class="hint">${f.hin}</p>`:''}
     ${window.NATIVE?.film?`<p class="hint">Die Videodatei liegt außerhalb des PIN-Schutzes von Nyala. Andere Apps mit Zugriff auf deine Medien können sie möglicherweise sehen.</p>${ich?'':'<p class="fsatz">Du teilst deinen Weg. Nicht deine Leistung.</p>'}<div class="fzwei"><button class="btn line" data-a="filmsave">Video speichern</button><button class="btn line" data-a="filmteil">Video teilen</button></div><p class="fstand" role="status"></p>`:'<p class="hint">Speichern und teilen kannst du den Film in der Android-App.</p>'}
     <button class="link" data-a="filmneu">Film ändern</button>`;
   const o=(v,l)=>schalter('filmopt',v,f.an.has(v),l);
   return seite(titel,`<p class="lead">${f.auftakt?'Ein kurzer Film darüber, wofür du losgehst.':'Ein kurzer Film über deine Challenge.'}</p>${f.fehl?`<p class="err" role="alert">${f.fehl}</p>`:''}
     <div class="welten" role="group" aria-label="Ambiente">${Theme.list.map(t=>`<button class="welt" data-a="filmort" data-v="${t.id}" aria-pressed="${f.ort===t.id}"><img src="${t.thumb}" alt=""><span>${esc(WELT[t.id]||t.name)}</span></button>`).join('')}</div>
     <div class="liste wahl nach" role="radiogroup">${radio('filmmod','ich',ich,'Für mich',f.auftakt?'Mit deinem Ziel und deinen Vorhaben':'Mit deinem Weg und deinem Ziel')}${radio('filmmod','teil',!ich,'Zum Teilen','Ohne persönliche Angaben')}</div>
-    ${ich?`<div class="liste nach">${f.auftakt?`${wozuKurz(f.r)?o('ziel','Mein Ziel einbeziehen'):''}${f.goals.length?o('vorh','Meine Vorhaben einbeziehen'):''}`:`${ruf()?o('name','Namen einbeziehen'):''}${B.koerper.length?o('werte','Messwerte einbeziehen'):''}${B.ph.length?o('fotos','Meine Fotos einbeziehen'):''}`}</div>`:''}
+    ${ich?`<div class="liste nach">${wozuKurz(f.r).trim()?o('ziel','Mein Ziel einbeziehen'):''}${(f.auftakt?f.goals:B.gez?B.ziele:[]).length?o('vorh','Meine Vorhaben einbeziehen'):''}${f.auftakt?'':`${ruf()?o('name','Namen einbeziehen'):''}${B.koerper.length?o('werte','Messwerte einbeziehen'):''}${B.ph.length?o('fotos','Meine Fotos einbeziehen'):''}`}</div>`:''}
     <button class="btn" data-a="filmbau">Vorschau erstellen</button>`);}
 /* Vorschau: in der App das fertige Video, im Browser dieselben Bilder auf einer Leinwand */
 function filmAn(){const f=FI,b=$('.fbox',dlg),v=b&&$('video',b);if(!b)return;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,zeig=an=>{b.classList.toggle('spielt',an);$('.fplay',b).setAttribute('aria-label',an?'Anhalten':'Abspielen');};
@@ -1523,6 +1538,7 @@ function filmAn(){const f=FI,b=$('.fbox',dlg),v=b&&$('video',b);if(!b)return;con
   else{const x=$('canvas',b).getContext('2d');let t0=0,k=f.k||0,an=false;const bild=()=>Film.zeichne(x,f.plan,f.k=k),lauf=t=>{if(!an||!x.canvas.isConnected||!FI)return;if(!t0)t0=t-k/24*1000;const n=Math.floor((t-t0)/1000*24);if(n>=f.plan.n){an=false;k=f.plan.n-1;bild();return zeig(false);}if(n!==k){k=n;bild();}requestAnimationFrame(lauf);};bild();
     f.spiel=()=>{an=!an;zeig(an);if(an){if(k>=f.plan.n-1)k=0;t0=0;requestAnimationFrame(lauf);}};}
   if(!f.schon&&!ruhig){f.schon=1;f.spiel();}}
+const filmGross=an=>{const b=$('.fbox',dlg);if(!b)return;b.classList.toggle('gross',an);dlg.classList.toggle('fvoll',an);const k=$('.fgross',b);k.setAttribute('aria-label',an?'Verkleinern':'Groß ansehen');k.innerHTML=ic(an?'x':'gross');};
 const filmSag=t=>{const e=$('.fstand',dlg);if(e)e.textContent=t;};
 /* Android hat den Film weggeworfen, weil die App in den Hintergrund ging. Dann geht es zurück zur Auswahl */
 const filmFort=()=>{if(!FI||FI.phase==='wahl')return;filmNr++;while(stack.length&&!stack.at(-1).cls.includes('filmw'))stack.pop();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false,fehl:'Du hast Nyala verlassen. Deshalb wurde die Vorschau gelöscht.'});geheimJetzt();if(stack.length)draw(true);};
@@ -1540,13 +1556,16 @@ Object.assign(X,{
   async filmbau(){const f=FI;if(!f||f.phase==='baut')return;const nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;if(!f.auftakt&&zu())return closeAll();
     Object.assign(f,{phase:'baut',p:0,fehl:'',hin:null,schon:0,k:0,privat:f.modus==='ich'});geheimJetzt();draw(true);
     const p=n=>{if(!gilt())return;f.p=n;const b=$('.fbalken',dlg);if(b){b.setAttribute('aria-valuenow',n);b.firstElementChild.style.width=n+'%';}};
-    try{await filmDa();if(!gilt())return;const d=filmDaten(f),art=x=>f.modus==='ich'&&f.an.has(x);
-      f.drin=new Set(['name','ziel','vorh','werte','fotos'].filter(x=>art(x)&&(x==='name'?!!ruf()&&!f.auftakt:x==='ziel'?!!wozuKurz(f.r):x==='vorh'?true:!f.auftakt)));
+    try{await filmDa();if(!gilt())return;const d=filmDaten(f);
+      /* Ein Foto, das sich nicht öffnen lässt, fehlt im Film. Das steht dann auch da */
+      for(const z of d.szenen.filter(x=>x.foto))try{(await createImageBitmap(z.foto)).close();}catch(e){d.szenen.splice(d.szenen.indexOf(z),1);f.hin??='Für den Film wurde nicht alles übernommen.';}
+      f.drin=new Set(d.szenen.map(x=>x.was).filter(Boolean));
       const plan=await Film.plan(d);if(!gilt())return;
       if(window.NATIVE?.film){const url=await NATIVE.film(plan,p,gilt);if(!gilt())return;f.url=url;}else f.plan=plan;
       f.phase='fertig';draw(true);
     }catch(e){if(!gilt())return;window.NATIVE?.filmWeg?.();Object.assign(f,{phase:'wahl',privat:false,fehl:e?.message==='voll'?'Auf deinem Smartphone ist zu wenig Speicher frei. Für einen Film brauchst du etwa 80 MB.':'Der Film konnte nicht erstellt werden. Versuch es erneut.'});geheimJetzt();draw(true);}},
   filmspiel(){FI?.spiel?.();},
+  filmgross(){filmGross(!$('.fbox',dlg).classList.contains('gross'));},
   async filmsave(){const f=FI;if(!f||f.tut)return;f.tut=1;filmSag('Video wird gespeichert …');let t='';try{t=await NATIVE.filmSave(filmName(f))?'Video gespeichert.':'';}catch(e){t='Das Video konnte nicht gespeichert werden. Versuch es erneut.';}f.tut=0;if(FI===f)filmSag(t);},
   filmteil(){const f=FI;if(!f||f.tut)return;if(f.modus!=='ich')return X.filmteilok();const d=filmDrin(f);
     push(()=>`<h2>Du teilst deinen Weg. Nicht deine Leistung.</h2><p>Dieser Film kann persönliche Angaben enthalten. Prüfe, was du teilen möchtest. Nach dem Teilen hat die gewählte App Zugriff auf die Datei.</p>${d.length?`<p class="hint">Im Film: ${d.join(', ')}</p>`:''}<div class="stack"><button class="btn" data-a="filmteilok">Video teilen</button><button class="btn line" data-a="filmteilv">Teilversion erstellen</button><button class="link" data-a="back">Abbrechen</button></div>`);},
@@ -1675,9 +1694,9 @@ if(window.PREVIEW){APP.X=X;APP.F=()=>FI;}
 const warte=ms=>new Promise(r=>setTimeout(r,ms));
 /* Abschluss: das Ambiente geht in sechs Bildern vom Dunkeln ins Helle */
 async function finale(){
-  if(info().after){S.finale=S.end;save();}const t=Theme.get(ambiente()),leer=!Object.keys(S.log).some(d=>d>=S.start&&d<=S.end&&Object.keys(S.log[d]).length);
+  if(info().after){S.finale=S.end;save();}const t=Theme.get(ambiente()),leer=!bilanz().gez;
   const el=document.createElement('div');el.id='finale';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-  el.innerHTML=`<div class="fbild">${t.images.map(i=>`<img src="${i.path}" alt="" style="object-position:${t.focus}">`).join('')}</div><div class="ftext"><h2>${ruf()?`Deine Challenge ist zu Ende, ${rufHtml()}.`:'Deine Challenge ist zu Ende.'}</h2><p>${leer?'Was bleibt, nimmst du mit.':figur().nick}</p>${wozu()?`<p class="echo">${esc(wozu())}</p>`:''}<button class="btn">Zum Bericht</button></div>`;
+  el.innerHTML=`<div class="fbild">${t.images.map(i=>`<img src="${i.path}" alt="" style="object-position:${t.focus}">`).join('')}</div><div class="ftext"><h2>${ruf()?`Deine Challenge ist zu Ende, ${rufHtml()}.`:'Deine Challenge ist zu Ende.'}</h2><p>${leer?figur().offen:figur().nick}</p>${wozu()?`<p class="echo">${esc(wozu())}</p>`:''}<button class="btn">Zum Bericht</button></div>`;
   document.body.append(el);worte(el);const b=[...el.querySelectorAll('.fbild img')];let ende=false;
   const fertig=()=>{if(ende)return;ende=true;b.forEach(x=>x.classList.add('on'));el.classList.add('da');};
   $('.btn',el).onclick=e=>{e.stopPropagation();el.classList.add('weg');setTimeout(()=>el.remove(),450);X.bericht();};el.onclick=fertig;

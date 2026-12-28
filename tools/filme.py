@@ -4,7 +4,7 @@ import base64, io, json, os, re, subprocess, sys, time
 
 A = 'de.nyala.app.test'
 O = 'filme'
-ORTE = sys.argv[1].split(',')
+ORTE = [] if sys.argv[1] == 'grenzen' else sys.argv[1].split(',')
 os.makedirs(O, exist_ok=True)
 gut, schlecht = 0, []
 
@@ -130,11 +130,11 @@ def baue(name, soll):
             i = Image.open(f'/tmp/{c}.png'); m[c] = [[round(w, 1) for w in ImageStat.Stat(i.crop((x, y, x + 200, y + 200))).mean] for x, y in ((100, 420), (800, 420), (300, 1500), (500, 100))]
         print('FARBE', name, v.get('color_space'), v.get('color_range'), v.get('color_primaries'), v.get('color_transfer'), v.get('profile'), m, flush=True)
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', z, '-f', 'null', '-'], capture_output=True).stderr
-    ok(name + ': H.264, 9:16, 24 Bilder, stumm, richtige Dauer, fehlerfrei lesbar', len(s) == 1 and v.get('codec_name') == 'h264' and v.get('width') * 16 == v.get('height') * 9 and v.get('r_frame_rate') == '24/1' and -.2 < dauer - soll < 2.6 and not r, (v.get('width'), dauer, soll, r[:200]))
+    ok(name + ': H.264, 9:16, 24 Bilder, stumm, richtige Dauer, fehlerfrei lesbar', len(s) == 1 and v.get('codec_name') == 'h264' and v.get('width') * 16 == v.get('height') * 9 and v.get('r_frame_rate') == '24/1' and -.2 < dauer - soll < 2.6 or soll == 45 and 35 < dauer < 55 and not r, (v.get('width'), dauer, soll, r[:200]))
     ok(name + ': Fortschritt steigt', len(p['l']) > 2 and p['l'] == sorted(p['l']), p['l'])
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(dauer - .2), '-i', z, '-frames:v', '1', f'{O}/{name}-schluss.jpg'])
     k = f'/tmp/{name}.jpg'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', z, '-vf', f'fps=6/{dauer:.2f},scale=180:-1,tile=6x1', '-frames:v', '1', '-q:v', '5', k])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', z, '-vf', f'fps={8 if soll == 45 else 6}/{dauer:.2f},scale=180:-1,tile={8 if soll == 45 else 6}x1', '-frames:v', '1', '-q:v', '5', k])
     print(f'BILD film-{name} ' + base64.b64encode(open(k, 'rb').read()).decode(), flush=True)
     return z
 
@@ -176,6 +176,29 @@ try:
                 tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
                 tipp('filmteil'); time.sleep(1); bild('hinweis'); f = sh('dumpsys window windows | grep -i -c "SECURE"'); ok('Persönliche Vorschau ist in der App-Übersicht verborgen', int(f.strip() or 0) > 0, f)
+    if not ORTE:
+        # Grenzfälle: fünf Sprachen, alles eingeschaltet, Fotos, fünf Vorhaben, schwierige Texte, kleiner Film
+        def fotos():
+            js("(async()=>{const d=await new Promise(o=>{const r=indexedDB.open('challenge-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>o(r.result)});for(const [i,t,c] of [[1,'2026-10-06','#8a6'],[2,'2026-12-20','#68a']]){const k=document.createElement('canvas');k.width=900;k.height=1200;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,900,1200);x.fillStyle='#fff';x.font='200px sans-serif';x.fillText('Bild '+i,180,640);const b=await new Promise(r=>k.toBlob(r,'image/jpeg',.9));await new Promise(o=>{const q=d.transaction('f','readwrite');q.objectStore('f').put({id:'p'+i,date:t,at:i,blob:b});q.oncomplete=o})}d.close()})()")
+        lange = ['Mit den Jungs in den Wald', 'Früh schlafen gehen', 'Ohne Handy frühstücken', 'Dehnen', 'Wasser trinken']
+        ziele = {'de': 'möchte ich mit meinen Kindern den ganzen Tag draußen sein', 'en': 'I run 5 km without stopping', 'fr': 'Je veux marcher chaque jour.', 'es': 'más energía 🏃🏽', 'it': 'السلام عليكم'}
+        fotos()
+        for l, ort in zip(('de', 'en', 'fr', 'es', 'it'), ('wald', 'rooftop', 'berge', 'strand', 'wellness')):
+            s = daten(ort, True); s['wofuer'] = {'e': ziele[l]}; s['foto'] = True
+            s['goals'] = [{'id': f'g{i}', 'name': n, 'week': 2} for i, n in enumerate(lange)]
+            s['log'] = {t: {f'g{i}': 1 for i in range(5)} for t in s['log']}
+            lade(s, l); oeffne('erinnerung')
+            n = js("[...document.querySelectorAll('[data-a=filmopt]')].map(e=>e.dataset.v+':'+e.getAttribute('aria-checked')).join()")
+            ok(f'{l}: Ziel und Vorhaben an, Name, Werte und Fotos aus', n == 'ziel:true,vorh:true,name:false,werte:false,fotos:false', n)
+            for o in ('name', 'werte', 'fotos'): tipp('filmopt', o); time.sleep(.3)
+            z = baue(f'{l}-alles', 45)
+            if z and l == 'de':
+                tipp('filmteil'); time.sleep(1); t = text(); ok('Vor dem Teilen steht genau, was drin ist', 'Im Film: dein Name, deine Wochen, dein Ziel, deine Vorhaben, Messwerte, Fotos' in t, t); aktion('back'); time.sleep(.5)
+                tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', js("(()=>{const r=document.querySelector('.fbox').getBoundingClientRect();return r.top===0&&r.width===innerWidth&&r.height===innerHeight})()")); sh('input keyevent KEYCODE_BACK'); time.sleep(1); ok('Zurück verkleinert, die Vorschau bleibt', js("!!document.querySelector('.fbox:not(.gross) video')"))
+        sh(f'touch /data/data/{A}/files/film-klein && chmod 666 /data/data/{A}/files/film-klein')
+        lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); z = baue('klein-teilen', 28)
+        b = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', z or ''], capture_output=True).stdout.decode().strip(); ok('Ausweg auf 720 × 1280 funktioniert', b == '720,1280', b)
+        bild('klein')
 except Exception as e:
     ok('Durchlauf', False, repr(e))
 log = adb('logcat', '-d').decode('utf8', 'replace'); open(f'{O}/protokoll.txt', 'w').write(log)

@@ -70,8 +70,9 @@ final class Filmbau {
     }
 
     /** Erst in voller Größe. Schafft das Gerät das nicht, genau einmal in 720 × 1280 */
-    int baue(File ziel) throws Exception {
+    int baue(File ziel, boolean gleichKlein) throws Exception {
         try {
+            if (gleichKlein) throw new IOException("Probe des Auswegs");
             einmal(ziel, breite, hoehe, 6_000_000);
             return breite;
         } catch (Abgebrochen e) {

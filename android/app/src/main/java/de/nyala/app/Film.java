@@ -80,7 +80,7 @@ final class Film {
         }
         File ziel = new File(o, "film.mp4");
         try {
-            new Filmbau(o, e, bilder, w, h, fps, () -> nr != nummer.get(), weiter).baue(ziel);
+            new Filmbau(o, e, bilder, w, h, fps, () -> nr != nummer.get(), weiter).baue(ziel, probeKlein());
             for (String x : e) new File(o, x).delete();
             synchronized (this) {
                 if (nr != nummer.get()) throw new Filmbau.Abgebrochen();
@@ -91,6 +91,11 @@ final class Film {
             loesche(o);
             throw x;
         }
+    }
+
+    /** Nur in der Test-App: Mit dieser Datei lässt sich prüfen, ob der Ausweg auf 720 × 1280 funktioniert */
+    private boolean probeKlein() {
+        return (k.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && new File(k.getFilesDir(), "film-klein").exists();
     }
 
     int jetzt() {

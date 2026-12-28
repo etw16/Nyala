@@ -5,9 +5,9 @@ W=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0
 from sprachen import T,LOC
 from figuren import F
 from rueckblick import W as RB
-from film_texte import Z
+from film_texte import Z,OFFEN
 for l in F:
-    for o in F[l]: F[l][o]['w']=RB[l][o]; F[l][o]['z']=Z[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
+    for o in F[l]: F[l][o]['w']=RB[l][o]; F[l][o]['z']=Z[l][o]; F[l][o]['offen']=OFFEN[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
 import json
 s=open(os.path.join(W,'quelle/app.html'),encoding='utf8').read()
 a=s.index("<script>\n{\n'use strict'"); kopf,js=s[:a],s[a+9:s.index('</script>',a)]
