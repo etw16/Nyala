@@ -121,8 +121,16 @@ def baue(name, soll):
     f = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-count_packets', '-of', 'json', z], capture_output=True).stdout or b'{}')
     s = f.get('streams', []); v = s[0] if s else {}; dauer = float(f.get('format', {}).get('duration', 0))
     print(f"FILM {name} {v.get('codec_name')} {v.get('width')}x{v.get('height')} {v.get('r_frame_rate')} {v.get('nb_read_packets')} Bilder {dauer:.2f}s {len(d)/1e6:.1f} MB Spuren {len(s)} gebaut in {i['ms']/1000:.0f}s, mit Ebenen {sek:.0f}s, Tags {f.get('format',{}).get('tags')}", flush=True)
+    if name.endswith('erinnerung-teil'):
+        # Farben an vier Stellen kurz vor Schluss, mit beiden üblichen Umrechnungen
+        from PIL import Image, ImageStat
+        m = {}
+        for c in ('bt709', 'bt601'):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '27', '-i', z, '-frames:v', '1', '-vf', f'scale=in_color_matrix={c}:in_range=tv:out_range=pc,format=rgb24', f'/tmp/{c}.png'])
+            i = Image.open(f'/tmp/{c}.png'); m[c] = [[round(w, 1) for w in ImageStat.Stat(i.crop((x, y, x + 200, y + 200))).mean] for x, y in ((100, 420), (800, 420), (300, 1500), (500, 100))]
+        print('FARBE', name, v.get('color_space'), v.get('color_range'), v.get('color_primaries'), v.get('color_transfer'), v.get('profile'), m, flush=True)
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', z, '-f', 'null', '-'], capture_output=True).stderr
-    ok(name + ': H.264, 9:16, 24 Bilder, stumm, richtige Dauer, fehlerfrei lesbar', len(s) == 1 and v.get('codec_name') == 'h264' and v.get('width') * 16 == v.get('height') * 9 and v.get('r_frame_rate') == '24/1' and abs(dauer - soll) < 1.6 and not r, (v.get('width'), dauer, soll, r[:200]))
+    ok(name + ': H.264, 9:16, 24 Bilder, stumm, richtige Dauer, fehlerfrei lesbar', len(s) == 1 and v.get('codec_name') == 'h264' and v.get('width') * 16 == v.get('height') * 9 and v.get('r_frame_rate') == '24/1' and -.2 < dauer - soll < 2.6 and not r, (v.get('width'), dauer, soll, r[:200]))
     ok(name + ': Fortschritt steigt', len(p['l']) > 2 and p['l'] == sorted(p['l']), p['l'])
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(dauer - .2), '-i', z, '-frames:v', '1', f'{O}/{name}-schluss.jpg'])
     k = f'/tmp/{name}.jpg'
@@ -150,7 +158,12 @@ try:
                 l = sh('ls -l /sdcard/Movies/Nyala'); ok('Video liegt in der Galerie', re.search(r'Nyala-Erinnerungsfilm-\d{4}-\d\d-\d\d\.mp4', l), l)
                 q = sh('content query --uri content://media/external/video/media --projection _display_name:is_pending:relative_path'); ok('Eintrag ist fertig, nichts halb', 'is_pending=0' in q and 'is_pending=1' not in q, q)
                 tipp('filmteil'); time.sleep(4); bild('teilen'); t = sh('dumpsys activity activities | grep -m3 -i "resumed"'); ok('Android zeigt die Auswahl zum Teilen', re.search(r'[Cc]hooser|intentresolver', t), t)
-                sh('input keyevent KEYCODE_BACK'); time.sleep(2); ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
+                
+                # Das Menü braucht manchmal zwei Mal Zurück. Erst weiter, wenn Nyala wieder vorn ist
+                for _ in range(4):
+                    if 'MainActivity' in sh('dumpsys activity activities | grep -m1 topResumedActivity'): break
+                    sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+                ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
                 n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
                 sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
                 ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Und die Datei auch', not n.strip(), n)

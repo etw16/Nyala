@@ -130,7 +130,7 @@ def einrichten():
 
 def abhaken():
     ok('Abhaken', tipp(r'Workout.*this week 0 of') and finde(r'Workout.*this week 1 of', 6), texte())
-    sh(f'am force-stop {A}'); starten(); time.sleep(3)
+    sh(f'am force-stop {A}'); starten(); time.sleep(3); tipp(r'^Got it$', 8)
     ok('Häkchen nach hartem Beenden noch da', finde(r'Workout.*this week 1 of', 15), texte()); bild('nach-neustart')
 
 
