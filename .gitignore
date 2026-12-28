@@ -5,6 +5,7 @@ www/app-*.js
 www/index.html
 www/nativ.js
 www/film.js
+www/lizenzen.json
 www/veraltet.html
 *.jks
 schluessel*

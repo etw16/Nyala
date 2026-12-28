@@ -58,4 +58,9 @@ for n,l in enumerate(('de','en','fr','es','it')):
     q=os.path.join(W,f'www/app-{l}.js'); open(q,'w',encoding='utf8').write(o)
     subprocess.run(['node','--check',q],check=True)
 import shutil; [shutil.copy(os.path.join(W,'quelle',d),os.path.join(W,'www',d)) for d in ('nativ.js','film.js','veraltet.html')]
+# Lizenztexte für „Über Nyala“, „Lizenzen“: Absätze zusammengezogen, Wortlaut unverändert
+def liz(d): return [' '.join(a.split()) for a in re.split(r'\n\s*\n',open(os.path.join(W,'lizenzen',d),encoding='utf8').read()) if a.strip(' -=\n')]
+LIZ=[('Montserrat','SIL Open Font License 1.1','montserrat-OFL.txt',[]),('Hanken Grotesk','SIL Open Font License 1.1','hanken-grotesk-OFL.txt',[]),('Capacitor','MIT License','capacitor-MIT.txt',[]),
+  ('MediaPipe, TensorFlow Lite, AndroidX, Kotlin, Apache Cordova','Apache License 2.0','Apache-2.0.txt',['MediaPipe and TensorFlow Lite: Copyright The MediaPipe Authors, Copyright The TensorFlow Authors.','AndroidX: Copyright The Android Open Source Project.','Kotlin: Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.','Apache Cordova: Copyright The Apache Software Foundation. This product includes software developed at The Apache Software Foundation (http://www.apache.org).'])]
+json.dump([dict(n=n,l=l,t=v+liz(d)) for n,l,d,v in LIZ],open(os.path.join(W,'www/lizenzen.json'),'w',encoding='utf8'),ensure_ascii=False)
 print('Fünf Sprachen gebaut,',len(T),'Textstellen')

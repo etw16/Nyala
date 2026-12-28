@@ -46,4 +46,4 @@ Der Schlüssel gehört nie in dieses Projekt. `probe.keystore` ist absichtlich �
 
 ## Lizenz
 
-Alle Rechte vorbehalten, siehe `LICENSE`. Der Code ist einsehbar, darf aber ohne schriftliche Zustimmung nicht verwendet, verändert oder verbreitet werden. Das gilt auch für Name, Logo, Texte und Bilder. Fremde Bausteine behalten ihre eigenen Lizenzen: Capacitor (MIT). Schriften: Montserrat und Hanken Grotesk (SIL OFL 1.1). Freistellen: MediaPipe Selfie Segmentation (Apache 2.0). Texte in `lizenzen/`.
+Alle Rechte vorbehalten, siehe `LICENSE`. Der Code ist einsehbar, darf aber ohne schriftliche Zustimmung nicht verwendet, verändert oder verbreitet werden. Das gilt auch für Name, Logo, Texte und Bilder. Fremde Bausteine behalten ihre eigenen Lizenzen: Capacitor (MIT), AndroidX, Kotlin und Apache Cordova (Apache 2.0). Schriften: Montserrat und Hanken Grotesk (SIL OFL 1.1). Freistellen: MediaPipe Selfie Segmentation (Apache 2.0). Texte in `lizenzen/` und in der App unter „Mehr“, „Über Nyala“, „Lizenzen“.
