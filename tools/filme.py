@@ -112,6 +112,8 @@ def oeffne(art):
         time.sleep(1); return
     aktion('bericht'); time.sleep(.6); tipp('film')
     if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
+    # Ambiente und Inhalt liegen hinter „Inhalt ändern“
+    tipp('filmauf'); time.sleep(.6)
 
 
 def innen(name):

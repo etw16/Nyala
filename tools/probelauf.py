@@ -124,7 +124,7 @@ def einrichten():
     ok('Startseite steht', finde(r'Choose a place', 25), texte())
     for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'I.ve got something for the road ahead', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Got it$', 4); bild('heute')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'I.ve got something for the road ahead', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Got it$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -186,11 +186,12 @@ def sicherung():
 
 
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); time.sleep(1); print('   Knopf', finde(r'Turn on photos', 6)); tipp(r'Turn on photos', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
+    neuesHeute(); tipp(r'^Body$'); time.sleep(1); print('   Knopf', finde(r'^Choose photos and', 6)); tipp(r'^Choose photos and', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
     if not finde(r'first photo', 3):
-        if not finde(r'^Photo', 2): tipp(r'^Check-ins.*Optional', 4)
-        tipp(r'^Photo', 4); print('   zu sehen:', texte()); bild('messen-an'); zurueck()
+        tipp(r'^Photo$', 6); print('   zu sehen:', texte()); bild('messen-an'); zurueck()
     bild('koerper')
+    ok('Galerie direkt auf der Seite', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(4); bild('galerie'); o = sh('dumpsys activity activities | grep -m1 topResumedActivity')
+    ok('Galerie ohne Frage nach der Kamera', A not in o and 'permission' not in o.lower(), o); zurueck(); time.sleep(2); ok('Abbruch führt zu Körper zurück', finde(r'first photo', 8), texte())
     tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
