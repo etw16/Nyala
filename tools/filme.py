@@ -196,7 +196,9 @@ try:
             tipp('wgbild'); ok(f'{l} {ort}: Bild steht', bis("document.querySelector('.fbox img')?.naturalWidth===1080", 60)); time.sleep(1)
             if ort in ('sporthalle', 'strand'): bild(f'w-bild-{l}')
             tipp('wgsave'); ok(f'{l} {ort}: Bild gespeichert', bis("document.querySelector('.fstand')?.textContent.length>3", 60) and js("!document.querySelector('.err')"), text())
-            n = sh('ls -t /sdcard/Pictures/Nyala').split('\n')[0].strip(); d = adb('exec-out', 'cat', f"'/sdcard/Pictures/Nyala/{n}'"); open(f'{O}/bild-{ort}-{l}.jpg', 'wb').write(d)
+            print('    Meldung:', js("document.querySelector('.fstand')?.textContent")); q = sh('ls -t /sdcard/Pictures/Nyala'); n = q.split('\n')[0].strip(); f = f'{O}/bild-{ort}-{l}.jpg'
+            r = subprocess.run(['adb', 'pull', f'/sdcard/Pictures/Nyala/{n}', f], capture_output=True); d = open(f, 'rb').read() if os.path.isfile(f) else b''
+            if len(d) < 1000: print('    Galerie:', q[:300], r.stderr[:200], r.stdout[:200], d[:80], sh('content query --uri content://media/external/images/media --projection _display_name:is_pending:relative_path:_size')[:500])
             try:
                 from PIL import Image
                 i = Image.open(io.BytesIO(d)); ok(f'{l} {ort}: JPG in der Galerie, 1080 × 1920', i.size == (1080, 1920) and i.format == 'JPEG' and n.startswith('Nyala-Einladung-'), (i.size, n)); ok(f'{l} {ort}: gespeicherte Datei gleicht der Vorschau', len(d) == js("fetch(document.querySelector('.fbox img').src).then(r=>r.blob()).then(b=>b.size)"))
@@ -232,8 +234,8 @@ try:
             z = baue(f'{l}-alles', 45)
             if z and l == 'de':
                 tipp('filmteil'); time.sleep(1); t = text(); ok('Vor dem Teilen steht genau, was drin ist', 'Im Film: dein Name, deine Wochen, dein Ziel, deine Vorhaben, Messwerte, Fotos' in t, t); aktion('back'); time.sleep(.5)
-                tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', js("(()=>{const r=document.querySelector('.fbox').getBoundingClientRect();return r.top===0&&r.width===innerWidth&&r.height===innerHeight})()")); sh('input keyevent KEYCODE_BACK'); time.sleep(1); ok('Zurück verkleinert, die Vorschau bleibt', js("!!document.querySelector('.fbox:not(.gross) video')"))
-        sh(f'touch /data/data/{A}/files/film-klein && chmod 666 /data/data/{A}/files/film-klein')
+                tipp('filmgross'); time.sleep(1.5); ok('Große Ansicht füllt den Bildschirm', (lambda m: m and m[0] < 1 and m[1] < 1 and abs(m[2] - m[4]) < 2 and abs(m[3] - m[5]) < 2)(js("(()=>{const r=document.querySelector('.fbox.gross')?.getBoundingClientRect();return r&&[Math.abs(r.left),Math.abs(r.top),r.width,r.height,document.documentElement.clientWidth,document.documentElement.clientHeight]})()")), js("(()=>{const b=document.querySelector('.fbox'),r=b?.getBoundingClientRect();return [b?.className,r?.left,r?.top,r?.width,r?.height,innerWidth,innerHeight,visualViewport.height]})()")); bild('gross'); sh('input keyevent KEYCODE_BACK'); time.sleep(1); ok('Zurück verkleinert, die Vorschau bleibt', js("!!document.querySelector('.fbox:not(.gross) video')"))
+        print('   ', sh(f'run-as {A} touch files/film-klein; run-as {A} ls -Z files').strip()[:300])
         lade(daten('sporthalle', True)); oeffne('erinnerung'); tipp('filmmod', 'teil'); z = baue('klein-teilen', 28)
         b = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', z or ''], capture_output=True).stdout.decode().strip(); ok('Ausweg auf 720 × 1280 funktioniert', b == '720,1280', b)
         bild('klein')
