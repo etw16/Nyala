@@ -124,7 +124,7 @@ def einrichten():
     ok('Startseite steht', finde(r'Choose a place', 25), texte())
     for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(4); tipp(r'^Got it$', 8); bild('heute')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start challenge$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'Before you set out', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Got it$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 

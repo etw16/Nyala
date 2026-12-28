@@ -189,7 +189,6 @@ dialog.eing.szenig[open]{overflow-y:auto}.eing>*{flex:none}.eing .szene{position
 .bzeit{margin-top:-14px;text-wrap:balance;font-size:17px;color:#D8D2C1}.chron{position:relative;height:clamp(120px,21dvh,176px);margin-top:20px;border-radius:10px;overflow:hidden;isolation:isolate}.chron .szene{z-index:0}.chron .szene::after{display:none}.bhaupt{margin-top:26px;font:800 27px/1.2 var(--head);letter-spacing:-.025em;text-wrap:balance}
 .bziel{margin-top:22px;font-size:20px;line-height:1.35;font-weight:550;overflow-wrap:anywhere}.bziel small{display:block;margin-bottom:4px;font-size:16px;font-weight:450;color:var(--text2)}.seite .bw{margin-top:28px;border-top:1px solid rgba(185,176,155,.2);border-bottom:1px solid rgba(185,176,155,.2)}
 .row.bz{align-items:center}.row.bz>span:first-child{flex:1}.row.bz small{font-size:18px;color:#D8D2C1;font-variant-numeric:tabular-nums}
-.rueck .papier{display:none}
 /* Einrichten: Rufname */
 .rufn,.rufn .frage{display:block}.szenig .rufn .frage{margin:28px 0 10px}.rufn .in{margin-top:0}.rufh{margin-top:10px!important}
 /* Hilfe: flaches Kopfbild, Frage und Antwort als ein Leseblock */
@@ -204,7 +203,6 @@ dialog.eing.szenig[open]{overflow-y:auto}.eing>*{flex:none}.eing .szene{position
 .szenig .unten1 .link{width:100%;text-align:center;text-decoration:none;font-weight:600}.rueck>.link{margin-top:0;min-height:44px}
 .ez{display:flex;align-items:center;gap:12px;min-height:50px;text-shadow:0 1px 8px rgba(5,8,9,.8)}.ez b{font:800 20px/1.2 var(--head);letter-spacing:-.02em;flex:1}.ez span{color:#DAD5C6;font-size:16px}.ez button{width:44px;height:48px;display:grid;place-items:center;margin-right:-10px}.ez .i{width:18px;height:18px}
 .paar{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 -12px}.paar figure{margin:0;display:flex;flex-direction:column;justify-content:center;min-height:0}.paar img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}@media(max-width:345px){.paar{grid-template-columns:minmax(0,1fr)!important;overflow-y:auto}}.gs .paar{grid-template-columns:minmax(0,1fr);overflow-y:auto}.paar figcaption{margin-top:12px;font:800 18px/1.2 var(--head);letter-spacing:-.02em}
-.papier{display:none}
 /* Hinweis: die Startseite geht aus, nur die Lampe im Logo bleibt an und leuchtet den Text an */
 dialog.zeig{height:100dvh;background:none;overflow:hidden}dialog.zeig::backdrop{background:none}dialog.zeig[open]{animation:seite-an .35s both}
 .zeig .dunkel{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(4,6,7,0) 26px,rgba(4,6,7,.965) 74px)}
@@ -299,14 +297,14 @@ main.koerper{padding:0}
 main.koerper:has(.pin){padding:calc(var(--st) + 34px) 16px calc(var(--sb) + 92px)}
 .uhr{padding:12px 0 16px}
 .row small{margin-left:auto}
-.bericht{padding:0 6px}.bericht .gr{font:800 27px/1.24 var(--head);letter-spacing:-.02em;text-wrap:balance}.bericht .hint{margin-top:8px}.bericht h3{margin:26px 0 6px;font-size:15px;font-weight:450;color:var(--text2)}
+
 .bq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 0;font-size:17px}.bq span+span{font-size:15px;color:#CFCBBE}.bq i{grid-column:1/-1;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--warm) var(--w),rgba(var(--warm-rgb),.2) var(--w))}
 .bericht .row small b{font-size:17px;color:var(--warm);font-weight:650}.bericht .row .i{width:18px;height:18px}.bf figure{margin:0}.bf img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block}.bf figcaption{font-size:15px;color:var(--text2);margin-top:6px}
 #finale{position:fixed;inset:0;z-index:60;max-width:440px;margin:0 auto;background:#050708;overflow:hidden;animation:seite-an .4s both;transition:opacity .4s}#finale.weg{opacity:0;pointer-events:none}
 .fbild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}.fbild img.on{opacity:1}
 .fbild::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,12,13,.35),rgba(8,12,13,0) 16%,rgba(8,12,13,0) 40%,rgba(8,12,13,.9) 70%)}
 .ftext{position:absolute;left:24px;right:24px;bottom:calc(var(--sb) + 34px);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;pointer-events:none}.da .ftext{opacity:1;transform:none;pointer-events:auto}.ftext h2{font:800 32px/1.2 var(--head);letter-spacing:-.02em;text-wrap:balance}.ftext p{margin:12px 0 24px;font-size:18px;color:#CFCBBE}
-@media print{body{background:#fff}#app,#splash{display:none!important}dialog.rueck[open]{position:static;display:block;height:auto;max-width:none;padding:0;background:#fff;color:#111;overflow:visible}dialog.rueck>*{display:none!important}dialog.rueck>.papier{display:block!important}.ohnef .pfoto{display:none}.papier *{color:#111!important;border-color:#bbb!important;text-shadow:none!important}.bericht .panel{background:none;box-shadow:none}.bq i{print-color-adjust:exact;background:linear-gradient(90deg,#8a6a2c var(--w),#ddd var(--w))}}
+
 /* Verlauf: Woche für Woche */
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .chronik{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:18px;padding:0 8px}
@@ -647,6 +645,13 @@ main.koerper:has(.pin){overflow-y:auto}main.koerper:has(.pin)>*{flex:none}.gs ma
 .gs .lage.heute h1.voll{font-size:clamp(34px,11vw,46px);margin-bottom:24px}
 .top{flex-wrap:wrap;row-gap:4px}.mz input{min-width:0;flex-shrink:1}.mz .wort{min-width:0}.mz>i{width:auto;min-width:22px}
 .task[aria-pressed=false] b{opacity:.8}.sheet .task:disabled{opacity:.62}
+/* Filme */
+@media(min-width:360px){html:not(.gs) .filmw .sst{hyphens:manual}}
+.filmw .welten{margin-top:24px}.filmw .liste.nach{margin-top:24px}.fbau{display:grid;gap:18px;justify-items:center;text-align:center;font-size:18px}.fbau img{width:min(52vw,200px);aspect-ratio:9/16;object-fit:cover;border-radius:14px;opacity:.8}.fbalken{width:100%;height:3px;border-radius:3px;background:rgba(var(--warm-rgb),.2);overflow:hidden}.fbalken i{display:block;height:100%;background:var(--warm);transition:width .3s linear}
+.fschau{display:grid;justify-items:center;margin-bottom:16px}.fbox{position:relative;width:min(100%,calc((100dvh - 330px)*.5625),340px);min-width:190px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#060809}.fbox video,.fbox canvas{width:100%;height:100%;display:block;object-fit:cover}
+.fplay{position:absolute;inset:0;width:100%;display:grid;place-items:center}.fplay .i{width:64px;height:64px;padding:19px 17px 19px 21px;border-radius:50%;background:rgba(6,8,9,.62);border:1px solid rgba(var(--warm-rgb),.5);color:var(--warm);fill:currentColor;transition:opacity .25s}.spielt .fplay .i{opacity:0}.fplay:focus-visible{outline-offset:-4px}
+.filmw .fsatz{margin:0;font-size:16px;text-align:center;color:#D8D2C1;text-wrap:balance}.fzwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.fzwei .btn{margin:0;font-size:17px;padding:8px 6px}.fstand{min-height:22px;margin:10px 0 0;text-align:center;font-size:15px;color:var(--warm)}.gs .fzwei{grid-template-columns:1fr}@media(max-width:359px){.fzwei{grid-template-columns:1fr}}
+.fgabe{font:700 24px/1.32 var(--head);letter-spacing:-.015em;text-wrap:balance}.seite.story .storyfilm{width:auto;margin:-8px 0 0 var(--k,24px);display:block;text-align:left;text-decoration:underline;font-weight:500}
 </style>
 </head>
 <body>
@@ -784,7 +789,9 @@ function planen(){
   const j=new Date(),uhr=`${String(j.getHours()).padStart(2,'0')}:${String(j.getMinutes()).padStart(2,'0')}`;return l.filter(x=>x.tag>t||x.zeit>uhr);
 }
 /* Alles, was Android wissen muss. Nur gespeicherte Stände gehen hinaus */
-const melden=()=>{if(offen||gesperrt)return;window.NATIVE?.plan?.(planen());window.NATIVE?.geheim?.(!!(S.pin||S.verdeckt));window.NATIVE?.stand?.(stand());};
+/* In der App-Übersicht verborgen: mit PIN, mit verdeckten Fotos und solange ein persönlicher Film zu sehen ist */
+const geheimJetzt=()=>window.NATIVE?.geheim?.(!!(S.pin||S.verdeckt||FI?.privat));
+const melden=()=>{if(offen||gesperrt)return;window.NATIVE?.plan?.(planen());geheimJetzt();window.NATIVE?.stand?.(stand());};
 const save=()=>{erstStart();clearTimeout(planUhr);planUhr=setTimeout(melden,400);if(gesperrt)return false;freeze();vormerken();try{localStorage.setItem(KEY,JSON.stringify(S));offen=false;}catch(e){offen=true;}meldung();return !offen;};
 /* Ging das Speichern schief, bleibt die Meldung stehen, bis es klappt. Die Änderung ist solange nur im Arbeitsspeicher */
 let offen=false;
@@ -1053,7 +1060,7 @@ const szene=(n,w='')=>`<div class="szene" data-n="${n}" data-w="${w}" aria-hidde
 function szeneHell(el,n){const t=Theme.get(el?.dataset.w||ambiente());if(!t||!el)return;const raum=n==='raum',q=raum?{path:t.verlauf}:t.images[n],an=el.querySelector('.on');if(an?.dataset.q===q.path)return;let m=[...el.children].find(x=>x.dataset.q===q.path);
   if(!m){m=new Image();m.alt='';m.dataset.q=q.path;m.src=q.path;m.style.objectPosition=raum?'50% 100%':t.focus;}el.append(m);const zeig=()=>{if(el.lastChild!==m)return;m.getBoundingClientRect();m.classList.add('on');setTimeout(()=>{if(el.lastChild===m)[...el.children].forEach(x=>x!==m&&x.classList.remove('on'));},an?700:0);};
   if(m.complete&&an===null){m.style.transition='none';zeig();requestAnimationFrame(()=>m.style.transition='');}else(m.decode?.()||Promise.resolve()).then(zeig,zeig);}
-function draw(neu){const t=stack.at(-1);if(!t)return;const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls;dlg.innerHTML=t.fn();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);if(offen)meldung();}
+function draw(neu){const t=stack.at(-1);if(!t)return;const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls;dlg.innerHTML=t.fn();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if(FI?.phase==='fertig')filmAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);if(offen)meldung();}
 dlg.addEventListener('input',e=>{if(e.target.dataset.f==='eigen')X.wozutipp(e.target);const mz=e.target.closest('.mz');if(mz)$('.wort',mz).setAttribute('aria-pressed',!!e.target.value.trim());if(e.target.dataset.f==='v')zahlPasst();if(e.target.closest('.messen')){const b=$('[data-a=messok]',dlg);if(b)b.disabled=!(photos.some(p=>p.date===today())||[...dlg.querySelectorAll('.mz input')].some(x=>x.value.trim())||F.m_stimmung);}const zz=e.target.parentElement?.querySelector?.('.zz');if(zz)zz.textContent=zfrei(e.target.value.length);});
 /* Was zu ist, bleibt nicht unsichtbar stehen, auch keine Messwerte */
 /* Höchstens eine Antwort offen */
@@ -1144,7 +1151,7 @@ const X={
   eoft(id,el){const g=F.eig.find(x=>x.id===id);g.week=Math.min(7,Math.max(1,g.week+ +el.dataset.d));draw();},
   sel(i){if(F.sel.has(i))F.sel.delete(i);else if(F.sel.size+F.eig.length<MAX)F.sel.add(i);draw();},
   los(){if(!F.sel.size&&!F.eig.length)return err('Wähle mindestens ein Vorhaben aus.');X.wozuseite(F,+F.n);},
-  starten(){const an=F.mess&&F.was.size>0;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];if(F.ruf!=null)rufSetzen(F.ruf);F={};ui.view='heute';save();closeAll();setTimeout(begruessen,900);},
+  starten(){const an=F.mess&&F.was.size>0;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];if(F.ruf!=null)rufSetzen(F.ruf);F={};ui.view='heute';save();closeAll();X.auftaktda();},
   ziele(){let ord=false,gew=false,voll=false;
     push(()=>{const x=wozu(),t=today(),l=active(),r=routine();if(l.length<2)ord=false;return seite('Ziel und Vorhaben',ord?`<h2>Reihenfolge ändern</h2><div class="liste">${l.map((g,k)=>`<div class="zw" data-id="${g.id}"><button class="griff" aria-label="${esc(gn(g))} verschieben, mit den Pfeiltasten">${ic('griff')}</button><span class="wort">${esc(gn(g))}</span><button class="pfeil ho" data-a="rueck" data-v="${g.id}" data-d="-1" aria-label="${esc(gn(g))}: nach oben"${k?'':' disabled'}>${ic('r')}</button><button class="pfeil ru" data-a="rueck" data-v="${g.id}" data-d="1" aria-label="${esc(gn(g))}: nach unten"${k<l.length-1?'':' disabled'}>${ic('r')}</button></div>`).join('')}</div><button class="btn" data-a="ordnen">Fertig</button>`
     :`<button class="zielz" data-a="wofuerz"><span>${x?`<small>Dein Ziel</small><b>${esc(x)}</b>`:'<b>Ziel festlegen (optional)</b>'}</span>${ic('r')}</button>
@@ -1178,7 +1185,7 @@ const X={
   pinan(){if(S.pin){S.pin=null;S.bio=false;frei=false;save();draw();return;}neuZ('neu');push(()=>seite('Fotos und Messwerte schützen',pad('Wähle eine vierstellige PIN.')),'full seite');},
   verdeckan(){S.verdeckt=!S.verdeckt;save();draw();},
   bioan(){S.bio=!S.bio;save();draw();},
-  /* Bericht: das Ambiente in senkrechten Streifen, jede Woche einer, so hell wie die Woche war. Fürs PDF gibt es eine schlichte Fassung */
+  /* Bericht: das Ambiente in senkrechten Streifen, jede Woche einer, so hell wie die Woche war. */
   bericht(){X.frei_(()=>{BR=null;X.berichtseite();});},
   berichtseite(){push(()=>{const B=bilanz(),n=B.wn.length,x=B.voll,g=B.koerper.find(k=>k.m.id==='gewicht')||B.koerper[0],leer=!B.gez,w=wozuKurz(B.r)?wozu(B.r):'';
       return `${seite('Bericht','')}<p class="bzeit">${B.vorher?`Los geht’s am ${dShort(B.ab0)}.`:`${B.ende?'Abschluss':'Zwischenbilanz'}, ${spanne(B.ab0,B.bis0)}`}</p>
@@ -1186,7 +1193,7 @@ const X={
       <p class="bhaupt">${leer?'Noch keine Einträge.':x?(x===1?'1 Woche ganz hell.':`${x} Wochen ganz hell.`):B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`}</p>${B.ende||B.vorher?'':`<p class="hint">${n?'Gezählt sind deine abgeschlossenen Wochen.':'Deine erste Woche läuft noch.'}</p>`}
       ${w?`<p class="bziel"><small>Dein Ziel</small>${esc(w)}</p>`:''}
       <div class="liste bw">${B.ziele.length?zeile('bziele','Deine Vorhaben'):''}${B.koerper.length?zeile('bkoerper','Dein Körper',g&&!g.eins?anders(g):''):''}${B.ph.length>1?zeile('bfotos','Erstes und letztes Foto'):''}</div>
-      ${window.PREVIEW?'':'<button class="link" data-a="druck">Als PDF speichern</button>'}${!BR&&(info().after||window.PREVIEW)?'<button class="link" data-a="finale">Abschluss ansehen</button>':''}<div class="papier">${papier(B)}</div>`;},'full seite rueck',()=>{BR=null;});},
+      ${B.ende&&!B.vorher?'<button class="btn line" data-a="film">Meinen Erinnerungsfilm erstellen</button>':''}${!BR&&(info().after||window.PREVIEW)?'<button class="link" data-a="finale">Abschluss ansehen</button>':''}`;},'full seite rueck',()=>{BR=null;});},
   /* Bibliothek des eigenen Weges: jede Challenge ein Kapitel, alle gleich gesetzt, die neueste zuerst */
   archiv(){push(()=>seite('Frühere Challenges',`<div class="liste">${[...S.runs].map((x,k)=>[x,k]).reverse().map(([x,k])=>{const B=bilanz(x);return `<button class="kapitel" data-a="kapitel" data-v="${k}"><b>${spanne(x.start,x.end)}</b>${wozuKurz(x)?`<q>${esc(wozu(x))}</q>`:''}<i class="kw">${B.alle.map(w=>`<i style="--h:${w.pause?.05:.14+.86*w.e/5}"></i>`).join('')}</i><span>${B.wn.length===1?'1 Woche':`${B.wn.length} Wochen`}</span>${ic('r')}</button>`;}).join('')}</div>`),'full seite');},
   kapitel(k){X.frei_(()=>{BR=S.runs[k];X.berichtseite();});},
@@ -1194,9 +1201,7 @@ const X={
   bkoerper(){push(()=>{const B=bilanz(),h=S.bmi&&S.groesse,rz=[h&&B.gw&&['BMI',Math.round(B.gw.z/(h/100)**2*10)/10],h&&B.ta&&['Taille zu Größe',Math.round(B.ta.z/h*100)/100]].filter(Boolean);return seite('Dein Körper',`<div class="liste">${B.koerper.map(k=>{const kg=k.m.id==='gewicht';return `<div class="row bz"><span>${k.m.name}<span class="wo">${kg&&!k.eins?`Durchschnitt aus sieben Tagen bis ${dJahr(k.bis)}`:dJahr(k.bis)}</span><span class="wo">${k.eins?'Bisher ein Wert':`Seit ${dJahr(k.von)}: ${anders(k)}`}</span></span><small>${num(k.z)} ${k.m.unit}</small></div>`;}).join('')}</div>
       ${rz.length?`<h2>Rechenwerte</h2><div class="liste">${rz.map(([l,v])=>`<div class="row bz"><span>${l}</span><small>${num(v)}</small></div>`).join('')}</div><p class="hint">Sie sagen allein nichts über deine Gesundheit.</p>`:''}`);},'full seite');},
   bfotos(){if(X.sperr('bfotos'))return;push(()=>{const f=bilanz().ph;return `${szene('raum')}${head('Erstes und letztes Foto')}<div class="paar">${[f[0],f.at(-1)].map(p=>`<figure><img src="${url(p)}" alt="Foto vom ${dShort(p.date)}"><figcaption>${dShort(p.date)}</figcaption></figure>`).join('')}</div>`;},'full szenig raum');},
-  druck(){const zwei=bilanz().ph.length>1;push(()=>`<h2>Als PDF speichern</h2><p>Die Datei enthält persönliche Angaben und ist nicht verschlüsselt. Bewahre sie sicher auf.${zwei?' Möchtest du deine Fotos ins PDF einfügen?':''}</p><div class="stack"><button class="btn" data-a="druckok" data-v="0">${zwei?'Ohne Fotos':'PDF erstellen'}</button>${zwei?'<button class="btn line" data-a="druckok" data-v="1">Mit Fotos</button>':''}<button class="link" data-a="back">Abbrechen</button></div>`);},
-  druckok(m1){if(stack.at(-1)?.cls==='sheet'){stack.pop();draw(true);}dlg.classList.toggle('ohnef',!m1);window.NATIVE?.druck?NATIVE.druck():window.print();},
-  groesse(){F={v:S.groesse?num(S.groesse):'',step:1,leer:1,ok(x){if(x===null){S.groesse=null;S.bmi=false;save();return pop();}if(!(x>=100&&x<=250))return err('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');S.groesse=x;S.bmi=true;save();pop();}};push(()=>`<h2>Körpergröße in cm</h2><p class="hint">Nur für BMI und Taille-zu-Größe-Verhältnis im Bericht, nicht im PDF. Leer lassen schaltet beide aus.</p><div class="stack"><input class="in" inputmode="decimal" data-f="v" value="${esc(F.v)}" aria-label="Körpergröße in cm"><p class="err" role="alert"></p><button class="btn" data-a="ok">Speichern</button></div>`);},
+  groesse(){F={v:S.groesse?num(S.groesse):'',step:1,leer:1,ok(x){if(x===null){S.groesse=null;S.bmi=false;save();return pop();}if(!(x>=100&&x<=250))return err('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');S.groesse=x;S.bmi=true;save();pop();}};push(()=>`<h2>Körpergröße in cm</h2><p class="hint">Nur für BMI und Taille-zu-Größe-Verhältnis im Bericht. Leer lassen schaltet beide aus.</p><div class="stack"><input class="in" inputmode="decimal" data-f="v" value="${esc(F.v)}" aria-label="Körpergröße in cm"><p class="err" role="alert"></p><button class="btn" data-a="ok">Speichern</button></div>`);},
   finale(){closeAll();finale();},
   bmian(){if(S.bmi){S.bmi=false;save();return draw();}if(!S.groesse)return X.groesse();S.bmi=true;save();draw();},
   /* Zuerst nur Foto, Gewicht, Stimmung und was schon an ist. Weitere Körperwerte auf Wunsch */
@@ -1225,7 +1230,7 @@ const X={
       const k=x.lastIndexOf('. ');
       return k<0?`<p>${x}</p>`:`<p>${x.slice(0,k+1)}<strong class="story-pointe">${x.slice(k+2)}</strong></p>`;
     }).join('');
-    return `<div class="story-backbar"><button class="round story-back" data-a="back" aria-label="Zurück">${ic('l')}</button></div><div class="story-hero">${q?`<img src="${esc(q)}" alt="" onerror="this.hidden=true">`:''}<h1 class="sst story-title${ohneShy(f.n).length>17?' long':''}">${f.n}</h1></div><article class="text lese story-copy">${paras}</article>`;
+    return `<div class="story-backbar"><button class="round story-back" data-a="back" aria-label="Zurück">${ic('l')}</button></div><div class="story-hero">${q?`<img src="${esc(q)}" alt="" onerror="this.hidden=true">`:''}<h1 class="sst story-title${ohneShy(f.n).length>17?' long':''}">${f.n}</h1></div><article class="text lese story-copy">${paras}</article>${S.start&&id===Theme.get(ambiente())?.id?'<button class="link storyfilm" data-a="auftaktfilm">Mein Auftaktfilm</button>':''}`;
   },'full seite story');
     /* Ein Titel bricht nur zwischen Wörtern. Passt ein Wort nicht in die Zeile, wird es an der Fuge getrennt, und erst dann wird der Titel kleiner */
     const h=$('.story-title');if(h){const m=document.createElement('span'),n=h.textContent,breit=l=>Math.max(...l.map(x=>{m.textContent=x;return m.getBoundingClientRect().width;}));m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';h.append(m);
@@ -1272,6 +1277,8 @@ const X={
     ['Nyala und deine Daten',[
       ['Wo liegen meine Daten?','Auf deinem Smartphone, auch die Fotos. Vor einem Handywechsel sicherst du sie unter „Mehr“, „Einstellungen“, „Daten und Sicherung“ in einer Datei. Sie enthält auch Fotos und Messwerte und ist nicht verschlüsselt, also bewahre sie sicher auf.'],
       ['Was steht im Bericht?','Deine abgeschlossenen Wochen, nach dem Ende die ganze Challenge. In der ersten Woche zeigt er deinen bisherigen Stand. Die laufende Woche siehst du auf „Heute“ und im „Verlauf“.'],
+      ['Welche Filme gibt es?','Den Auftaktfilm bekommst du nach dem Einrichten, später findest du ihn in der Geschichte der Figur. Den Erinnerungsfilm erstellst du nach dem Ende im Bericht. Beide entstehen auf deinem Smartphone, ohne Ton und ohne Internet.'],
+      ['Wie teile ich einen Film?','Tipp in der Vorschau auf „Video teilen“ und wähl eine App. Fehlt dort zum Beispiel Reel oder Status, speicherst du das Video und wählst es in der App aus deiner Galerie aus.'],
       ['Was macht die Lampe im Logo?','Tipp auf „Heute“ oben auf die Lampe. Du bekommst eine kleine Idee für zehn Minuten, zum Beispiel wenn du eine Pause vom Handy brauchst.'],
       ['Was heißt Nyala?','Das Wort ist Indonesisch und bedeutet Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.']]]];
     push(()=>seite('Hilfe',`<div class="liste">${zeile('support','Nyala unterstützen')}</div>${Q.map(([t,l])=>`<h2>${t}</h2><div class="liste">${l.map(([q,a])=>`<details${q===frage?' open':''}><summary><span>${q}</span>${ic('plus')}</summary><p>${a}</p></details>`).join('')}</div>`).join('')}<h2>Noch eine Frage?</h2><p class="lead">${LINKS.mail}</p><a class="btn line" href="mailto:${LINKS.mail}">E-Mail öffnen</a>`,'menue'),'full seite hilfe');},
@@ -1280,7 +1287,7 @@ const X={
   sphinweis(){let dank=false;push(()=>dank?`<h2>Danke für deine Unterstützung.</h2><div class="stack"><button class="btn" data-a="back">Fertig</button></div>`:`<h2>Schön, dass du da bist.</h2><p>Nyala soll auch weiterhin kostenfrei und werbefrei bleiben. Wenn du dazu beitragen möchtest, freue ich mich über deine Unterstützung.</p><div class="stack">${PAYPAL}<button class="link" data-a="back">Vielleicht später</button><div class="zweil"><button class="link" data-a="spok">Bereits unterstützt</button><button class="link" data-a="spaus">Nicht mehr anzeigen</button></div></div>`,'sheet sph');X.spdank=()=>{dank=true;};},
   spok(){S.sp.ok=true;if(!save()&&!gesperrt){S.sp.ok=false;return;}if(stack.at(-1)?.cls.includes('sph'))X.spdank();draw();},
   spaus(){S.sp.aus=true;if(!save()&&!gesperrt){S.sp.aus=false;return;}pop();},
-  impressum(){push(()=>`${seite('Impressum und Datenschutz','')}<div class="text lese"><h2>Anbieter</h2><p>Maximilian Welter<br><a href="mailto:${LINKS.mail}">${LINKS.mail}</a></p><p>Ein privates, nicht kommerzielles Projekt. Die App ist kostenlos und enthält keine Werbung.</p><h2>Datenschutz</h2><p>Nyala speichert und verarbeitet deine Einträge, Messwerte und Fotos auf deinem Gerät, um dir deinen Verlauf anzuzeigen. Es gibt kein Konto, keine Werbung und kein Analyse-Tracking.</p><p>Die Kamera wird beim Öffnen der Aufnahmeansicht aktiviert. Ortsangaben in Fotos werden beim Speichern entfernt.</p><p>Dein Name für die persönliche Ansprache ist freiwillig. Er bleibt auf diesem Gerät und steht nicht in der Sicherung. Unter „Mehr“, „Einstellungen“ kannst du ihn ändern oder entfernen.</p><p>„App zurücksetzen“ löscht alles unwiderruflich. Sicherungsdateien und PDFs, die du selbst gespeichert hast, bleiben bestehen. Sie sind nicht verschlüsselt.</p><h2>Links</h2><p>PayPal öffnet sich erst, wenn du den Link antippst. Für die Inhalte und Daten dort ist PayPal verantwortlich.</p></div>`,'full seite');},
+  impressum(){push(()=>`${seite('Impressum und Datenschutz','')}<div class="text lese"><h2>Anbieter</h2><p>Maximilian Welter<br><a href="mailto:${LINKS.mail}">${LINKS.mail}</a></p><p>Ein privates, nicht kommerzielles Projekt. Die App ist kostenlos und enthält keine Werbung.</p><h2>Datenschutz</h2><p>Nyala speichert und verarbeitet deine Einträge, Messwerte und Fotos auf deinem Gerät, um dir deinen Verlauf anzuzeigen. Es gibt kein Konto, keine Werbung und kein Analyse-Tracking.</p><p>Die Kamera wird beim Öffnen der Aufnahmeansicht aktiviert. Ortsangaben in Fotos werden beim Speichern entfernt.</p><p>Dein Name für die persönliche Ansprache ist freiwillig. Er bleibt auf diesem Gerät und steht nicht in der Sicherung. Unter „Mehr“, „Einstellungen“ kannst du ihn ändern oder entfernen.</p><p>Filme entstehen auf deinem Gerät. Fotos, Messwerte und dein Name kommen nur hinein, wenn du es auswählst. Ein gespeicherter oder geteilter Film liegt außerhalb des PIN-Schutzes von Nyala. Teilst du ihn, gelten die Regeln der App, die du dafür wählst.</p><p>„App zurücksetzen“ löscht alles unwiderruflich. Sicherungsdateien und Filme, die du selbst gespeichert oder geteilt hast, bleiben bestehen. Sie sind nicht verschlüsselt.</p><h2>Links</h2><p>PayPal öffnet sich erst, wenn du den Link antippst. Für die Inhalte und Daten dort ist PayPal verantwortlich.</p></div>`,'full seite');},
   neufrage(){X.neu();},
   reset(){push(()=>`<h2>App zurücksetzen?</h2><p>${fotoFehl?'Das löscht alle Ziele, Einträge, Messwerte und Fotos aus der App. Deine Fotos konnten gerade nicht geladen werden.':photos.length===0?'Das löscht alle Ziele, Einträge und Messwerte aus der App.':photos.length===1?'Das löscht alle Ziele, Einträge, Messwerte und dein Foto aus der App.':`Das löscht alle Ziele, Einträge, Messwerte und deine ${photos.length} Fotos aus der App.`} Rückgängig machen geht nicht. Sicherungsdateien bleiben bestehen.</p><p class="err" role="alert"></p><div class="stack">${window.PREVIEW?'':'<button class="btn line" data-a="export">Vorher Daten sichern</button>'}<button class="btn line" data-a="resetok">Alle App-Daten löschen</button><button class="btn" data-a="back">Abbrechen</button></div>`);},
   async resetok(_,el){if(el?.disabled)return;if(el)el.disabled=true;const e=await loeschen();if(e){if(el)el.disabled=false;return err(e==='fotos'?'Die Fotos konnten nicht gelöscht werden. Es wurde nichts gelöscht. Versuch es erneut.':'Das Zurücksetzen ist noch nicht abgeschlossen. Versuch es erneut.');}
@@ -1430,14 +1437,14 @@ function delta(a,b){const r=zahlen().map(m=>{const x=m.vals.filter(v=>v.d<=a).at
 /* Zahlen für den Bericht. Gezählt werden abgeschlossene Wochen, in der ersten Woche die laufende */
 let BR=null;/* gewählte frühere Challenge, sonst die laufende */
 /* Von wann bis wann ein Bericht gilt, steht an genau einer Stelle: bis zum letzten ganzen Sonntag, in der ersten Woche bis heute, danach bis zum Ende.
-   Etappen, Ziele, Wochentag, Messwerte, Fotos, Streifen und PDF rechnen alle damit */
+   Etappen, Ziele, Wochentag, Messwerte, Fotos, Streifen und Film rechnen alle damit */
 function zeitraum(r=BR||lauf()){const t=today(),ende=t>r.end,so=add(monday(t),-1),erste=!ende&&so<r.start;return {r,ende,erste,vorher:t<r.start,ab0:r.start,bis0:ende?r.end:erste?t:so};}
 /* Reihenfolge wie unter „Ziel und Vorhaben“, keine Rangliste */
 const platz=q=>{const i=S.goals.findIndex(g=>g.id===q.g.id);return i<0?99:i;};
 function bilanz(r){const K=zeitraum(r),{ab0,bis0,erste}=K,Q={},W=[0,0,0,0,0,0,0],WN=[0,0,0,0,0,0,0],alle=[];r=K.r;let voll=0,et=0,gez=0;
   if(!K.vorher)for(let m=monday(ab0);m<=bis0;m=add(m,7)){const w=week(m,r),e=w.pause||!w.sum?0:etappe(w);alle.push({e,pause:w.pause,leer:!w.sum,t:S.weeks[wk(r,m)]?.t});if(w.pause||!w.sum)continue;et+=e;if(e===5)voll++;
     w.days.forEach(d=>{if(d>bis0)return;const k=wday(d),h=w.items.filter(g=>met(g,d)).length;gez+=h;W[k]+=h/w.items.length;WN[k]++;});
-    for(const g of w.items){const q=Q[g.id+'|'+gn(g)+'|'+(g.ab||'')]??={g,n:0,s:0};q.s+=g.need;q.n+=Math.min(g.n,g.need);}}
+    for(const g of w.items){const q=Q[g.id+'|'+gn(g)+'|'+(g.ab||'')]??={g,n:0,s:0,t:0};q.s+=g.need;q.n+=Math.min(g.n,g.need);q.t+=g.n;}}
   const mi=W.map((x,k)=>WN[k]?x/WN[k]:0),best=Math.max(...mi),drin=x=>x>=ab0&&x<=bis0,koerper=zu()?[]:S.mass.filter(m=>m.id!=='stimmung'&&m.vals.some(x=>drin(x.d))&&(shown().includes(m)||r.id!==S.id)).map(m=>{const v=m.vals.filter(x=>drin(x.d)),sch=x=>{const l=v.filter(y=>y.d<=x.d&&diff(y.d,x.d)<7);return l.reduce((a,y)=>a+y.v,0)/l.length;},z=m.id==='gewicht'?sch(v.at(-1)):v.at(-1).v,d=Math.round((z-v[0].v)*10)/10;return {m,z:Math.round(z*10)/10,d,eins:v.length<2,von:v[0].d,bis:v.at(-1).d};});
   const wn=erste?[]:alle.filter(w=>!w.pause&&!w.leer);return {...K,alle,wn,et,gez,voll,best,tag:mi.indexOf(best),wz:Math.max(wn.length,1),koerper,gw:koerper.find(x=>x.m.id==='gewicht'),ta:koerper.find(x=>x.m.id==='taille'),ph:zu()?[]:photos.filter(p=>drin(p.date)),ziele:Object.values(Q).sort((a,b)=>platz(a)-platz(b))};}
 /* Name eines Vorhabens im Bericht, mit Kriterium, wenn derselbe Name zweimal vorkommt */
@@ -1456,12 +1463,92 @@ function lichtspur(m){const v=m.vals,kg=m.id==='gewicht',l=kg?schnitt(v):v,gr=do
   const mitte=diff(v[0].d,v.at(-1).d)>90&&!gr&&W>300?new Date((x0+x1)/2).toISOString().slice(0,10):null,p=v.length>150?1.5:v.length>60?2:2.6;
   return `<div class="lspur"><div class="lbild" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf ${m.name}, von ${num(v[0].v)} auf ${num(v.at(-1).v)} ${m.unit}">${mk.map(k=>`<path d="M${L} ${Y(k)}H${W}" stroke="rgba(185,176,155,.2)"/>`).join('')}<polyline points="${l.map(q=>X(q.d)+','+Y(q.v)).join(' ')}" fill="none" stroke="#F4E7CC" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${v.map((q,i)=>`<circle cx="${X(q.d)}" cy="${Y(q.v)}" r="${i===v.length-1?4:p}" fill="#F4E7CC"${i===v.length-1?' stroke="#0C1112" stroke-width="2"':kg?' opacity=".6"':''}/>`).join('')}</svg>${mk.map(k=>`<span class="lmark" aria-hidden="true" style="top:${(Y(k)/H*100).toFixed(2)}%">${num(k)} ${m.unit}</span>`).join('')}</div>
   <div class="ldat" style="padding-left:${L}px">${[v[0].d,mitte,v.at(-1).d].filter(Boolean).map((d,_,l)=>`<span>${l.length>2?df(d,{day:'numeric',month:'short',...(v[0].d.slice(0,4)===today().slice(0,4)?{}:{year:'2-digit'})}):dJahr(d)}</span>`).join('')}</div>${kg?'<p class="lleg"><span class="li">Linie: Durchschnitt aus sieben Tagen</span><span class="pu">Punkte: einzelne Messwerte</span></p>':''}</div>`;}
-function papier({r,voll,et,gez,koerper,ph,ziele,ab0,bis0,ende}){const bz=(l,v,u='')=>`<div class="row"><span>${l}</span><small><b>${v}</b>${u?`<br>${u}`:''}</small></div>`;
-  return `<div class="bericht"><h2>Bericht</h2><p class="hint">${ende?'Abschluss':'Zwischenbilanz'}, ${spanne(ab0,bis0)}</p>${wozuKurz(r)?`<p class="hint" style="margin:0 0 8px">Dein Ziel: ${esc(wozu(r))}</p>`:''}<p class="gr">${!gez?'Noch keine Einträge.':voll?(voll===1?'1 Woche ganz hell.':`${voll} Wochen ganz hell.`):et===1?'1 Etappe geschafft.':`${et} Etappen geschafft.`}</p>
-      ${ziele.length?`<h3>Deine Vorhaben, abgehakte von geplanten Tagen</h3>${ziele.map(q=>`<div class="bq"><span>${bn(q,ziele)}</span><span>${q.n} von ${q.s}</span><i style="--w:${q.s?q.n/q.s*100:0}%"></i></div>`).join('')}`:''}
-      ${koerper.length?`<h3>Dein Körper seit dem Start</h3><div class="panel">${koerper.map(x=>bz(x.m.id==='gewicht'?'Gewicht, 7-Tage-Durchschnitt':x.m.name,`${num(x.z)} ${x.m.unit}`,x.eins?'':anders(x))).join('')}</div>`:''}
-      ${ph.length>1?`<div class="pfoto"><h3>Erstes und letztes Foto</h3><div class="two bf">${[ph[0],ph.at(-1)].map(p=>`<figure><img src="${url(p)}" alt="Foto vom ${dShort(p.date)}"><figcaption>${dShort(p.date)}</figcaption></figure>`).join('')}</div></div>`:''}
-      </div>`;}
+/* ---------- Filme: der Auftakt nach dem Einrichten, die Erinnerung nach dem Ende. Die Regie steht in quelle/film.js, gebaut wird in Android ----------
+   Eigene Texte stehen immer für sich, genau so, wie sie eingetragen sind. Nie werden sie in einen Satz eingebaut oder gekürzt */
+let FI=null,filmNr=0;
+const filmDa=()=>window.Film?Film.schriften():new Promise((ja,nein)=>{const s=document.createElement('script');s.src='film.js';s.onload=ja;s.onerror=nein;document.body.append(s);}).then(()=>Film.schriften());
+const filmText=t=>typeof t==='string'?rufSauber(t):'';
+const filmDauer=r=>{const t=diff(r.start,r.end)+1,n=info(r).wn;return t<7?(t===1?'1 Tag':`${t} Tage`):n===1?'1 Woche':`${n} Wochen`;};
+const passt=(t,rolle)=>!!t&&Film.malbar(t)&&!!Film.satz(t,rolle);
+/* Zum Teilen: bekommt nur Dauer und Art, sonst nichts. Eigene Angaben können hier nicht hineingeraten */
+const filmNeutral=(auftakt,D)=>auftakt?[{dauer:3.15,teile:[{t:D+'.',r:'gross'},{t:'Für mich.',r:'kopf',ab:.5}]},{dauer:3.55,luecke:.3,teile:[{t:'Wofür ich losgehe.',r:'klein'},{t:'Für das, was mir wichtig ist.',r:'haupt',ab:.4}]},{dauer:4.4,luecke:.35,teile:[{t:'Schritt für Schritt.',r:'haupt'},{t:'In meinem eigenen Tempo.',r:'klein',ab:.6}]}]
+  :[{dauer:4.55,teile:[{t:'Meine Zeit gehört mir.',r:'kopf'},{t:`${D} mit Nyala.`,r:'klein',ab:.6}]},{dauer:5,luecke:.7,teile:[{t:'Ich öffne Nyala,\num loszugehen.',r:'haupt'}]},{dauer:5.3,luecke:1.2,teile:[{t:'Nicht, um zu bleiben.',r:'kopf'}]}];
+/* Das Ziel: Überschrift, dann wie beim Eintragen „In 12 Wochen …“, dann der eigene Text */
+function filmZiel(f,titel){const w=f.r.wofuer,t=typeof w==='number'?WOZU[w]||'':filmText(w?.e);if(!t)return null;
+  if(passt(t,'haupt'))return {dauer:5.3,luecke:.4,teile:[{t:titel,r:'klein'},{t:inW(info(f.r).wn)+' …',r:'klein',vor:4,ab:.2},{t,r:'haupt',ab:.6}]};f.hin='Dein vollständiges Ziel bleibt in Nyala.';return 0;}
+const nochN=n=>n===1?'+ 1 weiteres Vorhaben':`+ ${n} weitere Vorhaben`;
+function filmEigen(f){const D=filmDauer(f.r),l=[],nichtAlles='Für den Film wurde nicht alles übernommen.';
+  if(f.auftakt){l.push({dauer:3.15,teile:[{t:D+'.',r:'gross'},{t:'Für mich.',r:'kopf',ab:.5}]});
+    if(f.an.has('ziel')){const z=filmZiel(f,'Mein Ziel.');if(z)l.push({...z,dauer:4.1,luecke:.3});else if(z===0)l.push({dauer:3.55,luecke:.3,teile:[{t:'Mein Ziel.',r:'klein'},{t:'Mein Ziel bleibt bei mir.',r:'haupt',ab:.4}]});}
+    if(f.an.has('vorh')){const g=f.goals.map(x=>filmText(gn(x))).filter(Boolean),p=g.filter(t=>passt(t,'klein')),z=g.length<=3&&p.length===g.length?p:p.slice(0,2);
+      if(z.length)l.push({dauer:4.4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'kopf'},...z.map((t,i)=>({t,r:'klein',ab:.35*(i+1)})),...(g.length>z.length?[{t:nochN(g.length-z.length),r:'name',vor:18,ab:.35*(z.length+1)}]:[])]});
+      else if(g.length){l.push({dauer:4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'kopf'},{t:String(g.length),r:'riese',ab:.4}]});f.hin??=nichtAlles;}}
+    return l.length>1?l:filmNeutral(true,D);}
+  const B=bilanz(f.r),nam=f.an.has('name')?ruf():'';
+  l.push({dauer:5,teile:[...(nam&&passt(nam,'name')?[{t:`Für ${nam}`,r:'name'}]:[]),{t:D+'.',r:'gross',vor:6},{t:'Das, was zählt,\npassiert nicht in der App.',r:'text',ab:.6}]});if(nam&&!passt(nam,'name'))f.hin??=nichtAlles;
+  l.push({dauer:4.8,luecke:.35,teile:!B.gez?[{t:'Deine Zeit.',r:'gross'},{t:'Noch keine Einträge.',r:'klein',ab:.4}]:B.voll?[{t:B.voll===1?'1 Woche':`${B.voll} Wochen`,r:'zahl'},{t:'ganz hell.',r:'klein',ab:.4}]:[{t:'Dein Weg.',r:'gross'},{t:B.et===1?'1 Etappe geschafft.':`${B.et} Etappen geschafft.`,r:'klein',ab:.4}]});
+  /* Reihenfolge wie in der App, nie nach Leistung. Zählt das Vorhaben nur bis zum Wochenplan, steht das dabei */
+  if(B.gez&&B.ziele.length){const nm=q=>{const t=filmText(gn(q.g)),a=q.g.ab&&B.ziele.filter(x=>gn(x.g)===gn(q.g)).length>1?abT(q.g.ab,1):'';return t&&a?`${t}, ${filmText(a)}`:t;},da=B.ziele.filter(q=>q.n>0),p=da.filter(q=>passt(nm(q),'klein')),z=B.ziele.length<=3&&p.length===B.ziele.length?p:p.slice(0,2),rest=B.ziele.length-z.length;
+    if(z.length)l.push({dauer:5.6,luecke:.4,teile:[...(z.some(q=>q.t>q.n)?[{t:'Angerechnete Tage.',r:'name'}]:[]),...z.flatMap((q,i)=>[{t:q.n===1?'1 Tag':`${q.n} Tage`,r:'wert',ab:.7*i},{t:nm(q),r:'klein',ab:.7*i}]),...(rest?[{t:nochN(rest),r:'name',ab:.7*z.length}]:[])]});
+    else{l.push({dauer:4.4,luecke:.4,teile:[{t:'Deine Vorhaben.',r:'kopf'},{t:String(B.ziele.length),r:'riese',ab:.4}]});f.hin??=nichtAlles;}}
+  if(f.an.has('werte')){const k=[B.gw,...B.koerper.filter(x=>x!==B.gw)].filter(Boolean),z=k.slice(0,2);if(z.length)l.push({dauer:4.6,luecke:.4,teile:z.flatMap((x,i)=>[{t:`${num(x.z)} ${x.m.unit}`,r:'wert',ab:.7*i},{t:x.m.name,r:'klein',ab:.7*i},{t:x.m.id==='gewicht'&&!x.eins?`Durchschnitt aus sieben Tagen bis ${dJahr(x.bis)}`:dJahr(x.bis),r:'name',vor:4,ab:.7*i}])});}
+  if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'name'}]});
+  if(f.an.has('ziel')){const z=filmZiel(f,'Dein Ziel.');if(z)l.push(z);}
+  return l;}
+const filmDaten=f=>{const T=Theme.get(f.ort),g=FIG[T.id];return {art:f.auftakt?'auftakt':f.modus==='teil'?'teilen':'erinnerung',ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,szenen:f.modus==='teil'?filmNeutral(f.auftakt,filmDauer(f.r)):filmEigen(f),zitat:g.z,figur:ohneShy(g.n),claim:['Für dein Leben.','Nicht für andere.']};};
+/* Was wirklich im Film steht, für den Hinweis vor dem Teilen */
+const filmDrin=f=>[f.drin.has('name')&&'dein Name',f.drin.has('ziel')&&'dein Ziel',f.drin.has('vorh')&&'deine Vorhaben',f.drin.has('werte')&&'Messwerte',f.drin.has('fotos')&&'Fotos'].filter(Boolean);
+const filmName=f=>`Nyala-${f.auftakt?'Auftaktfilm':'Erinnerungsfilm'}-${today()}.mp4`;
+function filmStart(auftakt,r){const t=r.theme&&r.theme!=='zufall'&&Theme.get(r.theme)?r.theme:ambiente();
+  FI={auftakt,r,ort:Theme.get(t)?.id||'sporthalle',modus:'ich',an:new Set(['ziel','vorh']),phase:'wahl',goals:auftakt?active():[],hin:null};
+  push(filmSeite,'full seite filmw',()=>{filmNr++;window.NATIVE?.filmWeg?.();FI=null;geheimJetzt();});}
+function filmSeite(){const f=FI,B=!f.auftakt&&f.phase==='wahl'?bilanz(f.r):null,ich=f.modus==='ich',titel=f.auftakt?'Dein Auftaktfilm':'Dein Erinnerungsfilm';
+  if(f.phase==='baut')return `${seite(titel,'')}<div class="fbau"><img src="${Theme.get(f.ort).images[1].path}" alt="" style="object-position:${Theme.get(f.ort).focus}"><p role="status">Dein Film entsteht.</p><div class="fbalken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${f.p}" aria-label="Dein Film entsteht."><i style="width:${f.p}%"></i></div></div><button class="link" data-a="filmhalt">Abbrechen</button>`;
+  if(f.phase==='fertig')return `${seite(titel,'')}<div class="fschau"><div class="fbox">${f.url?`<video src="${f.url}" muted playsinline preload="auto"></video>`:'<canvas width="540" height="960"></canvas>'}<button class="fplay" data-a="filmspiel" aria-label="Abspielen">${ic('play')}</button></div></div>${f.hin?`<p class="hint">${f.hin}</p>`:''}
+    ${window.NATIVE?.film?`${ich?'':'<p class="fsatz">Du teilst deinen Weg. Nicht deine Leistung.</p>'}<div class="fzwei"><button class="btn line" data-a="filmsave">Video speichern</button><button class="btn line" data-a="filmteil">Video teilen</button></div><p class="fstand" role="status"></p><p class="hint">Die Videodatei liegt außerhalb des PIN-Schutzes von Nyala. Andere Apps mit Zugriff auf deine Medien können sie möglicherweise sehen.</p>`:'<p class="hint">Speichern und teilen kannst du den Film in der Android-App.</p>'}
+    <button class="link" data-a="filmneu">Film ändern</button>`;
+  const o=(v,l)=>schalter('filmopt',v,f.an.has(v),l);
+  return seite(titel,`<p class="lead">${f.auftakt?'Ein kurzer Film darüber, wofür du losgehst.':'Ein kurzer Film über deine Challenge.'}</p>${f.fehl?`<p class="err" role="alert">${f.fehl}</p>`:''}
+    <div class="welten" role="group" aria-label="Ambiente">${Theme.list.map(t=>`<button class="welt" data-a="filmort" data-v="${t.id}" aria-pressed="${f.ort===t.id}"><img src="${t.thumb}" alt=""><span>${esc(WELT[t.id]||t.name)}</span></button>`).join('')}</div>
+    <div class="liste wahl nach" role="radiogroup">${radio('filmmod','ich',ich,'Für mich',f.auftakt?'Mit deinem Ziel und deinen Vorhaben':'Mit deinem Weg und deinem Ziel')}${radio('filmmod','teil',!ich,'Zum Teilen','Ohne persönliche Angaben')}</div>
+    ${ich?`<div class="liste nach">${f.auftakt?`${wozuKurz(f.r)?o('ziel','Mein Ziel einbeziehen'):''}${f.goals.length?o('vorh','Meine Vorhaben einbeziehen'):''}`:`${ruf()?o('name','Namen einbeziehen'):''}${B.koerper.length?o('werte','Messwerte einbeziehen'):''}${B.ph.length?o('fotos','Meine Fotos einbeziehen'):''}`}</div>`:''}
+    <button class="btn" data-a="filmbau">Vorschau erstellen</button>`);}
+/* Vorschau: in der App das fertige Video, im Browser dieselben Bilder auf einer Leinwand */
+function filmAn(){const f=FI,b=$('.fbox',dlg),v=b&&$('video',b);if(!b)return;const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,zeig=an=>{b.classList.toggle('spielt',an);$('.fplay',b).setAttribute('aria-label',an?'Anhalten':'Abspielen');};
+  if(v){v.onplay=()=>zeig(true);v.onpause=v.onended=()=>zeig(false);f.spiel=()=>v.paused?v.play().catch(()=>{}):v.pause();}
+  else{const x=$('canvas',b).getContext('2d');let t0=0,k=f.k||0,an=false;const bild=()=>Film.zeichne(x,f.plan,f.k=k),lauf=t=>{if(!an||!x.canvas.isConnected||!FI)return;if(!t0)t0=t-k/24*1000;const n=Math.floor((t-t0)/1000*24);if(n>=f.plan.n){an=false;k=f.plan.n-1;bild();return zeig(false);}if(n!==k){k=n;bild();}requestAnimationFrame(lauf);};bild();
+    f.spiel=()=>{an=!an;zeig(an);if(an){if(k>=f.plan.n-1)k=0;t0=0;requestAnimationFrame(lauf);}};}
+  if(!f.schon&&!ruhig){f.schon=1;f.spiel();}}
+const filmSag=t=>{const e=$('.fstand',dlg);if(e)e.textContent=t;};
+/* Android hat den Film weggeworfen, weil die App in den Hintergrund ging. Dann geht es zurück zur Auswahl */
+const filmFort=()=>{if(!FI||FI.phase==='wahl')return;filmNr++;while(stack.length&&!stack.at(-1).cls.includes('filmw'))stack.pop();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false,fehl:'Du hast Nyala verlassen. Deshalb wurde die Vorschau gelöscht.'});geheimJetzt();if(stack.length)draw(true);};
+Object.assign(X,{
+  auftaktda(){setTimeout(()=>{if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();push(()=>`<p class="fgabe">„Bevor du losgehst, hab ich noch etwas für dich.“</p><p class="hint">${ohneShy(figur().n)}</p><div class="stack"><button class="btn" data-a="auftaktauf">Dein Auftaktfilm</button><button class="link" data-a="back">Später</button></div><p class="hint">Du findest ihn jederzeit auf „Heute“, wenn du oben die Figur antippst.</p>`,'sheet fgeb');},900);},
+  auftaktauf(){stack.pop();filmStart(true,lauf());},
+  auftaktfilm(){if(Theme.da)filmStart(true,lauf());},
+  film(){const r=BR||lauf();if(Theme.da&&today()>r.end)filmStart(false,r);},
+  filmort(id){FI.ort=id;FI.fehl='';draw();},
+  /* Beim Wechsel sind alle Zusätze wieder aus */
+  filmmod(m){if(FI.modus===m)return;FI.modus=m;FI.an=new Set(['ziel','vorh']);FI.hin=null;FI.fehl='';draw();},
+  filmopt(o){const a=FI.an;if(a.has(o))a.delete(o);else{if(o==='fotos'&&X.sperr('filmopt',o))return;a.add(o);}FI.fehl='';draw();},
+  filmhalt(){filmNr++;window.NATIVE?.filmWeg?.();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false});geheimJetzt();draw(true);},
+  filmneu(){X.filmhalt();},
+  async filmbau(){const f=FI;if(!f||f.phase==='baut')return;const nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;if(!f.auftakt&&zu())return closeAll();
+    Object.assign(f,{phase:'baut',p:0,fehl:'',hin:null,schon:0,k:0,privat:f.modus==='ich'});geheimJetzt();draw(true);
+    const p=n=>{if(!gilt())return;f.p=n;const b=$('.fbalken',dlg);if(b){b.setAttribute('aria-valuenow',n);b.firstElementChild.style.width=n+'%';}};
+    try{await filmDa();if(!gilt())return;const d=filmDaten(f),art=x=>f.modus==='ich'&&f.an.has(x);
+      f.drin=new Set(['name','ziel','vorh','werte','fotos'].filter(x=>art(x)&&(x==='name'?!!ruf()&&!f.auftakt:x==='ziel'?!!wozuKurz(f.r):x==='vorh'?true:!f.auftakt)));
+      const plan=await Film.plan(d);if(!gilt())return;
+      if(window.NATIVE?.film){const url=await NATIVE.film(plan,p,gilt);if(!gilt())return;f.url=url;}else f.plan=plan;
+      f.phase='fertig';draw(true);
+    }catch(e){if(!gilt())return;window.NATIVE?.filmWeg?.();Object.assign(f,{phase:'wahl',privat:false,fehl:e?.message==='voll'?'Auf deinem Smartphone ist zu wenig Speicher frei. Für einen Film brauchst du etwa 80 MB.':'Der Film konnte nicht erstellt werden. Versuch es erneut.'});geheimJetzt();draw(true);}},
+  filmspiel(){FI?.spiel?.();},
+  async filmsave(){const f=FI;if(!f||f.tut)return;f.tut=1;filmSag('Video wird gespeichert …');let t='';try{t=await NATIVE.filmSave(filmName(f))?'Video gespeichert.':'';}catch(e){t='Das Video konnte nicht gespeichert werden. Versuch es erneut.';}f.tut=0;if(FI===f)filmSag(t);},
+  filmteil(){const f=FI;if(!f||f.tut)return;if(f.modus!=='ich')return X.filmteilok();const d=filmDrin(f);
+    push(()=>`<h2>Du teilst deinen Weg. Nicht deine Leistung.</h2><p>Dieser Film kann persönliche Angaben enthalten. Prüfe, was du teilen möchtest. Nach dem Teilen hat die gewählte App Zugriff auf die Datei.</p>${d.length?`<p class="hint">Im Film: ${d.join(', ')}</p>`:''}<div class="stack"><button class="btn" data-a="filmteilok">Video teilen</button><button class="btn line" data-a="filmteilv">Teilversion erstellen</button><button class="link" data-a="back">Abbrechen</button></div>`);},
+  filmteilv(){stack.pop();const f=FI;X.filmhalt();X.filmmod('teil');if(FI===f)X.filmbau();},
+  async filmteilok(){const f=FI;if(!f||f.tut)return;f.tut=1;if(stack.at(-1)?.cls==='sheet'){stack.pop();draw(true);}try{await NATIVE.filmTeilen(filmName(f));filmSag('');}catch(e){if(FI===f)filmSag('Teilen ist gerade nicht möglich. Du kannst das Video speichern.');}f.tut=0;}
+});
 /* Morph: beide Fotos liegen auf demselben Gitter. Dessen Ränder folgen dem Umriss der Person von Foto a nach Foto b */
 const weich=t=>{t=Math.min(1,Math.max(0,(t-.12)/.76));return t*t*(3-2*t);};
 function umriss(p){if(p.ur)return p.ur;const u=p.um;if(!u||u.filter(Boolean).length<20)return null;const e=u.findIndex(Boolean),l=u.findLastIndex(Boolean),o=u.map((z,k)=>z||u[Math.min(l,Math.max(e,k))]);for(let k=1;k<64;k++)o[k]??=o[k-1];return p.ur=o;}
@@ -1531,7 +1618,7 @@ async function loeschen(){const war=gesperrt;let vermerkt=false;
   try{localStorage.setItem(WEG,'1');vermerkt=localStorage.getItem(WEG)==='1';}catch(e){}if(!vermerkt)return 'stand';
   gesperrt=true;clearTimeout(planUhr);
   try{await DB.clear();}catch(e){if(!fotosWeg){try{localStorage.removeItem(WEG);}catch(x){}gesperrt=war;}return 'fotos';}
-  fotosWeg=true;try{const l=()=>Object.keys(localStorage).filter(k=>k.startsWith(KEY)&&k!==WEG);for(const k of l())localStorage.removeItem(k);if(l().length)throw 0;localStorage.removeItem(WEG);if(localStorage.getItem(WEG))throw 0;}catch(e){return 'stand';}
+  fotosWeg=true;window.NATIVE?.filmWeg?.(true);try{const l=()=>Object.keys(localStorage).filter(k=>k.startsWith(KEY)&&k!==WEG);for(const k of l())localStorage.removeItem(k);if(l().length)throw 0;localStorage.removeItem(WEG);if(localStorage.getItem(WEG))throw 0;}catch(e){return 'stand';}
   fotosWeg=false;gesperrt=false;return '';}
 let fotosWeg=false;
 const meins=p=>(p.gen||null)===(S.gen||null);
@@ -1577,9 +1664,9 @@ window.APP={
     if(nr&&S.hk.includes(nr))return !offen||save();if(nr)S.hk=[...S.hk,nr].slice(-40);
     const g=goalsOf(monday(t)).find(x=>x.id===id);if(met(g,t))return nr||offen?save():true;const ok=setVal(t,g,1);refresh();return ok;},
   /* false heißt: Dieses Häkchen kann nie mehr zählen, etwa weil die Challenge vorbei ist. Dann darf Android es vergessen */
-  gilt(id,tag,run){if(gesperrt||tag>today())return true;return !!S.start&&(!run||run===S.id)&&runOf(tag)===lauf()&&!pausiert(tag)&&goalsOf(monday(tag)).some(x=>x.id===id);},stand,melden,neuzeichnen(){if(!gesperrt)render();},
+  gilt(id,tag,run){if(gesperrt||tag>today())return true;return !!S.start&&(!run||run===S.id)&&runOf(tag)===lauf()&&!pausiert(tag)&&goalsOf(monday(tag)).some(x=>x.id===id);},stand,melden,neuzeichnen(){if(!gesperrt)render();},filmFort,
   oeffne(z){if(!S.start)return;closeAll();ui.view='heute';render();if(z==='messen'&&mtDue())X.messen();},back(){if(stack.length){pop();return true;}if(S.start&&ui.view!=='heute'){X.view('heute');return true;}return false;}};
-if(window.PREVIEW)APP.X=X;
+if(window.PREVIEW){APP.X=X;APP.F=()=>FI;}
 
 const warte=ms=>new Promise(r=>setTimeout(r,ms));
 /* Abschluss: das Ambiente geht in sechs Bildern vom Dunkeln ins Helle */

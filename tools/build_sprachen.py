@@ -5,8 +5,9 @@ W=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0
 from sprachen import T,LOC
 from figuren import F
 from rueckblick import W as RB
+from film_texte import Z
 for l in F:
-    for o in F[l]: F[l][o]['w']=RB[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
+    for o in F[l]: F[l][o]['w']=RB[l][o]; F[l][o]['z']=Z[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
 import json
 s=open(os.path.join(W,'quelle/app.html'),encoding='utf8').read()
 a=s.index("<script>\n{\n'use strict'"); kopf,js=s[:a],s[a+9:s.index('</script>',a)]
@@ -56,5 +57,5 @@ for n,l in enumerate(('de','en','fr','es','it')):
     o=o.replace('__FIG__',fg)
     q=os.path.join(W,f'www/app-{l}.js'); open(q,'w',encoding='utf8').write(o)
     subprocess.run(['node','--check',q],check=True)
-import shutil; [shutil.copy(os.path.join(W,'quelle',d),os.path.join(W,'www',d)) for d in ('nativ.js','veraltet.html')]
+import shutil; [shutil.copy(os.path.join(W,'quelle',d),os.path.join(W,'www',d)) for d in ('nativ.js','film.js','veraltet.html')]
 print('Fünf Sprachen gebaut,',len(T),'Textstellen')

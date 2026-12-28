@@ -6,7 +6,7 @@
   let da=false;
 
   /* Häkchen aus Nachrichten übernehmen. Android löscht sie erst, wenn sie hier wirklich angekommen sind */
-  let holt=false;
+  let holt=false,filmP=null;
   async function abholen(){const APP=window.APP;if(!APP)return;
     if(holt||!da)return;holt=true;
     try{const {liste=[]}=await ruf('abholen');const weg=[];
@@ -24,7 +24,6 @@
     /* Inhalt in der App-Übersicht verbergen */
     geheim:an=>leise(ruf('geheim',{an})),
     impuls:art=>leise(ruf('impuls',{art})),
-    druck:()=>leise(ruf('druck')),
     erlaubnis:()=>ruf('erlaubnis').then(r=>!!r.ok,()=>false),
     /* Datei an einem selbst gewählten Ort speichern, in Stücken von 1,5 MB. false heißt: abgebrochen */
     async save(name,blob){
@@ -33,12 +32,25 @@
       catch(e){await leise(ruf('dateiEnde',{gut:false}));throw e;}
       return true;
     },
+    /* Film: Ebenen einzeln hinüberreichen und gleich wieder freigeben, dann baut Android das Video. Fortschritt in Prozent, die Ebenen zählen bis 20 */
+    async film(plan,weiter,gilt){
+      await ruf('filmNeu');const l=plan.ebenen;
+      for(let i=0;i<l.length;i++){if(!gilt())throw new Error('halt');await ruf('filmEbene',{art:l[i].art,d:await Film.base64(l[i].c,l[i].art)});l[i].c.width=l[i].c.height=1;weiter(Math.round((i+1)/l.length*20));}
+      if(!gilt())throw new Error('halt');
+      filmP=p=>weiter(20+Math.round(p*.8));
+      try{const r=await ruf('filmStart',{w:plan.w,h:plan.h,fps:plan.fps,bilder:JSON.stringify(plan.bilder)});window.NATIVE.filmInfo={ms:r.ms,groesse:r.groesse};return C.convertFileSrc(r.pfad);}finally{filmP=null;}
+    },
+    filmWeg:alles=>leise(ruf('filmWeg',{alles:!!alles})),
+    /* false heißt: abgebrochen */
+    filmSave:name=>ruf('filmSpeichern',{name}).then(r=>!!r.ok),
+    filmTeilen:name=>ruf('filmTeilen',{name}),
     /* Die erste Seite steht */
     async bereit(){
       if(da)return;da=true;leise(ruf('bereit'));
       try{const i=await ruf('info');window.NATIVE.vorlesen=!!i.vorlesen;if(i.finger)window.NATIVE.finger=()=>ruf('finger',{titel:'Nyala',pin:'PIN'}).then(r=>!!r.ok,()=>false);}catch(e){}
       await abholen();window.APP?.melden();if(window.NATIVE.vorlesen)window.APP?.neuzeichnen?.();
       C.addListener('Nyala','haken',abholen);
+      C.addListener('Nyala','film',e=>{if(e?.weg)window.APP?.filmFort?.();else filmP?.(e?.p||0);});
       C.addListener('Nyala','oeffne',e=>{if(e?.ziel)window.APP?.oeffne(e.ziel);});
     }
   };

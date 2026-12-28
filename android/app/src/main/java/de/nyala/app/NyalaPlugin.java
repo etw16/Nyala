@@ -3,7 +3,6 @@ package de.nyala.app;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
-import android.content.Context;
 import android.content.Intent;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
@@ -12,8 +11,6 @@ import android.os.Build;
 import android.os.CancellationSignal;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.print.PrintAttributes;
-import android.print.PrintManager;
 import android.provider.DocumentsContract;
 import android.util.Base64;
 import android.view.WindowManager;
@@ -44,12 +41,15 @@ public class NyalaPlugin extends Plugin {
 
     private static WeakReference<NyalaPlugin> laufend = new WeakReference<>(null);
 
+    private Film film;
+    private boolean draussen;
     private OutputStream strom;
     private Uri datei;
 
     @Override
     public void load() {
         laufend = new WeakReference<>(this);
+        film = new Film(getContext());
     }
 
     /** Aus einer Nachricht wurde etwas abgehakt, während die App noch läuft */
@@ -73,12 +73,24 @@ public class NyalaPlugin extends Plugin {
         super.handleOnResume();
         Erinnerung.wegraeumen(getContext());
         Erinnerung.naechsteStellen(getContext());
+        draussen = false;
+    }
+
+    /** Im Hintergrund entsteht kein Film. Nur die Auswahl von Android beim Speichern und Teilen zählt nicht als Verlassen */
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        if (draussen) return;
+        film.halt();
+        notifyListeners("film", new JSObject().put("weg", true));
     }
 
     @Override
     protected void handleOnDestroy() {
         if (laufend.get() == this) laufend.clear();
         dateiSchliessen(false);
+        film.halt();
+        film.arbeit.shutdown();
         super.handleOnDestroy();
     }
 
@@ -188,7 +200,7 @@ public class NyalaPlugin extends Plugin {
         if (fertig.compareAndSet(false, true)) call.resolve(new JSObject().put("ok", ok));
     }
 
-    /* Vibration und Druck */
+    /* Vibration */
 
     @PluginMethod
     public void impuls(PluginCall call) {
@@ -199,20 +211,6 @@ public class NyalaPlugin extends Plugin {
             else v.vibrate(VibrationEffect.createOneShot(11, VibrationEffect.DEFAULT_AMPLITUDE));
         }
         call.resolve();
-    }
-
-    @PluginMethod
-    public void druck(PluginCall call) {
-        getActivity().runOnUiThread(() -> {
-            try {
-                PrintManager m = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
-                PrintAttributes a = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build();
-                m.print("Nyala", getBridge().getWebView().createPrintDocumentAdapter("Nyala"), a);
-                call.resolve();
-            } catch (Exception e) {
-                call.reject("druck", e);
-            }
-        });
     }
 
     /* Sicherung: Du wählst den Ort, die Datei kommt in Stücken an */
@@ -288,5 +286,140 @@ public class NyalaPlugin extends Plugin {
             }
         }
         return ok;
+    }
+
+    /* Film: Die App schickt fertige Bildebenen und die Liste der Einzelbilder. Gegenstück: quelle/film.js */
+
+    @PluginMethod
+    public void filmNeu(PluginCall call) {
+        try {
+            film.neu();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("voll".equals(e.getMessage()) ? "voll" : "film");
+        }
+    }
+
+    @PluginMethod
+    public void filmEbene(PluginCall call) {
+        try {
+            film.ebene("jpg".equals(call.getString("art")), Base64.decode(call.getString("d", ""), Base64.DEFAULT));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("film");
+        }
+    }
+
+    @PluginMethod
+    public void filmStart(PluginCall call) {
+        if (film.laeuft) {
+            call.reject("laeuft");
+            return;
+        }
+        film.laeuft = true;
+        final int nr = film.jetzt();
+        film.arbeit.execute(() -> {
+            long t = android.os.SystemClock.elapsedRealtime();
+            try {
+                JSONArray bilder = new JSONArray(call.getString("bilder", "[]"));
+                int[] zuletzt = { -1 };
+                java.io.File f = film.baue(nr, bilder, call.getInt("w", 0), call.getInt("h", 0), call.getInt("fps", 0), p -> {
+                    if (p == zuletzt[0]) return;
+                    zuletzt[0] = p;
+                    notifyListeners("film", new JSObject().put("p", p));
+                });
+                film.laeuft = false;
+                call.resolve(new JSObject().put("pfad", f.getPath()).put("groesse", f.length()).put("ms", android.os.SystemClock.elapsedRealtime() - t));
+            } catch (Filmbau.Abgebrochen e) {
+                film.laeuft = false;
+                call.reject("halt");
+            } catch (Throwable e) {
+                film.laeuft = false;
+                // Ohne Texte: nur, an welcher Stelle es gehakt hat
+                android.util.Log.w("NyalaFilm", e.getClass().getSimpleName() + ": " + e.getMessage());
+                call.reject("film");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void filmWeg(PluginCall call) {
+        film.halt();
+        if (Boolean.TRUE.equals(call.getBoolean("alles", false))) film.arbeit.execute(() -> film.alteGeteilte(0));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void filmSpeichern(PluginCall call) {
+        final String name = Film.name(call.getString("name"));
+        film.arbeit.execute(() -> {
+            if (Build.VERSION.SDK_INT >= 29) {
+                try {
+                    film.inGalerie(name);
+                    call.resolve(new JSObject().put("ok", true));
+                    return;
+                } catch (Exception e) {
+                    // Dann wählst du den Ort selbst
+                }
+            }
+            draussen = true;
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("video/mp4")
+                .putExtra(Intent.EXTRA_TITLE, name);
+            getActivity().runOnUiThread(() -> {
+                try {
+                    startActivityForResult(call, i, "filmOrt");
+                } catch (Exception e) {
+                    draussen = false;
+                    call.reject("film");
+                }
+            });
+        });
+    }
+
+    @ActivityCallback
+    private void filmOrt(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        Uri u = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
+        if (u == null) {
+            call.resolve(new JSObject().put("ok", false));
+            return;
+        }
+        film.arbeit.execute(() -> {
+            try {
+                film.kopiere(film.datei(), u);
+                call.resolve(new JSObject().put("ok", true));
+            } catch (Exception e) {
+                try {
+                    DocumentsContract.deleteDocument(getContext().getContentResolver(), u);
+                } catch (Exception x) {
+                    // Nicht jeder Speicherort erlaubt das Löschen
+                }
+                call.reject("film");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void filmTeilen(PluginCall call) {
+        final String name = Film.name(call.getString("name"));
+        film.arbeit.execute(() -> {
+            try {
+                Intent i = film.zumTeilen(name);
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        draussen = true;
+                        getActivity().startActivity(i);
+                        call.resolve();
+                    } catch (Exception e) {
+                        draussen = false;
+                        call.reject("film");
+                    }
+                });
+            } catch (Exception e) {
+                call.reject("film");
+            }
+        });
     }
 }

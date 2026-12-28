@@ -1,0 +1,166 @@
+"""Lässt Nyala auf einem simulierten Android echte Filme bauen und prüft die fertigen MP4-Dateien.
+Aufruf: python3 tools/filme.py sporthalle,wellness,…  Alle Angaben in den Filmen sind erfunden."""
+import base64, io, json, os, re, subprocess, sys, time
+
+A = 'de.nyala.app.test'
+O = 'filme'
+ORTE = sys.argv[1].split(',')
+os.makedirs(O, exist_ok=True)
+gut, schlecht = 0, []
+
+
+def adb(*a, t=120):
+    return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
+
+
+sh = lambda c, t=120: adb('shell', c, t=t).decode('utf8', 'replace')
+
+
+def ok(was, b, mehr=''):
+    global gut
+    if b:
+        gut += 1
+        print('OK  ', was, flush=True)
+    else:
+        schlecht.append(was)
+        print('FEHL', was, str(mehr)[:700], flush=True)
+
+
+import websocket
+
+S = None
+nr = 0
+
+
+def verbinde():
+    """Nur die Test-App lässt sich so fernsteuern, die Fassung für den Play Store nicht"""
+    global S
+    for _ in range(40):
+        pid = sh(f'pidof {A}').strip()
+        if pid:
+            adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid}')
+            try:
+                import urllib.request
+                l = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
+                u = next(x for x in l if x['type'] == 'page')['webSocketDebuggerUrl']
+                S = websocket.create_connection(u, suppress_origin=True, timeout=240)
+                return
+            except Exception as e:
+                f = e
+        time.sleep(2)
+    raise RuntimeError(f'keine Verbindung: {f!r}')
+
+
+def js(t, warte=True):
+    global nr
+    nr += 1
+    S.send(json.dumps({'id': nr, 'method': 'Runtime.evaluate', 'params': {'expression': t, 'awaitPromise': warte, 'returnByValue': True}}))
+    while True:
+        r = json.loads(S.recv())
+        if r.get('id') == nr:
+            r = r['result']
+            if 'exceptionDetails' in r: raise RuntimeError(json.dumps(r['exceptionDetails'])[:400])
+            return r['result'].get('value')
+
+
+def bis(t, sek=240):
+    e = time.time() + sek
+    while time.time() < e:
+        v = js(t)
+        if v: return v
+        time.sleep(.4)
+    return None
+
+
+# Tippt auf etwas, das es auf der Seite wirklich gibt. aktion() ruft eine Seite auf, die sonst mehrere Tipps braucht
+tipp = lambda a, v=None: js(f"(()=>{{const e=[...document.querySelectorAll('[data-a={a}]')].find(x=>{json.dumps(v)}===null||x.dataset.v==={json.dumps(v)});if(!e)return false;e.click();return true}})()")
+aktion = lambda a, v='': js(f"(()=>{{const e=document.createElement('button');e.dataset.a={json.dumps(a)};e.dataset.v={json.dumps(v)};document.body.append(e);e.click();e.remove()}})()")
+text = lambda: js("document.querySelector('#dlg').innerText")
+
+
+def bild(name):
+    d = adb('exec-out', 'screencap', '-p')
+    open(f'{O}/{name}.png', 'wb').write(d)
+    try:
+        from PIL import Image
+        i = Image.open(io.BytesIO(d)).convert('RGB'); i.thumbnail((300, 700)); b = io.BytesIO(); i.save(b, 'JPEG', quality=60)
+        print(f'BILD {name} ' + base64.b64encode(b.getvalue()).decode(), flush=True)
+    except Exception as e:
+        print('   kein Bild', repr(e)[:80])
+
+
+def daten(ort, ende):
+    import datetime as D
+    a, z = (D.date(2026, 10, 5), D.date(2026, 12, 27)) if ende else (D.date(2026, 12, 7), D.date(2027, 2, 28))
+    log, d = {}, a
+    while d <= min(z, D.date(2026, 12, 27)):
+        log[str(d)] = {'a': 1, **({'b': 1} if d.weekday() % 2 else {})} if d.weekday() < 5 else {}
+        d += D.timedelta(1)
+    return dict(v=2, id='A', regel=2, n=12, start=str(a), end=str(z), theme=ort, wofuer={'e': 'laufe ich 5 km am Stück'}, goals=[{'id': 'a', 'k': 3, 'name': 'x', 'week': 5}, {'id': 'b', 'name': 'Zeit draußen', 'week': 2}], runs=[], weeks={}, log=log, pause={}, gruss='2026-12-28', nurZiele=False, foto=False, mass=[{'id': 'gewicht', 'name': 'Gewicht', 'unit': 'kg', 'step': .1, 'on': True, 'vals': [{'d': str(a), 'v': 88.4}, {'d': '2026-12-20', 'v': 85.1}]}], messv=1, finale=str(z), abl={'n': 0, 'last': None, 'used': True}, sp={'da': '2026-12-28', 'next': '2030-01-01'})
+
+
+def lade(s, sprache='de'):
+    js(f"localStorage.setItem('challenge-v1',{json.dumps(json.dumps(s))});localStorage.setItem('nyala-sprache',{json.dumps(sprache)});sessionStorage.setItem('start','1');localStorage.setItem('challenge-v1-ansprache','Alex');setTimeout(()=>location.reload(),50);1")
+    time.sleep(3)
+    bis("!!document.querySelector('nav')&&!document.querySelector('nav').hidden&&!document.querySelector('#splash')&&!!window.NATIVE?.film", 60)
+
+
+def oeffne(art):
+    if art == 'auftakt': aktion('auftaktfilm')
+    else: aktion('bericht'); time.sleep(.6); tipp('film')
+    if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
+
+
+def baue(name, soll):
+    t = time.time(); tipp('filmbau')
+    p = js("new Promise(r=>{const l=[],t=setInterval(()=>{const b=document.querySelector('.fbalken');if(b)l.push(+b.getAttribute('aria-valuenow'));const v=document.querySelector('.fbox video'),e=document.querySelector('.filmw .err');if(v||e?.textContent){clearInterval(t);r({l:[...new Set(l)],src:v?.src,fehl:e?.textContent})}},100)})")
+    if not p.get('src'):
+        ok(name + ': gebaut', False, p); print(sh('logcat -d -s NyalaFilm MediaCodec CCodec ACodec | tail -20')); return None
+    sek = time.time() - t; i = js('NATIVE.filmInfo'); pfad = p['src'].split('_capacitor_file_')[1]
+    d = adb('exec-out', 'run-as', A, 'cat', pfad); z = f'{O}/{name}.mp4'; open(z, 'wb').write(d)
+    f = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-count_packets', '-of', 'json', z], capture_output=True).stdout or b'{}')
+    s = f.get('streams', []); v = s[0] if s else {}; dauer = float(f.get('format', {}).get('duration', 0))
+    print(f"FILM {name} {v.get('codec_name')} {v.get('width')}x{v.get('height')} {v.get('r_frame_rate')} {v.get('nb_read_packets')} Bilder {dauer:.2f}s {len(d)/1e6:.1f} MB Spuren {len(s)} gebaut in {i['ms']/1000:.0f}s, mit Ebenen {sek:.0f}s, Tags {f.get('format',{}).get('tags')}", flush=True)
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', z, '-f', 'null', '-'], capture_output=True).stderr
+    ok(name + ': H.264, 9:16, 24 Bilder, stumm, richtige Dauer, fehlerfrei lesbar', len(s) == 1 and v.get('codec_name') == 'h264' and v.get('width') * 16 == v.get('height') * 9 and v.get('r_frame_rate') == '24/1' and abs(dauer - soll) < 1.6 and not r, (v.get('width'), dauer, soll, r[:200]))
+    ok(name + ': Fortschritt steigt', len(p['l']) > 2 and p['l'] == sorted(p['l']), p['l'])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(dauer - .2), '-i', z, '-frames:v', '1', f'{O}/{name}-schluss.jpg'])
+    k = f'/tmp/{name}.jpg'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', z, '-vf', f'fps=6/{dauer:.2f},scale=180:-1,tile=6x1', '-frames:v', '1', '-q:v', '5', k])
+    print(f'BILD film-{name} ' + base64.b64encode(open(k, 'rb').read()).decode(), flush=True)
+    return z
+
+
+print(adb('install', '-r', 'Nyala-Test.apk', t=300).decode().strip())
+adb('root'); time.sleep(3); adb('wait-for-device')
+sh('settings put global hide_error_dialogs 1'); sh('settings put global auto_time 0'); sh('svc wifi disable'); sh('svc data disable'); sh('date 122810002026.00'); adb('logcat', '-c')
+print('Android', sh('getprop ro.build.version.release').strip(), sh('getprop ro.product.cpu.abi').strip())
+sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(6); verbinde()
+bis("!!window.NATIVE?.film", 60)
+try:
+    for ort in ORTE:
+        for art, modus, soll in (('erinnerung', 'ich', 33), ('erinnerung', 'teil', 28), ('auftakt', 'ich', 22.5), ('auftakt', 'teil', 22)):
+            lade(daten(ort, art == 'erinnerung')); oeffne(art)
+            if modus == 'teil': tipp('filmmod', 'teil')
+            z = baue(f'{ort}-{art}-{modus}', soll)
+            if z and ort == ORTE[0] and modus == 'teil' and art == 'erinnerung':
+                time.sleep(1.5); bild('vorschau')
+                ok('Vorschau spielt das fertige Video', bis("(()=>{const v=document.querySelector('.fbox video');return v&&v.currentTime>.5&&v.videoWidth})()", 30), js("(()=>{const v=document.querySelector('.fbox video');return [v.currentTime,v.videoWidth,v.error&&v.error.message,v.paused]})()"))
+                tipp('filmsave'); ok('Gespeichert wird gemeldet', bis("document.querySelector('.fstand')?.textContent.includes('Video gespeichert')", 60), text())
+                l = sh('ls -l /sdcard/Movies/Nyala'); ok('Video liegt in der Galerie', re.search(r'Nyala-Erinnerungsfilm-\d{4}-\d\d-\d\d\.mp4', l), l)
+                q = sh('content query --uri content://media/external/video/media --projection _display_name:is_pending:relative_path'); ok('Eintrag ist fertig, nichts halb', 'is_pending=0' in q and 'is_pending=1' not in q, q)
+                tipp('filmteil'); time.sleep(4); bild('teilen'); t = sh('dumpsys activity activities | grep -m3 -i "resumed"'); ok('Android zeigt die Auswahl zum Teilen', re.search(r'[Cc]hooser|intentresolver', t), t)
+                sh('input keyevent KEYCODE_BACK'); time.sleep(2); ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
+                n = sh(f'run-as {A} find cache/film -type f'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
+                sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
+                ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'run-as {A} find cache/film -type f'); ok('Und die Datei auch', not n.strip(), n)
+                tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'run-as {A} find cache/film -type f'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
+            if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
+                tipp('filmteil'); time.sleep(1); bild('hinweis'); f = sh('dumpsys window windows | grep -i -c "SECURE"'); ok('Persönliche Vorschau ist in der App-Übersicht verborgen', int(f.strip() or 0) > 0, f)
+except Exception as e:
+    ok('Durchlauf', False, repr(e))
+log = adb('logcat', '-d').decode('utf8', 'replace'); open(f'{O}/protokoll.txt', 'w').write(log)
+ok('Kein Absturz', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + '|ANR in ' + re.escape(A), log))
+ok('Keine Texte aus dem Film im Protokoll', not re.search(r'laufe ich 5 km|Zeit draußen', log))
+print(f'{gut} OK, {len(schlecht)} FEHL', schlecht)
+sys.exit(1 if schlecht else 0)
