@@ -16,6 +16,7 @@ import android.util.Base64;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import androidx.activity.result.ActivityResult;
+import androidx.annotation.RequiresApi;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -217,10 +218,15 @@ public class NyalaPlugin extends Plugin {
 
     @PluginMethod
     public void finger(PluginCall call) {
-        if (!fingerEingerichtet()) {
+        if (Build.VERSION.SDK_INT < 29 || !fingerEingerichtet()) {
             gib(call, new JSObject().put("ok", false));
             return;
         }
+        fingerFragen(call);
+    }
+
+    @RequiresApi(29)
+    private void fingerFragen(PluginCall call) {
         final AtomicBoolean fertig = new AtomicBoolean(false);
         getActivity().runOnUiThread(() -> {
             Executor ui = getContext().getMainExecutor();
