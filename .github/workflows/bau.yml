@@ -213,3 +213,25 @@ jobs:
         with:
           name: Filme-${{ matrix.teil }}
           path: filme/
+
+  # Legt nach einem vollständig grünen Store-Bau das Release an
+  veroeffentlichen:
+    if: ${{ inputs.store }}
+    needs: [bau, probelauf, release, filme]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Nyala-Test }
+      - uses: actions/download-artifact@v4
+        with: { name: Nyala-Play-Store }
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          mv Nyala-Test.apk "Nyala-Test-$V.apk"; mv Nyala.aab "Nyala-$V.aab"
+          gh release create "v$V" "Nyala-Test-$V.apk" "Nyala-$V.aab" --target "$GITHUB_SHA" --title "Nyala $V" \
+            --notes "**Nyala-Test-$V.apk** zum Ausprobieren auf dem Smartphone. **Nyala-$V.aab** ist die Datei für den Play Store (Versionsnummer ${{ github.run_number }})."
