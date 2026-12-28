@@ -47,7 +47,7 @@ def baum():
 
 
 def name(n):
-    a, b = n.get('text') or '', n.get('content-desc') or ''
+    a, b = n.get('text') or '', n.get('content-desc') or n.get('hint') or ''
     return a if not b or a == b else (a + ' ' + b).strip()
 
 
@@ -146,7 +146,7 @@ def erinnerungen():
     ok('Android fragt nach der Erlaubnis', finde(r'Allow .*send you notifications', 10), texte()); bild('erlaubnis')
     tipp(r'^Allow$'); time.sleep(2); bild('erinnerungen'); zurueck(); zurueck(); time.sleep(2)
     ok('Wecker ist gestellt', wecker(), sh('dumpsys alarm | grep -i nyala | head -5'))
-    heim(); sh(f'am kill {A}'); time.sleep(1); ok('App ist beendet', not sh(f'pidof {A}').strip())
+    heim(); sh(f'am kill {A}'); ok('App ist beendet', bis(lambda: (sh(f'am kill {A}'), not sh(f'pidof {A}').strip())[1]))
     uhr('122919592026.30')
     n = []
     for _ in range(40):
@@ -194,7 +194,7 @@ def kamera():
     tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
-    ok('Im Hintergrund ist die Kamera aus', not aktiv()); starten(); time.sleep(3)
+    ok('Im Hintergrund ist die Kamera aus', bis(lambda: not aktiv())); starten(); time.sleep(3)
     ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv())
 
 
@@ -211,6 +211,32 @@ def eingaben():
     tipp(r'^Body$'); tipp(r'Choose what to track|Choose measurements', 5); tipp(r'^Weight', 4); zurueck(); tipp(r'^Body$', 3); tipp(r'^Weight', 6); time.sleep(1); bild('gewicht')
     tipp(r'^Weight in kg', 5); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
     ok('Speichern beim Gewicht erreichbar', tipp(r'^Save$', 5) , texte()); time.sleep(1.5); ok('Gewicht gespeichert', finde(r'85.7 kg', 6), texte()); bild('koerper-gewicht'); neuesHeute()
+
+
+def bis(f, sek=15):
+    # Der Emulator ist mal schnell, mal langsam: nachfragen statt feste Zeit abwarten
+    ende = time.time() + sek
+    while not f():
+        if time.time() > ende: return False
+        time.sleep(1)
+    return True
+
+
+def hell():
+    from PIL import Image, ImageStat
+    r = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+    i = Image.open(io.BytesIO(r)).convert('L'); w, h = i.size
+    return [round(ImageStat.Stat(i.crop(k)).mean[0]) for k in ((0, 0, w, h // 24), (0, h // 24, w, h * 23 // 24), (0, h * 23 // 24, w, h))]
+
+
+def flaechen():
+    # Kalter und warmer Start: nie eine helle Fläche. Auch mit drei Tasten unten
+    heim(); sh(f'am force-stop {A}'); time.sleep(1); sh(f'am start -n {START}'); k = []
+    for _ in range(10): k.append(hell())
+    j = next((i for i, x in enumerate(k) if x[1] < 60), len(k)); print('   Kaltstart', k); ok('Kaltstart bleibt dunkel', j <= 3 and all(x[1] < 75 for x in k[j:]), k)
+    heim(); sh(f'am start -n {START}'); k = [hell() for _ in range(6)]; j = next((i for i, x in enumerate(k) if x[1] < 60), len(k)); print('   Rückkehr', k); ok('Rückkehr bleibt dunkel', j <= 2 and all(x[1] < 75 for x in k[j:]), k)
+    sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); time.sleep(4); starten(); neuesHeute(); bild('drei-tasten')
+    u = finde(r'^Today$', 4); h = int(re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1][1]); ok('Drei Tasten verdecken die Leiste nicht', u and u[3] <= h - 60, (u, h)); sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); time.sleep(3)
 
 
 def neustart():
@@ -259,7 +285,7 @@ sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
