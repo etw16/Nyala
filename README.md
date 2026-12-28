@@ -46,4 +46,4 @@ Der Schlüssel gehört nie in dieses Projekt. `probe.keystore` ist absichtlich �
 
 ## Lizenz
 
-Code: MIT, siehe `LICENSE`. Name, Logo und Bilder in `www/themes` und `www/koerper` sind davon ausgenommen, alle Rechte vorbehalten. Schriften: Montserrat und Hanken Grotesk (SIL OFL 1.1). Freistellen: MediaPipe Selfie Segmentation (Apache 2.0). Texte in `lizenzen/`.
+Alle Rechte vorbehalten, siehe `LICENSE`. Der Code ist einsehbar, darf aber ohne schriftliche Zustimmung nicht verwendet, verändert oder verbreitet werden. Das gilt auch für Name, Logo, Texte und Bilder. Fremde Bausteine behalten ihre eigenen Lizenzen: Capacitor (MIT). Schriften: Montserrat und Hanken Grotesk (SIL OFL 1.1). Freistellen: MediaPipe Selfie Segmentation (Apache 2.0). Texte in `lizenzen/`.

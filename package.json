@@ -2,7 +2,7 @@
   "name": "nyala",
   "version": "5.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Nyala: Challenge-App für Android. Ohne Konto, ohne Werbung, Daten nur auf dem Smartphone.",
   "scripts": {
     "pruefen": "node tests/regression.cjs www",
