@@ -90,9 +90,15 @@ jobs:
           test -n "$SCHLUESSEL_BASE64" || { echo "Das Secret SCHLUESSEL_BASE64 fehlt"; exit 1; }
           export SCHLUESSEL_DATEI="$RUNNER_TEMP/store.jks"
           echo "$SCHLUESSEL_BASE64" | base64 -d > "$SCHLUESSEL_DATEI"
+          python3 ../tools/store_link.py app/src/main/assets/public
           ./gradlew --no-daemon bundleRelease
           rm -f "$SCHLUESSEL_DATEI"
           cp app/build/outputs/bundle/release/app-release.aab ../Nyala.aab
+          # Die Adresse steht genau in der Store-Datei, nirgends sonst
+          zaehl(){ for l in de en fr es it; do unzip -p "$1" "$2/app-$l.js"; echo; done | grep -c "const STORE='https://play.google.com/store/apps/details?id=" || true; }
+          a=$(zaehl ../Nyala.aab base/assets/public); t=$(zaehl ../Nyala-Test.apk assets/public)
+          echo "Store-Adresse: $a von 5 in der Store-Datei, $t von 5 in der Test-App"; test "$a" = 5 && test "$t" = 0
+          sha256sum ../Nyala.aab
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.store }}
         with:
