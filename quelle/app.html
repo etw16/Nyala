@@ -19,7 +19,8 @@
  --bg:#0C1112;--surface:#161C1D;--tint:17,23,24;--warm:#F4E7CC;--warm-rgb:244,231,204;--on-warm:#111718;--text2:#B9B8AE;--muted:#8B8F88;--track:#41433E;
  --line:rgba(185,176,155,.26);--hair:rgba(185,176,155,.2);
  --r-panel:22px;--r-btn:18px;--r-dock:26px;--fade:500ms;
- --st:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));--sb:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px));
+ /* --st-fest: Höhe der Statusleiste, auch während sie ausgeblendet ist. So springt nichts, wenn sie kommt und geht */
+ --st:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px),var(--st-fest,0px));--sb:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px));
  --head:Montserrat,'Segoe UI',sans-serif;--body:Hanken,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -34,7 +35,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
 #app{position:relative;width:100%;max-width:440px;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;background:var(--bg);isolation:isolate}
 /* Lichtwelt */
-#bg{position:absolute;inset:0;z-index:-1;transition:opacity .3s}
+#welt{position:absolute;inset:0;z-index:-1}#bg{position:absolute;inset:0;transition:opacity .3s}
 #bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--fade) ease}
 #bg img.on{opacity:1}
 #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,12,13,.72),rgba(8,12,13,.6) 9%,rgba(8,12,13,.06) 22%,rgba(8,12,13,0) 30%)}
@@ -43,9 +44,16 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #bg.off{opacity:0}
 #bg img.eigen{filter:brightness(var(--hell,.8));transition:opacity var(--fade) ease,filter var(--fade) ease}
 #bg.jetzt,#bg.jetzt img{transition:none!important}
-/* Erst geht die alte Seite aus, dann die neue an. So stehen nie zwei Texte übereinander */
-::view-transition{background:#0C1112}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
-::view-transition-old(root){animation:seite-aus .13s ease-in both}::view-transition-new(root){animation:seite-an .2s .12s ease-out both}
+/* Seitenwechsel: Das Bild der Welt blendet ohne dunkle Lücke über, die Leiste bleibt stehen. Der alte Text geht zuerst, dann kommt der neue. So stehen nie zwei Texte übereinander.
+   Die Namen gelten nur während des Wechsels, danach liegt alles wieder in denselben Ebenen wie vorher */
+.wechsel{view-transition-name:none}.wechsel #welt{view-transition-name:welt}.wechsel #main{view-transition-name:inhalt}.wechsel #nav{view-transition-name:leiste}.wechsel :is(.mehrbild,.ruhig,.kheld,.foto){view-transition-name:bild}
+::view-transition{pointer-events:none}::view-transition-group(*){animation:none}
+/* Das neue Bild wächst über dem alten auf, das erst danach geht. Es wird also nie dunkler als vorher oder nachher */
+::view-transition-old(welt),::view-transition-new(welt),::view-transition-old(bild),::view-transition-new(bild){mix-blend-mode:normal}
+::view-transition-new(welt),::view-transition-new(bild){animation:seite-an .16s linear both}::view-transition-old(welt),::view-transition-old(bild){animation:seite-aus .1s .12s linear both}
+::view-transition-group(inhalt){z-index:1}::view-transition-group(leiste){z-index:2}
+::view-transition-old(inhalt){animation:seite-aus .08s linear both}::view-transition-new(inhalt){animation:seite-an .15s .08s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-old(leiste){display:none}::view-transition-new(leiste){animation:none}
 @keyframes seite-aus{to{opacity:0}}@keyframes seite-an{from{opacity:0}}
 
 main{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--st) + 34px) 16px calc(var(--sb) + 92px)}
@@ -108,6 +116,9 @@ h1{font:800 34px/40px var(--head);letter-spacing:-.02em}
 .logo-btn{display:block;margin:-16px -14px;padding:16px 14px}
 .tag{line-height:1.1;margin:-16px -8px;padding:16px 8px;text-align:right}
 .tag.mt{display:flex;align-items:center;gap:9px;font-weight:700;text-shadow:0 0 22px rgba(255,217,143,.7),0 1px 8px #000}.tag.mt::before{content:"";width:9px;height:9px;border-radius:50%;background:#FFE3AE;box-shadow:0 0 14px 4px rgba(255,217,143,.75);animation:mt-puls 2.6s ease-in-out 3}@keyframes mt-puls{50%{box-shadow:0 0 20px 8px rgba(255,217,143,.95)}}
+/* Trefferflächen von mindestens 48, ohne dass sich etwas Sichtbares ändert */
+.logo-btn,.top>.tag,.platz{position:relative;z-index:1}.day,.griff,.pfeil,.ez button{position:relative}.day::after,.griff::after,.pfeil::after,.ez button::after{content:"";position:absolute;inset:0 -2px}
+.lese a{display:inline-block;max-width:100%;margin:-13px 0;padding:13px 0;overflow-wrap:break-word;hyphens:auto}
 /* Hinweis unter dem Logo */
 /* Szene: das gewählte Ambiente füllt die Seite, Texte stehen als Schrift davor. Einrichten, neue Woche, Gesamtziel */
 dialog.szenig[open]{display:flex;flex-direction:column;overflow:hidden;isolation:isolate;padding:calc(var(--st) + 14px) 24px calc(var(--sb) + 18px)}
@@ -577,7 +588,10 @@ dialog.full.seite.story {
 }
 details>summary{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0;font-size:18px;line-height:1.35;font-weight:550;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary .i{flex:none;width:18px;height:18px;color:var(--text2);transition:transform .2s}details[open] summary .i{transform:rotate(45deg)}details p{padding:3px 28px 20px 0;font-size:17px;line-height:1.5;color:#D8D2C1}
-.ruhig{position:absolute;inset:0;z-index:-1}.ruhig img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}.ruhig::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,8,9,.4),rgba(5,8,9,.05) 40%,rgba(5,8,9,.8) 70%,#000)}.angebot{padding:0 8px 10px}.angebot h1{font-size:30px;line-height:1.15;white-space:normal}.angebot p{margin:12px 0 22px;font-size:18px;line-height:1.45;color:#E2DCCB}
+.ruhig{position:absolute;inset:0;z-index:-1}.ruhig img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}.ruhig::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,8,9,.4),rgba(5,8,9,.05) 40%,rgba(5,8,9,.8) 70%,#000)}/* Körper ohne Fotos und Werte: das Bild steht frei oben, der Text darunter */
+.kheld{position:relative;flex:0 1 59dvh;min-height:190px;overflow:hidden}.kheld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.kheld::after{content:"";position:absolute;inset:auto 0 0;height:14%;background:linear-gradient(rgba(12,17,18,0),var(--bg))}
+.kfrei{flex:none;padding:18px 16px calc(var(--sb) + 104px)}main.koerper:has(.kheld){overflow-y:auto;scrollbar-width:none}
+.angebot{padding:0 8px 10px}.angebot h1{font-size:30px;line-height:1.15;white-space:normal}.angebot p{margin:12px 0 22px;font-size:18px;line-height:1.45;color:#E2DCCB}
 .wpkt button{min-height:48px}.wpkt [aria-pressed=true] i{outline:1.5px solid var(--warm);outline-offset:4px}.wpkt [aria-pressed=true] small{color:var(--warm);font-weight:700}
 .eine{border-top:1px solid var(--line);padding-top:16px}.ezeile{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.blatt{flex:none;display:flex;margin:-8px -8px 0 0}.blatt button{width:48px;height:48px;display:grid;place-items:center}.blatt button:disabled{opacity:.25}.blatt .i{width:20px;height:20px}.ekopf{margin-bottom:16px}.ekopf b{display:block;font:800 21px/1.2 var(--head);letter-spacing:-.02em}.ekopf span{display:block;min-height:22px;margin-top:3px;font-size:16px;color:#CFCBBE}
 .chronik{margin-top:0}.stand{padding-bottom:20px}.mehr{min-height:100%;display:flex;flex-direction:column}.mehr .space{min-height:170px}.seite>.lks{display:block;width:auto;margin:8px 0 0;padding-left:0;text-align:left}
@@ -692,7 +706,7 @@ dialog.sheet p+.hint{margin-top:8px}.seite.story .storyfilm{width:auto;margin:-8
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="kegel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E7CC"/><stop offset="1" stop-color="#F4E7CC" stop-opacity=".42"/></linearGradient></defs></svg>
 <div id="app">
-  <div id="bg" aria-hidden="true"></div>
+  <div id="welt" aria-hidden="true"><div id="bg"></div></div>
   <main id="main"></main>
   <nav id="nav" hidden></nav>
 </div>
@@ -777,7 +791,7 @@ const logo=(l='N,Y',r='L,A')=>`<span class="logo" role="img" aria-label="${NAME}
 const titel=t=>`<h1 class="sr">${t}</h1>`;
 const MAX=5;
 const SPRACHEN={de:'Deutsch',en:'English',fr:'Français',es:'Español',it:'Italiano'};
-const LINKS={mail:'tempasto@mail.de',spende:'https://paypal.me/tempasto/5EUR'};
+const LINKS={mail:'tempasto@mail.de',spende:'https://paypal.me/tempasto/5EUR',daten:'https://etw16.github.io/Nyala/datenschutz.html'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const MASS=[['gewicht','Gewicht','kg',1],['bauch','Bauchumfang','cm',0,'auf Höhe des Nabels'],['brust','Brustumfang','cm',0,'an der breitesten Stelle'],['taille','Taille','cm',0,'an der schmalsten Stelle'],['huefte','Hüfte','cm',0,'an der breitesten Stelle'],['oberarm','Oberarm','cm',0,'angespannt, immer dieselbe Seite'],['oberschenkel','Oberschenkel','cm',0,'eine Handbreit unter dem Schritt'],['fett','Körperfett','%',0,'falls deine Waage es anzeigt'],['stimmung','Stimmung','',0,'von dunkel bis hell']];
 const STI=['Ganz dunkel','Eher dunkel','Mittendrin','Eher hell','Ganz hell'];
@@ -831,8 +845,15 @@ const geheimJetzt=()=>window.NATIVE?.geheim?.(!!(S.pin||S.verdeckt||FI?.privat))
 const melden=()=>{if(offen||gesperrt)return;window.NATIVE?.plan?.(planen());geheimJetzt();window.NATIVE?.stand?.(stand());};
 const save=()=>{erstStart();clearTimeout(planUhr);planUhr=setTimeout(melden,400);if(gesperrt)return false;freeze();vormerken();try{localStorage.setItem(KEY,JSON.stringify(S));offen=false;}catch(e){offen=true;}meldung();if(!offen)gesichert();return !offen;};
 /* Ging das Speichern schief, bleibt die Meldung stehen, bis es klappt. Die Änderung ist solange nur im Arbeitsspeicher */
-let offen=false;
-function meldung(){$('.nicht')?.remove();if(!offen)return;const e=document.createElement('div');e.className='nicht';e.setAttribute('role','alert');e.innerHTML='<span>Nicht gespeichert. Bitte versuche es erneut.</span><button data-a="nochspeichern">Erneut speichern</button>';(dlg.open?dlg:$('#app')).append(e);}
+let offen=false,nochTat=null;
+/* Eine bewusste Änderung gilt erst, wenn sie gespeichert ist. Klappt das nicht, steht in S wieder genau der Stand von vorher, die Eingabe bleibt
+   offen, und „Erneut speichern“ wiederholt dieselbe Handlung. Die Messwerte behalten ihre Objekte, weil offene Seiten darauf zeigen */
+function sichere(tat,tu){const alt=JSON.stringify(S),vor=offen;nochTat=null;tu();if(save()||gesperrt)return true;const a=JSON.parse(alt);
+  for(const k in S)if(!(k in a))delete S[k];for(const k in a)if(k!=='mass')S[k]=a[k];a.mass.forEach((m,i)=>{const z=S.mass[i];for(const k in z)if(!(k in m))delete z[k];Object.assign(z,m);});
+  offen=vor;nochTat=tat;meldung();return false;}
+/* Wer weitergeht, hat die Wiederholung aufgegeben. Gespeichert ist dann der Stand von vorher */
+const tatWeg=()=>{if(nochTat){nochTat=null;meldung();}};
+function meldung(){$('.nicht')?.remove();if(!offen&&!nochTat)return;const e=document.createElement('div');e.className='nicht';e.setAttribute('role','alert');e.innerHTML='<span>Nicht gespeichert. Bitte versuche es erneut.</span><button data-a="nochspeichern">Erneut speichern</button>';(dlg.open?dlg:$('#app')).append(e);}
 /* Fotos liegen als Bilddaten in IndexedDB, nur im privaten Speicher der App */
 const DB={
   /* Ein Fehlschlag wird nicht behalten, der nächste Versuch öffnet neu */
@@ -893,8 +914,10 @@ function week(d,r=runDer(d)){
 function setze(d,g,v){const r=runDer(d),k=wk(r,monday(d));S.weeks[k]??={g:goalsOf(monday(d),r).map(x=>({...x})),t:r.id===S.id?ambiente():undefined};const l=S.log[d]??={};if(v)l[g.id]=v;else delete l[g.id];}
 const setVal=(d,g,v)=>{setze(d,g,v);return save();};
 /* Häkchen, die noch nicht gespeichert werden konnten. Erst wenn das gelingt, gibt es die Vibration und das volle Licht */
-const leerN=()=>({m:new Map(),hell:null});let noch=leerN();const nochNicht=(g,d)=>noch.m.has(d+'|'+g.id);
-function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell;noch=leerN();if(an)tick(!!h);if(h&&!stack.length)vollesLicht();}
+const leerN=()=>({m:new Map(),hell:null,mo:null,et:0});let noch=leerN();const nochNicht=(g,d)=>noch.m.has(d+'|'+g.id);
+/* Je Speicherung höchstens ein Signal: volle Woche vor neuer Lichtstufe vor Häkchen. Zurückgenommenes bleibt neutral.
+   Verglichen wird die laufende Woche vor dem ersten ungespeicherten Häkchen mit dem, was jetzt wirklich gespeichert ist */
+function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell,mo=monday(today()),st=noch.mo===mo&&[...noch.m].some(([k,v])=>v&&k.slice(0,10)>=mo)&&(e=>e>noch.et&&e<5)(etappe(week(today(),lauf())));noch=leerN();tick(!an?'undo':h?'voll':st?'licht':'tipp');if(h&&!stack.length)vollesLicht();}
 const wochen=(a,b)=>Math.round(diff(monday(a),monday(b))/7)+1;
 /* Zwölf Wochen sind genau 84 Tage ab dem ersten Tag. Nur vor dieser Regel angelegte Challenges enden weiter an einem Sonntag */
 const bisEnde=(start,n,regel=2)=>regel===2?add(start,7*n-1):add(monday(start),7*n-1);
@@ -1030,7 +1053,7 @@ const V={
   },
   koerper(){
     if(zu()){if(Z.art!=='auf')neuZ('auf');return `${titel('Körper')}${pad('Gib deine PIN ein.')}<p class="hint" style="text-align:center;margin:0 16px">PIN vergessen? Sie lässt sich nicht wiederherstellen. „App zurücksetzen“ löscht alles, was in Nyala gespeichert ist, auch deine Fotos.</p>`;}
-    if(S.nurZiele&&!fotoFehl&&!photos.length&&!S.mass.some(m=>m.vals.length))return `<div class="ruhig"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div>${titel('Körper')}<div class="space"></div><div class="unten ohne"><div class="angebot"><h1>Hier ist Platz für dich.</h1><p>Fotos und Messwerte sind freiwillig. Wenn du sie irgendwann möchtest, findest du sie hier.</p><button class="btn line" data-a="messwahl">Fotos und Werte auswählen</button></div></div>`;
+    if(S.nurZiele&&!fotoFehl&&!photos.length&&!S.mass.some(m=>m.vals.length))return `<div class="kheld k-${Theme.get(ambiente())?.id||''}" aria-hidden="true"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div>${titel('Körper')}<div class="kfrei"><div class="angebot"><h1>Hier ist Platz für dich.</h1><p>Fotos und Messwerte sind freiwillig. Wenn du sie irgendwann möchtest, findest du sie hier.</p><button class="btn line" data-a="messwahl">Fotos und Werte auswählen</button></div></div>`;
     if(fotoFehl)return `${titel('Körper')}<div class="ruhig"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div><div class="space"></div><div class="unten ohne"><div class="angebot"><h1>Fotos konnten nicht geladen werden.</h1><p>Sie sind nicht gelöscht. Nyala kommt gerade nicht an sie heran.</p><button class="btn line" data-a="fotoneu">Erneut versuchen</button></div>${S.nurZiele||!shown().length?'':`<div class="mess">${shown().slice(0,2).map(wert).join('')}</div>`}</div>`;
     const p=photos.at(-1),alle=S.nurZiele?[]:shown(),ms=alle.slice(0,2),n=photos.length,kn=S.foto&&!S.nurZiele,zuge=p&&S.verdeckt&&!ui.zeig,bild=n>0||kn,ge=ruhend().length?zeile('gespeichert','Gespeicherte Werte ansehen'):'';
     const liste=ms.length||ge?`<div class="mess" data-keep="mess">${ms.map(wert).join('')}${alle.length>2?zeile('werte',`Alle ${alle.length} Werte`):''}${ge}</div>`:S.nurZiele?'':`<button class="link" data-a="messwahl">Messwerte auswählen</button>`;
@@ -1067,7 +1090,7 @@ function spark(vals){const l=vals.slice(-40);if(l.length<2)return '<span></span>
 /* Wo hängt die Lampe im Logo? Danach richtet sich der Lichtkegel */
 function lampePos(el){const A=el.getBoundingClientRect(),l=$('.logo .korb',el)?.getBoundingClientRect();if(!l)return;el.style.setProperty('--x',l.left+l.width/2-A.left+'px');el.style.setProperty('--y',l.top+l.height/2-A.top+'px');}
 function render(){
-  schrift();const m=$('#main'),keep={};m.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=e.scrollTop);
+  rueckMeld();schrift();const m=$('#main'),keep={};m.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=e.scrollTop);
   const k=focusKey(m),view=S.start?ui.view:'start';
   const alt=view==='heute'?zahlDa():null;
   m.className=view+(ui.wechsel?' neu':'');m.innerHTML=V[view]();
@@ -1075,18 +1098,19 @@ function render(){
   const nav=$('#nav');nav.hidden=view==='start';nav.setAttribute('aria-label','Hauptnavigation');
   nav.innerHTML=[['heute','Heute','kal'],['verlauf','Verlauf','bal'],['koerper','Körper','per'],['menu','Mehr','men']].map(([id,l,i])=>`<button data-a="view" data-v="${id}" ${view===id?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   document.body.classList.toggle('nurlampe',view==='start');if(view==='start')lampePos(m);
-  leiste();worte($('#main'));if(view==='heute')passend();lwAn();light(view);
-  if(offen)meldung();
+  leiste();worte($('#main'));if(view==='heute')passend();lwAn();light(view);leisteMeld();
+  if(offen||nochTat)meldung();
   if(alt!==null){const z=zahlDa();if(z===null?$('.fertig'):z<alt)blinkt();}
 }
 /* Während einer Blende erreicht ein Tipp nur die ganze Seite. Dann endet die Blende sofort, und der Tipp geht an das, was unter dem Finger liegt */
 let durch=0;document.addEventListener('pointerdown',()=>{if(ui.blende){ui.blende.skipTransition();durch=Date.now();}},true);
-document.addEventListener('click',e=>{if(e.target!==document.documentElement||Date.now()-durch>700)return;durch=0;requestAnimationFrame(()=>document.elementFromPoint(e.clientX,e.clientY)?.closest('button,a')?.click());},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-a],a,label,input,select')||Date.now()-durch>700)return;durch=0;requestAnimationFrame(()=>document.elementFromPoint(e.clientX,e.clientY)?.closest('button,a')?.click());},true);
 /* Beim Abhaken wechselt die Zahl an ihrem Platz und leuchtet dabei einmal kurz auf */
 const zahlDa=()=>{const g=$('.gzahl');return g?+g.textContent:null;};
 function blinkt(){const g=$('.gzahl')||$('.lage h1');if(!g||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const o=+getComputedStyle(g).opacity;g.animate({opacity:[Math.min(1,o+.45),o]},{duration:650,easing:'ease-out'});}
 /* Kurzer Impuls beim Abhaken. In der App über Android, sonst über den Browser, abschaltbar unter Mehr */
-const tick=voll=>{if(S.haptik===false)return;try{window.NATIVE?.impuls?NATIVE.impuls(voll?'voll':'tipp'):navigator.vibrate?.(voll?[16,70,26]:11);}catch(e){}};
+const HAPT={tipp:11,undo:7,lampe:8,licht:[11,55,15],voll:[14,45,17,45,26],abschluss:[16,60,22,60,32]};
+const tick=(art='tipp')=>{if(S.haptik===false)return;try{window.NATIVE?.impuls?NATIVE.impuls(art):navigator.vibrate?.(HAPT[art]);}catch(e){}};
 /* Die fünfte Etappe leuchtet je Woche nur ein einziges Mal besonders auf */
 function vollesLicht(){const e=document.createElement('div');e.className='glanz';e.setAttribute('aria-hidden','true');$('#app').append(e);setTimeout(()=>e.remove(),2300);}
 addEventListener('resize',()=>{if(S?.start&&ui.view==='heute'){if(LW.eng){LW.eng=false;render();}else passend();}});
@@ -1101,14 +1125,22 @@ let Z={art:'auf',v:'',erst:'',fehl:0,bis:0,txt:''};
 const PZ=KEY+'-pinz',pinMerk=()=>{try{Z.fehl||Z.bis>Date.now()?localStorage.setItem(PZ,JSON.stringify([Z.fehl,Z.bis])):localStorage.removeItem(PZ);}catch(e){}};
 try{const [f,b]=JSON.parse(localStorage.getItem(PZ))||[];if(f>=0&&f<5)Z.fehl=f;if(b>0&&b<Date.now()+31000)Z.bis=b;}catch(e){}
 const streu=async(pin,salz)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salz),iterations:60000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');};
-const pad=t=>`<div class="pin"><p class="pint" role="status">${Z.txt||t}</p><div class="pinp" role="img" aria-label="${Z.v.length} von 4 Ziffern eingegeben">${[0,1,2,3].map(i=>`<i${i<Z.v.length?' class="an"':''}></i>`).join('')}</div><div class="pinz">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="pin" data-v="${n}">${n}</button>`).join('')}${S.bio&&Z.art==='auf'&&window.NATIVE?.finger?`<button data-a="finger" aria-label="Fingerabdruck">${ic('per')}</button>`:'<span></span>'}<button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="-1" aria-label="Letzte Ziffer löschen">${ic('l')}</button></div></div>`;
+const pad=t=>`<div class="pin"><p class="pint" role="status">${Z.txt||t}</p><div class="pinp" role="img" aria-label="${Z.v.length} von 4 Ziffern eingegeben">${[0,1,2,3].map(i=>`<i${i<Z.v.length?' class="an"':''}></i>`).join('')}</div><div class="pinz">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="pin" data-v="${n}">${n}</button>`).join('')}${S.bio&&Z.art==='auf'&&window.NATIVE?.finger?`<button data-a="finger" aria-label="Biometrisch entsperren">${ic('per')}</button>`:'<span></span>'}<button data-a="pin" data-v="0">0</button><button data-a="pin" data-v="-1" aria-label="Letzte Ziffer löschen">${ic('l')}</button></div></div>`;
 const neuZ=(art,danach)=>{Z={art,v:'',erst:'',fehl:Z.fehl,bis:Z.bis,txt:'',danach};};
 
 /* ---------- Dialoge: ein Stapel, die Zurück-Taste nimmt den obersten weg ---------- */
 const dlg=$('#dlg'),stack=[];
-function push(fn,cls='sheet',end){const v=stack.at(-1);if(v)v.y=[dlg.scrollTop,$('.inhalt',dlg)?.scrollTop||0,[...dlg.querySelectorAll('details')].map(d=>d.open)];stack.push({fn,cls,end});draw(true);}
-function pop(){if($('.fbox.gross',dlg))return filmGross(false);const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
-function closeAll(){while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();}
+function push(fn,cls='sheet',end,vor){nochTat=null;const v=stack.at(-1);if(v)v.y=[dlg.scrollTop,$('.inhalt',dlg)?.scrollTop||0,[...dlg.querySelectorAll('details')].map(d=>d.open)];stack.push({fn,cls,end,vor});draw(true);}
+/* Der eine Rückweg für Pfeil, Geste und Taste. Nur hier wird vor dem Verlust einer Eingabe gefragt, Speichern schließt ohne Umweg */
+function zurueck(){if($('.fbox.gross',dlg))return filmGross(false);const t=stack.at(-1);if(!t||t.vor&&!t.vor())return;pop();}
+/* Gefragt wird nur, wenn auf genau dieser Seite etwas steht, das noch nicht gespeichert ist */
+const vorVerlust=f=>()=>{if(!f.entwurf?.())return true;push(()=>`<h2>Änderungen verwerfen?</h2><div class="stack"><button class="btn" data-a="back">Weiter bearbeiten</button><button class="link" data-a="verwerfen">Verwerfen</button></div>`);return false;};
+/* Android erfährt nur, ob es hier etwas zurückzugehen gibt. Sonst gehört die Geste dem System */
+let kannZ=null;/* In den Bildansichten tritt die Statusleiste von Android zurück, in Listen und Formularen bleibt sie. Ein Blatt von unten ändert daran nichts */
+let ohneL=null;const leisteMeld=()=>{const t=stack.filter(x=>!/^sheet/.test(x.cls)).at(-1),w=!!$('#splash')||!!$('#finale')||(t?/story|gabe|rueckb|ablenk|zeig|hallo|welt2|sph/.test(t.cls)||!!$('.fbox.gross',dlg):!S?.start||ui.view==='heute'||!!$('.kheld'));if(w!==ohneL){ohneL=w;window.NATIVE?.leiste?.(w);}};
+const rueckMeld=()=>{const k=stack.length>0||!!S?.start&&(ui.hin||ui.view)!=='heute';if(k!==kannZ){kannZ=k;window.NATIVE?.rueck?.(k);}};
+function pop(){if($('.fbox.gross',dlg))return filmGross(false);nochTat=null;const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
+function closeAll(){nochTat=null;while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();}
 /* Das Bild der Szene bleibt beim Neuzeichnen stehen und blendet nur auf die neue Helligkeit um */
 const szene=(n,w='')=>`<div class="szene" data-n="${n}" data-w="${w}" aria-hidden="true"></div>`;
 /* Es gilt immer das zuletzt gewünschte Bild. Das alte bleibt deckend, bis das neue geladen und ganz eingeblendet ist. Lässt sich das neue nicht laden, bleibt das alte stehen */
@@ -1119,14 +1151,14 @@ function szeneHell(el,n){const t=Theme.get(el?.dataset.w||ambiente());if(!t||!el
     if(m.complete&&m.naturalWidth&&!alle().length)return zeig();
     m.decode().then(zeig,()=>{if(!gilt())return;if(nochmal)setTimeout(()=>gilt()&&lade(false),600);else el.ziel=oben?.dataset.q;});};
   lade(true);}
-function draw(neu){const t=stack.at(-1);if(!t)return;const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls;dlg.innerHTML=t.fn();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);if(offen)meldung();}
+function draw(neu){const t=stack.at(-1);if(!t)return;rueckMeld();const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls;dlg.innerHTML=t.fn();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);leisteMeld();if(offen||nochTat)meldung();}
 dlg.addEventListener('input',e=>{if(e.target.dataset.f==='eigen')X.wozutipp(e.target);const mz=e.target.closest('.mz');if(mz)$('.wort',mz).setAttribute('aria-pressed',!!e.target.value.trim());if(e.target.dataset.f==='v')zahlPasst();if(e.target.closest('.messen')){const b=$('[data-a=messok]',dlg);if(b)b.disabled=!(photos.some(p=>p.date===today())||[...dlg.querySelectorAll('.mz input')].some(x=>x.value.trim())||F.m_stimmung);}const zz=e.target.parentElement?.querySelector?.('.zz');if(zz)zz.textContent=zfrei(e.target.value.length);});
 /* Was zu ist, bleibt nicht unsichtbar stehen, auch keine Messwerte */
 /* Höchstens eine Antwort offen */
 dlg.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.open&&e.target.closest('.hilfe'))dlg.querySelectorAll('details[open]').forEach(d=>{if(d!==e.target)d.open=false;});},true);
 dlg.addEventListener('close',()=>{if(!dlg.open&&!stack.length)dlg.innerHTML='';});
-dlg.addEventListener('cancel',e=>{e.preventDefault();pop();});
-dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('sheet')&&e.clientY<dlg.getBoundingClientRect().top)pop();});
+dlg.addEventListener('cancel',e=>{e.preventDefault();zurueck();});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.classList.contains('sheet')&&e.clientY<dlg.getBoundingClientRect().top)zurueck();});
 /* Unterseite: Pfeil oben links, großer Titel auf 24, darunter der Inhalt. Das Motiv kommt aus dem Ambiente, wo es zur Aufgabe passt */
 const seite=(t,inhalt,motiv,ort)=>{const T=Theme.get(ort||ambiente()),q=!T||!motiv?'':motiv==='raum'?T.verlauf:motiv==='menue'?T.menue||T.images[1].path:T.images[1].path;
   return `${q?`<div class="smotiv m-${motiv}" aria-hidden="true"><img src="${q}" alt=""></div>`:''}<button class="round zur" data-a="back" aria-label="Zurück">${ic('l')}</button><h1 class="sst">${t}</h1>${inhalt}`;};
@@ -1157,7 +1189,7 @@ const err=(t,feld)=>{const e=$('.err',dlg);if(e)e.textContent=t;dlg.querySelecto
 const pm=(l,v)=>`<div class="pm"><button data-a="step" data-v="-1" aria-label="Weniger">${ic('minus')}</button><input data-f="v" inputmode="decimal" autocomplete="off" aria-label="${esc(l)}" value="${esc(v)}"><button data-a="step" data-v="1" aria-label="Mehr">${ic('plus')}</button></div>`;
 /* Die eine Zahl auf der Eingabeseite wird so groß, wie der Platz es zulässt */
 function zahlPasst(){const i=$('.ezahl input',dlg);if(!i)return;const {c}=schrift(),max=Math.min(78,innerWidth*.2);let g=max;i.style.fontSize=g+'px';while(i.scrollWidth>i.clientWidth+1&&g>26)i.style.fontSize=(g-=2)+'px';}
-let F={};
+let F={};const leerF=()=>{F={};},jetztF=()=>F;
 /* Einrichten: Name, Fotos und Messwerte liegen in einem zugeklappten Bereich. Zu zeigt er, was gewählt ist */
 const WAS=[['foto','Foto'],['gewicht','Gewicht'],['stimmung','Stimmung'],['taille','Taille']];
 const dauerT=n=>`${7*n} Tage`;
@@ -1189,16 +1221,13 @@ const weltWahl=(titelText,n,knopf)=>{const z=F.welt==='zufall',t=Theme.get(z?The
   return `${szene(3,t.id)}${n?head(titelText,n):head(titelText).replace('</div>',`<button class="nr4 wlink wgesch" data-a="story"${t.id===Theme.get(ambiente())?.id?'':' style="visibility:hidden"'}>Geschichte lesen</button></div>`)}<div class="ansage"><h2 class="wucht">${z?'Zufall':esc(WELT[t.id]||t.name)}</h2>${z?'<p>Jede Woche ein anderes</p>':''}${n?'<p>Je mehr du in der Woche schaffst, desto heller wird es hier. Montags beginnt es wieder im Dunkeln.</p>':''}</div>
   <div class="welten">${Theme.list.map(t=>b(t.id,`<img src="${t.thumb}" alt="">`,esc(WELT[t.id]||t.name),F.welt===t.id)).join('')}${b('zufall',`<span class="mix">${Theme.list.slice(0,4).map(t=>`<img src="${t.thumb}" alt="">`).join('')}</span>`,'Zufall',z)}</div><button class="btn" data-a="weltok">${knopf}</button>`;};
 
-/* „Erneut speichern“ wiederholt am Messtag und beim Hinweis zur Unterstützung genau das, was nicht geklappt hat */
-let nochTat='';
-const mzurueck=([m,g,v],l,was)=>{nochTat=was;const d=today();S.mdone=m;if(g===undefined)delete S.mlog[d];else S.mlog[d]=g;l.forEach(([x],i)=>x.vals=v[i]);};
 const X={
-  view(v){if(v===(ui.hin||ui.view))return;ui.hin=v;/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;};
-    if(tagNeu)setTimeout(neuerTag,900);if(document.startViewTransition&&!schutz&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const b=ui.blende=document.startViewTransition(los),aus=()=>{if(ui.blende===b)ui.blende=null;};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();},
-  back:pop,
-  nochspeichern(){const t=nochTat;nochTat='';if(t&&stack.at(-1)?.cls.match(/messen|sph/))return X[t]();if(save())refresh();},
+  view(v){if(v===(ui.hin||ui.view))return;ui.hin=v;rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;};
+    if(tagNeu)setTimeout(neuerTag,900);if(document.startViewTransition&&!schutz&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=document.documentElement.classList;w.add('wechsel');const b=ui.blende=document.startViewTransition(los),aus=()=>{if(ui.blende===b){ui.blende=null;w.remove('wechsel');}};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();},
+  back(){zurueck();},verwerfen(){stack.pop();pop();},
+  nochspeichern(){const t=nochTat;nochTat=null;if(t){t();return meldung();}if(save())refresh();},
   task(id,el){const d=el.dataset.d,m=monday(d),r=runDer(d),g=goalsOf(m,r).find(x=>x.id===id);if(!g||pausiert(d,r))return;const an=!val(g,d);
-    const w=d+'|'+id;noch.m.has(w)?noch.m.delete(w):noch.m.set(w,an);setze(d,g,an?1:0);const k=wk(r,m),voll=etappe(week(m,r))===5;/* Es zählt die Woche, die auf ihr volles Licht wartet, nicht die gerade bearbeitete */if(noch.hell&&etappe(week(noch.hell.split('|')[1],lauf()))<5){delete S.hell[noch.hell];noch.hell=null;}
+    const w=d+'|'+id;if(!noch.m.size){noch.mo=monday(today());noch.et=etappe(week(today(),lauf()));}noch.m.has(w)?noch.m.delete(w):noch.m.set(w,an);setze(d,g,an?1:0);const k=wk(r,m),voll=etappe(week(m,r))===5;/* Es zählt die Woche, die auf ihr volles Licht wartet, nicht die gerade bearbeitete */if(noch.hell&&etappe(week(noch.hell.split('|')[1],lauf()))<5){delete S.hell[noch.hell];noch.hell=null;}
     if(an&&m===monday(today())&&r.id===S.id&&voll&&!S.hell[k]){S.hell[k]=1;noch.hell=k;}save();refresh();},
   step(v){const l=S.mass.find(m=>m.id===F.id)?.vals.at(-1)?.v||0,x=Math.max(0,(parse(F.v)||l)+v*F.step);F.v=num(Math.round(x*100)/100);$('[data-f=v]',dlg).value=F.v;F.eig=true;if(F.frage){F.frage='';draw();}zahlPasst();nachEingabe();},
   ok(){if(F.leer&&!F.v.trim())return F.ok(null);const x=parse(F.v);if(!(x>=0))return err('Bitte einen gültigen Wert eingeben.');F.ok(x);},
@@ -1225,40 +1254,40 @@ const X={
   eoft(id,el){const g=F.eig.find(x=>x.id===id);g.week=Math.min(7,Math.max(1,g.week+ +el.dataset.d));draw();},
   sel(i){if(F.sel.has(i))F.sel.delete(i);else if(F.sel.size+F.eig.length<MAX)F.sel.add(i);draw();},
   los(){if(!F.sel.size&&!F.eig.length)return err('Wähle mindestens ein Vorhaben aus.');X.wozuseite(F,+F.n);},
-  starten(){const an=F.was.size>0;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];if(F.ruf!=null)rufSetzen(F.ruf);F={};ui.view='heute';save();closeAll();X.auftaktda();},
+  starten(F=jetztF(),ziel=S.wofuer){if(!sichere(()=>X.starten(F,ziel),()=>{const an=F.was.size>0;S.wofuer=ziel;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];}))return;if(F.ruf!=null)rufSetzen(F.ruf);leerF();ui.view='heute';closeAll();X.auftaktda();},
   ziele(){let ord=false,gew=false,voll=false;
     push(()=>{const x=wozu(),t=today(),l=active(),r=routine();if(l.length<2)ord=false;return seite('Ziel und Vorhaben',ord?`<h2>Reihenfolge ändern</h2><div class="liste">${l.map((g,k)=>`<div class="zw" data-id="${g.id}"><button class="griff" aria-label="${esc(gn(g))} verschieben, mit den Pfeiltasten">${ic('griff')}</button><span class="wort">${esc(gn(g))}</span><button class="pfeil ho" data-a="rueck" data-v="${g.id}" data-d="-1" aria-label="${esc(gn(g))}: nach oben"${k?'':' disabled'}>${ic('r')}</button><button class="pfeil ru" data-a="rueck" data-v="${g.id}" data-d="1" aria-label="${esc(gn(g))}: nach unten"${k<l.length-1?'':' disabled'}>${ic('r')}</button></div>`).join('')}</div><button class="btn" data-a="ordnen">Fertig</button>`
     :`<button class="zielz" data-a="wofuerz"><span>${x?`<small>Dein Ziel</small><b>${esc(x)}</b>`:'<b>Ziel festlegen (optional)</b>'}</span>${ic('r')}</button>
     <h2 class="mitw">Deine Vorhaben${l.length?'<small>Pro Woche</small>':''}</h2>${l.length?`<div class="liste">${l.map(g=>`<button class="row vh" data-a="goal" data-v="${g.id}" aria-label="${esc(gn(g))}${g.ab?', '+esc(abT(g.ab)):''}, ${g.week===1?'1 Tag pro Woche':`${g.week} Tage pro Woche`}, ändern"><span>${esc(gn(g))}${g.ab?`<span class="wo">${esc(abT(g.ab))}</span>`:''}</span><small>${g.week}×</small>${ic('r')}</button>`).join('')}${l.length<MAX?`<button class="row dazuz" data-a="ideas">${ic('plus')}<span>Vorhaben hinzufügen</span></button>`:''}</div>${l.length<MAX?'':'<p class="hint">Fünf Vorhaben sind das Maximum.</p>'}${l.length>1?'<button class="link lks" data-a="ordnen">Reihenfolge ändern</button>':''}`:'<button class="btn" data-a="ideas">Vorhaben hinzufügen</button>'}
     ${anders2()?`<p class="hint" role="status">${abMontag()}</p><button class="link lks" data-a="schon">Schon diese Woche ändern</button>`:''}
     ${r.length?`<div class="liste nach">${klappe('gewauf',gew,'Gewohnheiten anzeigen')}${gew?r.map(g=>`<div class="zw"><span class="wort">${esc(gn(g))}<span class="wo">seit ${dShort(g.rout)}</span></span><button class="link" data-a="rzur" data-v="${g.id}">Wieder aufnehmen</button></div>`).join(''):''}</div>${voll?'<p class="hint" role="alert">Du hast fünf Vorhaben. Für etwas Neues entfernst du eins oder markierst es als Gewohnheit.</p>':''}`:''}`);},'full seite zieles');
-    X.ordnen=()=>{ord=!ord;draw();};X.gewauf=()=>{gew=!gew;voll=false;draw();};X.rzur=id=>{const g=S.goals.find(g=>g.id===id);if(!g)return;if(active().length>=MAX){voll=true;draw();return;}delete g.weg;delete g.rout;gleichda();save();draw();};},
+    X.ordnen=()=>{ord=!ord;draw();};X.gewauf=()=>{gew=!gew;voll=false;draw();};X.rzur=id=>{const g=S.goals.find(g=>g.id===id);if(!g)return;if(active().length>=MAX){voll=true;draw();return;}sichere(()=>X.rzur(id),()=>{const g=S.goals.find(g=>g.id===id);delete g.weg;delete g.rout;gleichda();});draw();};},
   /* Reihenfolge ohne Ziehen, auch für Vorlesehilfen */
   rueck(id,el){const l=active().map(g=>g.id),k=l.indexOf(id),n=k+ +el.dataset.d;if(k<0||n<0||n>=l.length)return;[l[k],l[n]]=[l[n],l[k]];X.reihe(l);draw();render();},
   /* Neue Reihenfolge gilt gleich, auch für die laufende Woche. An Häkchen und Zahlen ändert sie nichts */
-  reihe(ids){const n=g=>{const i=ids.indexOf(g.id);return i<0?99:i;};S.goals.sort((a,b)=>n(a)-n(b));S.weeks[wk(lauf(),monday(today()))]?.g.sort((a,b)=>n(a)-n(b));save();},
+  reihe(ids){const n=g=>{const i=ids.indexOf(g.id);return i<0?99:i;};if(!sichere(()=>{X.reihe(ids);draw();render();},()=>{S.goals.sort((a,b)=>n(a)-n(b));S.weeks[wk(lauf(),monday(today()))]?.g.sort((a,b)=>n(a)-n(b));}))draw();},
   schon(){push(()=>{const w=sinnWechsel(),e=S.weeks[wk(lauf(),monday(today()))]?.g||[],nurName=w.length>0&&w.every(g=>(e.find(x=>x.id===g.id)?.ab||'')===(g.ab||''));return `<h2>Schon diese Woche ändern?</h2><p>Dein Wochenfortschritt wird neu berechnet. Deine Einträge bleiben gespeichert.${w.length?` Für ${w.map(g=>`„${esc(gn(g))}“`).join(', ')} zählen die Häkchen von vorher nicht mit, weil jetzt etwas anderes gilt. Du findest sie weiter im Verlauf.`:''}</p><div class="stack"><button class="btn" data-a="schonok">Diese Woche ändern</button>${nurName?'<button class="btn line" data-a="schreibw">Nur anders geschrieben, Häkchen behalten</button>':''}<button class="link" data-a="back">${letzteW()?'Abbrechen':'Erst ab Montag'}</button></div>`;});},
   /* Gleiche Bedeutung, andere Schreibweise: der Name wird überall in dieser Challenge angepasst, die Häkchen bleiben */
-  schreibw(){const e=S.weeks[wk(lauf(),monday(today()))].g;for(const g of sinnWechsel()){const a=e.find(x=>x.id===g.id),n=gn(a);for(const k in S.weeks)if(k.startsWith(S.id+'|'))for(const x of S.weeks[k].g)if(x.id===g.id&&gn(x)===n){x.name=g.name;if(g.k!=null)x.k=g.k;else x.k=null;}}sofort();save();pop();},
+  schreibw(){if(!sichere(X.schreibw,()=>{const e=S.weeks[wk(lauf(),monday(today()))].g;for(const g of sinnWechsel()){const a=e.find(x=>x.id===g.id),n=gn(a);for(const k in S.weeks)if(k.startsWith(S.id+'|'))for(const x of S.weeks[k].g)if(x.id===g.id&&gn(x)===n){x.name=g.name;if(g.k!=null)x.k=g.k;else x.k=null;}}sofort();}))return;pop();},
   /* Häkchen für das alte Kriterium bleiben gespeichert, zählen aber nicht für das neue: es bekommt eine eigene Nummer */
-  schonok(){for(const g of sinnWechsel())g.id=uid();sofort();save();pop();},
-  erinnern(){F={abend:S.erin.abend,mess:S.erin.mess,zeit:S.erin.zeit,mzeit:S.erin.mzeit};const f=F,z=(k,l,h,u)=>schalter('erin',k,f[k],l,h)+(f[k]?`<label class="row uhr"><span>Uhrzeit</span><input type="time" data-f="${u}" value="${f[u]}"></label>`:'');
-    push(()=>seite('Erinnerungen',`<div class="liste">${z('abend','Abends','Nur, wenn du an dem Tag noch nichts abgehakt hast und in der Woche noch etwas offen ist','zeit')}${S.nurZiele||S.mtag===null?'':z('mess','Am Messtag',WT[S.mtag],'mzeit')}</div>${f.nein?'<p class="hint" role="alert">Benachrichtigungen sind für Nyala ausgeschaltet. Du kannst sie in den Android-Einstellungen erlauben.</p>':''}${f.abend||f.mess?'<p class="hint">Öffnest du Nyala zwei Wochen lang nicht, kommen keine Erinnerungen mehr.</p>':''}${window.NATIVE?.plan?'':'<p class="hint">Erinnerungen gibt es nur in der Android-App. Hier kannst du sie schon einstellen.</p>'}<button class="btn" data-a="back">Fertig</button>`),'full seite',()=>{Object.assign(S.erin,{abend:f.abend,mess:f.mess,zeit:f.zeit||'20:00',mzeit:f.mzeit||'08:00'});save();});},
+  schonok(){if(sichere(X.schonok,()=>{for(const g of sinnWechsel())g.id=uid();sofort();}))pop();},
+  erinnern(){F={abend:S.erin.abend,mess:S.erin.mess,zeit:S.erin.zeit,mzeit:S.erin.mzeit};const f=F,neu=()=>({abend:f.abend,mess:f.mess,zeit:f.zeit||'20:00',mzeit:f.mzeit||'08:00'}),gleich=()=>{const n=neu();return Object.keys(n).every(k=>S.erin[k]===n[k]);},z=(k,l,h,u)=>schalter('erin',k,f[k],l,h)+(f[k]?`<label class="row uhr"><span>Uhrzeit</span><input type="time" data-f="${u}" value="${f[u]}"></label>`:'');
+    push(()=>seite('Erinnerungen',`<div class="liste">${z('abend','Abends','Nur, wenn du an dem Tag noch nichts abgehakt hast und in der Woche noch etwas offen ist','zeit')}${S.nurZiele||S.mtag===null?'':z('mess','Am Messtag',WT[S.mtag],'mzeit')}</div>${f.nein?'<p class="hint" role="alert">Benachrichtigungen sind für Nyala ausgeschaltet. Du kannst sie in den Android-Einstellungen erlauben.</p>':''}${f.abend||f.mess?'<p class="hint">Öffnest du Nyala zwei Wochen lang nicht, kommen keine Erinnerungen mehr.</p>':''}${window.NATIVE?.plan?'':'<p class="hint">Erinnerungen gibt es nur in der Android-App. Hier kannst du sie schon einstellen.</p>'}<button class="btn" data-a="back">Fertig</button>`),'full seite',()=>{if(!f.ok&&!f.lass){Object.assign(S.erin,neu());save();}},()=>{if(gleich()||nochTat){f.lass=1;return true;}if(!sichere(zurueck,()=>Object.assign(S.erin,neu())))return false;f.ok=1;return true;});},
   async erin(k){F[k]=!F[k];F.nein=false;if(F[k]&&window.NATIVE?.erlaubnis&&!await NATIVE.erlaubnis()){F[k]=false;F.nein=true;}draw();},
   async pin(n){
     const voll=()=>{const n=Math.ceil((Z.bis-Date.now())/1000);return n===1?'Zu viele Versuche. Versuch es in 1 Sekunde erneut.':`Zu viele Versuche. Versuch es in ${n} Sekunden erneut.`;};
-    if(Z.bis>Date.now()){Z.txt=voll();refresh();return;}
+    if(Z.bis>Date.now()){Z.txt=voll();refresh();return;}const z=Z;/* Wird die Seite währenddessen geschlossen oder gesperrt, gilt das Ergebnis nicht mehr */
     if(n<0){Z.v=Z.v.slice(0,-1);Z.txt='';refresh();return;}if(Z.v.length>=4)return;Z.v+=n;Z.txt='';refresh();if(Z.v.length<4)return;
     const v=Z.v;if(Z.art==='neu'){Z.erst=v;Z.v='';Z.art='neu2';Z.txt='Gib deine PIN noch einmal ein.';refresh();return;}
-    if(Z.art==='neu2'){if(v!==Z.erst){neuZ('neu');Z.txt='Die PINs stimmen nicht überein. Wähle eine neue PIN.';refresh();return;}const salz=uid()+uid();S.pin={s:salz,h:await streu(v,salz)};frei=true;save();neuZ('auf');pop();return;}
-    if(await streu(v,S.pin.s)===S.pin.h){Z.fehl=0;Z.bis=0;pinMerk();frei=true;const d=Z.danach;neuZ('auf');if(d){stack.pop();d();}else render();}
+    if(Z.art==='neu2'){if(v!==Z.erst){neuZ('neu');Z.txt='Die PINs stimmen nicht überein. Wähle eine neue PIN.';refresh();return;}const salz=uid()+uid(),p={s:salz,h:await streu(v,salz)},tu=()=>{if(Z===z&&sichere(tu,()=>S.pin=p)){frei=true;neuZ('auf');pop();}};return tu();}
+    const passt=S.pin&&await streu(v,S.pin.s)===S.pin.h;if(Z!==z||!S.pin)return;if(passt){Z.fehl=0;Z.bis=0;pinMerk();frei=true;const d=Z.danach;neuZ('auf');if(d){stack.pop();d();}else render();}
     else{Z.v='';Z.fehl++;Z.txt='Die PIN ist falsch. Versuch es erneut.';if(Z.fehl>=5){Z.bis=Date.now()+30000;Z.fehl=0;Z.txt=voll();}pinMerk();refresh();}},
-  async finger(){if(await window.NATIVE?.finger?.()){frei=true;const d=Z.danach;neuZ('auf');if(d){stack.pop();d();}else render();}},
+  async finger(){const z=Z,o=stack.at(-1),v=ui.view;if(z.fragt)return;z.fragt=1;const ja=await window.NATIVE?.finger?.();z.fragt=0;/* Nur für genau die Seite, die gefragt hat */if(ja&&Z===z&&zu()&&S.bio&&stack.at(-1)===o&&ui.view===v&&!document.hidden){frei=true;const d=Z.danach;neuZ('auf');if(d){stack.pop();d();}else render();}},
   frei_(danach){if(!zu())return danach();neuZ('auf',danach);push(()=>seite('Fotos und Messwerte schützen',pad('Gib deine PIN ein.')),'full seite',()=>neuZ('auf'));},
-  schutz(){X.frei_(()=>push(()=>seite('Fotos und Messwerte schützen',`<div class="liste">${schalter('pinan','',S.pin,'PIN verlangen','Für Körper, Messtag, Fotos, Bericht und Sicherung')}${S.pin?schalter('bioan','',S.bio,'Fingerabdruck erlauben',window.NATIVE?.finger?'Statt der PIN':window.NATIVE?'Auf diesem Smartphone ist kein Fingerabdruck eingerichtet':'Erst in der Android-App'):''}${schalter('verdeckan','',S.verdeckt,'Fotos verdecken','Verdeckt deine Fotos in der App, bis du sie einblendest')}</div><p class="hint">${S.pin?'Die PIN wird wieder verlangt, wenn die App länger als eine Minute im Hintergrund war. ':''}Die PIN schützt den Zugriff in der App. Verschlüsselt werden deine Daten dadurch nicht.</p>`),'full seite'));},
-  pinan(){if(S.pin){S.pin=null;S.bio=false;frei=false;save();draw();return;}neuZ('neu');push(()=>seite('Fotos und Messwerte schützen',pad('Wähle eine vierstellige PIN.')),'full seite');},
-  verdeckan(){S.verdeckt=!S.verdeckt;save();draw();},
-  bioan(){S.bio=!S.bio;save();draw();},
+  schutz(){X.frei_(()=>push(()=>seite('Fotos und Messwerte schützen',`<div class="liste">${schalter('pinan','',S.pin,'PIN verlangen','Für Körper, Messtag, Fotos, Bericht und Sicherung')}${S.pin?schalter('bioan','',S.bio,'Biometrische Entsperrung erlauben',window.NATIVE?.finger?'Statt der PIN':window.NATIVE?'Auf diesem Smartphone ist keine geeignete Biometrie eingerichtet.':'Erst in der Android-App'):''}${schalter('verdeckan','',S.verdeckt,'Fotos verdecken','Verdeckt deine Fotos in der App, bis du sie einblendest')}</div><p class="hint">${S.pin?'Die PIN wird wieder verlangt, wenn die App länger als eine Minute im Hintergrund war. ':''}Die PIN schützt den Zugriff in der App. Verschlüsselt werden deine Daten dadurch nicht.</p>`),'full seite'));},
+  pinan(){if(S.pin){if(sichere(X.pinan,()=>{S.pin=null;S.bio=false;}))frei=false;draw();return;}neuZ('neu');push(()=>seite('Fotos und Messwerte schützen',pad('Wähle eine vierstellige PIN.')),'full seite');},
+  verdeckan(){sichere(X.verdeckan,()=>S.verdeckt=!S.verdeckt);draw();},
+  bioan(){sichere(X.bioan,()=>S.bio=!S.bio);draw();},
   /* Bericht: das Ambiente in senkrechten Streifen, jede Woche einer, so hell wie die Woche war. */
   bericht(){X.frei_(()=>{BR=null;X.berichtseite();});},
   /* Titelblatt: ein Bild, ein Zeitraum, eine Aussage. Alles Weitere steht unter „Dein Weg im Detail“ */
@@ -1280,20 +1309,20 @@ const X={
   bkoerper(){push(()=>{const B=bilanz(),h=S.bmi&&S.groesse,rz=[h&&B.gw&&['BMI',Math.round(B.gw.z/(h/100)**2*10)/10],h&&B.ta&&['Taille zu Größe',Math.round(B.ta.z/h*100)/100]].filter(Boolean);return seite('Dein Körper',`<div class="liste">${B.koerper.map(k=>{const kg=k.m.id==='gewicht';return `<div class="row bz"><span>${k.m.name}<span class="wo">${kg&&!k.eins?`Durchschnitt aus sieben Tagen bis ${dJahr(k.bis)}`:dJahr(k.bis)}</span><span class="wo">${k.eins?'Bisher ein Wert':`Seit ${dJahr(k.von)}: ${anders(k)}`}</span></span><small>${num(k.z)} ${k.m.unit}</small></div>`;}).join('')}</div>
       ${rz.length?`<h2>Rechenwerte</h2><div class="liste">${rz.map(([l,v])=>`<div class="row bz"><span>${l}</span><small>${num(v)}</small></div>`).join('')}</div><p class="hint">Sie sagen allein nichts über deine Gesundheit.</p>`:''}`);},'full seite');},
   bfotos(){if(X.sperr('bfotos'))return;push(()=>{const f=bilanz().ph;return `${szene('raum')}${head('Erstes und letztes Foto')}<div class="paar">${[f[0],f.at(-1)].map(p=>`<figure><img src="${url(p)}" alt="Foto vom ${dShort(p.date)}"><figcaption>${dShort(p.date)}</figcaption></figure>`).join('')}</div>`;},'full szenig raum');},
-  groesse(){F={v:S.groesse?num(S.groesse):'',step:1,leer:1,ok(x){if(x===null){S.groesse=null;S.bmi=false;save();return pop();}if(!(x>=100&&x<=250))return err('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');S.groesse=x;S.bmi=true;save();pop();}};push(()=>`<h2>Körpergröße in cm</h2><p class="hint">Nur für BMI und Taille-zu-Größe-Verhältnis im Bericht. Leer lassen schaltet beide aus.</p><div class="stack"><input class="in" inputmode="decimal" data-f="v" value="${esc(F.v)}" aria-label="Körpergröße in cm"><p class="err" role="alert"></p><button class="btn" data-a="ok">Speichern</button></div>`);},
+  groesse(){F={v:S.groesse?num(S.groesse):'',step:1,leer:1,ok(x){if(x===null){if(sichere(X.ok,()=>{S.groesse=null;S.bmi=false;}))pop();return;}if(!(x>=100&&x<=250))return err('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');if(sichere(X.ok,()=>{S.groesse=x;S.bmi=true;}))pop();}};const f=F,v0=F.v;f.entwurf=()=>f.v.trim()!==v0;push(()=>`<h2>Körpergröße in cm</h2><p class="hint">Nur für BMI und Taille-zu-Größe-Verhältnis im Bericht. Leer lassen schaltet beide aus.</p><div class="stack"><input class="in" inputmode="decimal" data-f="v" value="${esc(F.v)}" aria-label="Körpergröße in cm"><p class="err" role="alert"></p><button class="btn" data-a="ok">Speichern</button></div>`,'sheet',null,vorVerlust(f));},
   finale(){closeAll();finale();},
-  bmian(){if(S.bmi){S.bmi=false;save();return draw();}if(!S.groesse)return X.groesse();S.bmi=true;save();draw();},
+  bmian(){if(!S.bmi&&!S.groesse)return X.groesse();sichere(X.bmian,()=>S.bmi=!S.bmi);draw();},
   /* Zuerst nur Foto, Gewicht, Stimmung und was schon an ist. Weitere Körperwerte auf Wunsch */
   messwahl(){let mehr=false;const vorn=new Set(['gewicht','stimmung',...shown().map(m=>m.id)]),z=m=>schalter('mon_on',m.id,!S.nurZiele&&m.on,m.name,[m.wo,m.unit].filter(Boolean).join(', '));push(()=>{const l=sortiert(),r=l.filter(m=>!vorn.has(m.id));return seite('Fotos und Messwerte',`<p class="lead">Freiwillig. Ausschalten löscht deine bisherigen Einträge nicht.</p><div class="liste">${schalter('foton','',!S.nurZiele&&S.foto,'Foto')}${l.filter(m=>vorn.has(m.id)).map(z).join('')}${r.length?klappe('messmehr',mehr,'Weitere Körperwerte')+(mehr?r.map(z).join(''):''):''}</div>${S.nurZiele?'':`<h2>Wann?</h2><div class="liste">${zeile('mtagw','Messtag',mtText())}</div><h2>Im Bericht</h2><div class="liste">${schalter('bmian','',S.bmi,'BMI und Taille zu Größe','Zwei Rechenwerte. Sie sagen allein nichts über deine Gesundheit.')}${S.bmi?zeile('groesse','Körpergröße',`${num(S.groesse)} cm`):''}</div>`}`);},'full seite');X.messmehr=()=>{mehr=!mehr;draw();};},
   /* War alles aus, gilt nur, was man jetzt antippt. Ist das Letzte wieder aus, ist alles aus */
-  messwas(f){if(S.nurZiele){S.nurZiele=false;S.foto=false;for(const m of S.mass)m.on=false;if(S.mtag===null&&!S.mdone){S.mtag=wday(today());S.mstart=today();}}f();if(!S.foto&&!S.mass.some(m=>m.on))S.nurZiele=true;save();refresh();},
+  messwas(f){sichere(()=>{X.messwas(f);},()=>{if(S.nurZiele){S.nurZiele=false;S.foto=false;for(const m of S.mass)m.on=false;if(S.mtag===null&&!S.mdone){S.mtag=wday(today());S.mstart=today();}}f();if(!S.foto&&!S.mass.some(m=>m.on))S.nurZiele=true;});refresh();},
   foton(){X.messwas(()=>S.foto=!S.foto);},
   mtagw(){push(()=>{const n=mtNext(),lm=Object.keys(S.mlog).sort().at(-1);return `<h2>Messtag</h2><p>Am Messtag steht auf „Heute“ oben rechts „Messtag“, bis du etwas einträgst oder „Heute nicht“ wählst.</p><div class="liste">${schalter('mtan','',S.mtag!==null,'Fester Messtag')}</div>${S.mtag===null?'':`<div class="tage" role="radiogroup" aria-label="Wochentag">${WT.map((x,k)=>`<button data-a="mtset" data-v="${k}" role="radio" aria-checked="${S.mtag===k}" aria-label="${x}">${x.slice(0,2)}</button>`).join('')}</div><div class="liste wahl" role="radiogroup" aria-label="Wie oft?">${[1,2,4].map(k=>radio('mrset',k,S.mrhy===k,k===1?'Jede Woche':k===2?'Alle 2 Wochen':'Alle 4 Wochen')).join('')}</div>`}${S.mtag===null?'':`<p class="naech" role="status">${n?`<small>Nächster Messtag</small><b>${dLong(n)}</b>`:'<b>Kein weiterer Messtag geplant.</b>'}</p>`}${lm?`<p class="hint">Letzter Messtag: ${dShort(lm)}, ${S.mlog[lm]?'gemessen':'ausgelassen'}.</p>`:''}<div class="stack"><button class="btn" data-a="back">Fertig</button></div>`;});},
   masse(){X.messwahl();},mtag(){X.messwahl();},
   daten(){push(()=>seite('Daten und Sicherung',`<p class="lead">Deine Einträge, Fotos und Messwerte liegen auf diesem Smartphone. Vor einem Handywechsel sicherst du sie in einer Datei.</p>${window.PREVIEW&&!window.PRUEF?'':`<div class="liste">${zeile('export','Daten sichern<span class="wo">Speichert alles in einer Datei</span>')}${zeile('import','Sicherung laden<span class="wo">Ersetzt die Daten in der App</span>')}</div>`}<div class="liste">${zeile('reset','App zurücksetzen')}</div>`),'full seite');},
   masse(){X.messwahl();},mtag(){X.messwahl();},
   mtan(){if(S.mtag===null)X.mtset(wday(today()));else X.mtset(-1);},
-  mtset(k){S.mtag=k<0?null:k;S.mstart=today();if(S.mdone&&S.mdone<today())S.mdone=null;save();draw();},mrset(k){S.mrhy=k;S.mstart=today();save();draw();},
+  mtset(k){sichere(()=>X.mtset(k),()=>{S.mtag=k<0?null:k;S.mstart=today();if(S.mdone&&S.mdone<today())S.mdone=null;});draw();},mrset(k){sichere(()=>X.mrset(k),()=>{S.mrhy=k;S.mstart=today();});draw();},
   messen(){X.frei_(X.messenseite);},
   messenseite(){const f=ui.mess?.tag===today()?ui.mess:ui.mess={tag:today()};push(()=>{F=f;const i=info(),p=photos.filter(p=>p.date===today()).at(-1),lp=photos.at(-1);return `${szene('raum')}<div class="kopf"><button class="round" data-a="back" aria-label="Zurück">${ic('l')}</button><h2>Messtag</h2><button class="nr4 wlink" data-a="gesamt">${i.wo<1?'Startwoche':`Woche ${i.wo}`}</button></div><h2 class="wucht lang">${S.foto?'Stell dich hin,<br>ich mach Licht.':'Kurz hinsetzen,<br>ich mach Licht.'}</h2><div class="inhalt">
     ${!S.foto?'':`<button class="mz" data-a="mfoto"><span class="wort" aria-pressed="${!!p}">Foto<span class="wo">${p?'Heute aufgenommen':lp?`Zuletzt am ${dShort(lp.date)}`:'Noch kein Foto'}</span></span>${p&&!zu()&&!S.verdeckt?`<img src="${url(p)}" alt="Foto von heute">`:p?ic('ok'):ic('cam')}</button>`}
@@ -1301,8 +1330,8 @@ const X={
     <div class="unten1"><p class="err" role="alert"></p><button class="btn" data-a="messok"${p||shown().some(m=>f['m_'+m.id]?.trim())?'':' disabled'}>Fertig</button><button class="link" data-a="messaus">Heute nicht</button></div>`;},'full szenig raum messen');},
   mfoto(){ui.zurueck=1;X.cam();},
   messok(){const l=[];for(const m of shown()){const t=(F['m_'+m.id]??'').trim();if(!t)continue;const x=parse(t);if(!(x>0&&x<(m.unit==='%'?100:1000)))return err(`${m.name}: Bitte einen gültigen Wert eingeben, zum Beispiel ${num(m.unit==='%'?24.5:85.7)}.`,'m_'+m.id);l.push([m,x]);}
-    if(!l.length&&!photos.some(p=>p.date===today()))return err(S.foto?'Trag mindestens einen Wert ein oder nimm ein Foto auf.':'Trag mindestens einen Wert ein.');const d=today(),alt=[S.mdone,S.mlog[d],l.map(([m])=>m.vals)];for(const [m,x] of l)m.vals=m.vals.filter(v=>v.d!==d).concat({d,v:x}).sort((a,b)=>a.d<b.d?-1:1);S.mdone=d;S.mlog[d]=1;/* Erledigt ist der Messtag erst, wenn er gespeichert ist */if(!save())return mzurueck(alt,l,'messok');ui.mess=null;ui.zurueck=0;ui.view='koerper';closeAll();},
-  messaus(){const d=today(),alt=[S.mdone,S.mlog[d],[]];S.mdone=d;S.mlog[d]=0;if(!save())return mzurueck(alt,[],'messaus');ui.mess=null;ui.zurueck=0;closeAll();},
+    if(!l.length&&!photos.some(p=>p.date===today()))return err(S.foto?'Trag mindestens einen Wert ein oder nimm ein Foto auf.':'Trag mindestens einen Wert ein.');const d=today();/* Erledigt ist der Messtag erst, wenn er gespeichert ist */if(!sichere(X.messok,()=>{for(const [m,x] of l)m.vals=m.vals.filter(v=>v.d!==d).concat({d,v:x}).sort((a,b)=>a.d<b.d?-1:1);S.mdone=d;S.mlog[d]=1;}))return;ui.mess=null;ui.zurueck=0;ui.view='koerper';closeAll();},
+  messaus(){const d=today();if(!sichere(X.messaus,()=>{S.mdone=d;S.mlog[d]=0;}))return;ui.mess=null;ui.zurueck=0;closeAll();},
   story(ort){const id=typeof ort==='string'&&FIG[ort]?ort:Theme.get(ambiente())?.id;push(()=>{
     const f=FIG[id]||figur(), t=Theme.get(id), q=t?.geschichte||t?.menue;
     const paras=f.s.map((x,i,a)=>{
@@ -1317,7 +1346,7 @@ const X={
       const ganz=breit(ohneShy(n).split(' '))<=h.clientWidth,b=ganz?0:breit(n.split(' ').flatMap(w=>w.split('\u00ad').map((x,i,a)=>i<a.length-1?x+'-':x)));m.remove();if(ganz)h.textContent=ohneShy(n);else if(b>h.clientWidth)h.style.setProperty('--tf',h.clientWidth/b*.99);}},
   ablenk(){S.abl.used=true;save();if(!F_ab.length)F_ab=mische(ABLENK);let w=F_ab.pop(),ok=false;
     X.abneu=()=>{if(!F_ab.length)F_ab=mische(ABLENK.filter(x=>x!==w));w=F_ab.pop();const h=$('.ablenk h2');if(!h)return draw();h.animate?.([{opacity:0},{opacity:1}],{duration:240});h.textContent=w;};X.abok=()=>{ok=true;draw();};
-    const i=info();push(()=>`<div class="bild"><img src="${Theme.menue(ambiente(),week(i.after?S.end:i.before?S.start:i.t).p)||''}" alt=""></div><button class="round" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="text" aria-live="polite">${ok?`<h2>Gut. Bis gleich.</h2><p>Leg das Handy weg. In zehn Minuten sieht es oft schon anders aus.</p><button class="btn" data-a="back">Fertig</button>`:`<h2>${w}</h2><p>Nimm dir zehn Minuten nur für dich.</p><button class="btn" data-a="abok">Mach ich</button><button class="link" data-a="abneu">Etwas anderes</button>`}</div>`,'ablenk');},
+    const i=info();push(()=>`<div class="bild"><img src="${Theme.menue(ambiente(),week(i.after?S.end:i.before?S.start:i.t).p)||''}" alt=""></div><button class="round" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="text" aria-live="polite">${ok?`<h2>Gut. Bis gleich.</h2><p>Leg das Handy weg. In zehn Minuten sieht es oft schon anders aus.</p><button class="btn" data-a="back">Fertig</button>`:`<h2>${w}</h2><p>Nimm dir zehn Minuten nur für dich.</p><button class="btn" data-a="abok">Mach ich</button><button class="link" data-a="abneu">Etwas anderes</button>`}</div>`,'ablenk');tick('lampe');},
   /* Das Logo wandert von seinem Platz auf „Heute“ in die Mitte und beleuchtet die Erklärung. Es ist zugleich der Knopf zum Ausprobieren */
   tipp(){const L=$('.logo-btn .logo'),a=L?.getBoundingClientRect(),k=$('.korb',L||document)?.getBoundingClientRect(),fs=L?parseFloat(getComputedStyle(L).fontSize):38;
     push(()=>`<div class="dunkel"></div><div class="zm"><div class="zl" style="--r:${a?.width?a.width/fs:4.6};--ax:${a?.width&&k?(k.left+k.width/2-a.left)/fs:1.86}"><i class="fan" aria-hidden="true"></i><i class="ring" aria-hidden="true"></i><button data-a="gleich" aria-label="Kurz durchatmen: ausprobieren">${logo()}</button></div><div class="zs"><h2>Kurz durchatmen?</h2><p>Wenn du einen Moment für dich brauchst, tipp auf die Lampe im Logo.</p></div><button class="link" data-a="back">Später</button></div>`,'zeig',()=>{S.abl.ok=true;save();});
@@ -1334,15 +1363,15 @@ const X={
     <div class="stand2"><span>${i.before?`Los geht’s am ${dShort(S.start)}.`:i.after?'Beendet':`<span>${wText(i)}</span>`}</span><span>${i.before||i.after?'':rest<1?'Letzte Woche':rest===1?'Noch 1 Woche':`Noch ${rest} Wochen`}</span><i aria-hidden="true" style="--w:${i.before?0:Math.round(i.wo/i.wn*100)}%"></i></div>
     <button class="btn" data-a="gverlauf">Verlauf ansehen</button><button class="link" data-a="wofuerz">${x?'Mein Ziel ändern':'Ein Ziel festlegen'}</button>`;},'full szenig');},
   gverlauf(){closeAll();X.view('verlauf');},
-  einst(){push(()=>seite('Einstellungen',`<div class="liste">${zeile('messwahl','Fotos und Messwerte',S.nurZiele?'aus':S.mtag===null?'ohne festen Tag':WT[S.mtag])}${zeile('erinnern','Erinnerungen',S.erin.abend||S.erin.mess?'an':'aus')}</div><div class="liste">${zeile('anrede','Persönliche Ansprache',ruf()?rufHtml():'Nicht angegeben')}${zeile('sprache','Sprache',SPRACHEN[LANG])}${schalter('haptik','',S.haptik!==false,'Vibration beim Abhaken')}${schalter('anim','',S.anim!==false,'Animation beim Öffnen')}</div><div class="liste">${zeile('schutz','Fotos und Messwerte schützen',S.pin||S.verdeckt?'an':'aus')}${zeile('daten','Daten und Sicherung')}</div>`),'full seite');},
+  einst(){push(()=>seite('Einstellungen',`<div class="liste">${zeile('messwahl','Fotos und Messwerte',S.nurZiele?'aus':S.mtag===null?'ohne festen Tag':WT[S.mtag])}${zeile('erinnern','Erinnerungen',S.erin.abend||S.erin.mess?'an':'aus')}</div><div class="liste">${zeile('anrede','Persönliche Ansprache',ruf()?rufHtml():'Nicht angegeben')}${zeile('sprache','Sprache',SPRACHEN[LANG])}${schalter('haptik','',S.haptik!==false,'Haptisches Feedback')}${schalter('anim','',S.anim!==false,'Animation beim Öffnen')}</div><div class="liste">${zeile('schutz','Fotos und Messwerte schützen',S.pin||S.verdeckt?'an':'aus')}${zeile('daten','Daten und Sicherung')}</div>`),'full seite');},
   ueber(){push(()=>seite('Über Nyala',`<div class="signet" aria-hidden="true">${LAMPE}</div><p class="lead">Nyala ist Indonesisch und heißt Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.</p><div class="liste">${zeile('story','Geschichte: '+figur().k)}${zeile('namensfilm','Startanimation ansehen')}${zeile('support','Nyala unterstützen')}${zeile('impressum','Impressum und Datenschutz')}${zeile('lizenzen','Lizenzen')}</div>`),'full seite kolophon');},
-  anrede(){F={ruf:ruf()};const f=F,a0=f.ruf;F.anders=()=>rufSauber(f.ruf)!==a0;push(()=>seite('Wie dürfen wir dich nennen?',`<input class="in" data-f="ruf" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Vorname oder Spitzname" aria-label="Wie dürfen wir dich nennen?" value="${esc(f.ruf)}"><p class="hint">Freiwillig. Dein Name bleibt auf diesem Gerät.</p><p class="err" role="alert"></p>${sichern('anredeok','Speichern')}${a0?'<button class="link" data-a="anredeweg">Namen entfernen</button>':''}`),'full seite');},
+  anrede(){F={ruf:ruf()};const f=F,a0=f.ruf;F.anders=f.entwurf=()=>rufSauber(f.ruf)!==a0;push(()=>seite('Wie dürfen wir dich nennen?',`<input class="in" data-f="ruf" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Vorname oder Spitzname" aria-label="Wie dürfen wir dich nennen?" value="${esc(f.ruf)}"><p class="hint">Freiwillig. Dein Name bleibt auf diesem Gerät.</p><p class="err" role="alert"></p>${sichern('anredeok','Speichern')}${a0?'<button class="link" data-a="anredeweg">Namen entfernen</button>':''}`),'full seite',null,vorVerlust(f));},
   anredeok(){if(rufLang(rufSauber(F.ruf))>30)return err('Verwende höchstens 30 Zeichen.','ruf');if(!rufSetzen(F.ruf))return err('Der Name konnte nicht gespeichert werden.');pop();},
   anredeweg(){if(!rufSetzen(''))return err('Der Name konnte nicht gespeichert werden.');pop();},
-  anim(){S.anim=S.anim===false;save();refresh();},
-  haptik(){S.haptik=S.haptik===false;save();refresh();if(S.haptik)tick();},
+  anim(){sichere(X.anim,()=>S.anim=S.anim===false);refresh();},
+  haptik(){const ok=sichere(X.haptik,()=>S.haptik=S.haptik===false);refresh();if(ok&&S.haptik)tick();},
   sprache(){push(()=>seite('Sprache',`<div class="liste wahl" role="radiogroup">${Object.entries(SPRACHEN).map(([k,n])=>radio('spr',k,k===LANG,n,'',` lang="${k}"`)).join('')}</div>`),'full seite');},
-  spr(k){if(k===LANG)return pop();if(!save()&&!gesperrt)return;try{localStorage.setItem('nyala-sprache',k);sessionStorage.setItem('start','1');}catch(e){}location.reload();},
+  spr(k){if(k===LANG)return pop();if(!sichere(()=>X.spr(k),()=>{}))return;try{localStorage.setItem('nyala-sprache',k);sessionStorage.setItem('start','1');}catch(e){}location.reload();},
   auftakt(name){if(S.start)ui.view='heute';closeAll();splash(true,name);},namensfilm(){X.auftakt(true);},
   hilfe(frage){const Q=[['Deine Challenge',[
       ['Ich habe vergessen, etwas abzuhaken.','Öffne „Verlauf“, wähl die Woche und dann den Tag. Dort kannst du etwas nachtragen oder ein Häkchen wieder entfernen.'],
@@ -1368,12 +1397,12 @@ const X={
   support(){push(()=>`<div class="smotiv m-glas" aria-hidden="true">${glas()}</div>${seite('Lass das Licht an',`<div class="text lese"><p>Neben dem Lichtschalter steht ein altes Marmeladenglas. Wer nach Hause geht und etwas übrig hat, wirft es hinein.</p><p>Nicht für sich. Für den Menschen, der als Nächstes kommt und an der Tür noch überlegt. Dann brennt schon eine Lampe.</p><p>Nyala ist kostenfrei, werbefrei und für alle da. Wenn dir die App guttut, kannst du ihre Weiterentwicklung freiwillig unterstützen.</p></div><div class="fussb">${BETRAG}${PAYPAL}</div>`)}`,'full seite supp');},
   /* Der seltene Hinweis. Ein Klick auf PayPal sagt nichts darüber, ob jemand gespendet hat */
   sphinweis(){let dank=false;const kopf=()=>`<div class="top wkopf">${logo()}<button class="round" data-a="back" aria-label="Schließen">${ic('x')}</button></div><div class="glasb" aria-hidden="true">${glas()}</div>`;push(()=>dank?`${kopf()}<div class="glast"><h2>Danke für deine Unterstützung.</h2></div><button class="btn" data-a="back">Fertig</button>`:`${kopf()}<div class="glast"><h2>Lass das Licht an.</h2><p>Nyala soll kostenfrei und werbefrei bleiben. Wenn dir die App guttut, kannst du dabei helfen.</p>${BETRAG}</div>${PAYPAL}<button class="link" data-a="back">Vielleicht später</button><div class="zweil"><button class="link" data-a="spok">Bereits unterstützt</button><button class="link" data-a="spaus">Nicht mehr anzeigen</button></div>`,'full sph');X.spdank=()=>{dank=true;};},
-  spok(){S.sp.ok=true;if(!save()&&!gesperrt){S.sp.ok=false;nochTat='spok';return;}if(stack.at(-1)?.cls.includes('sph'))X.spdank();draw();},
-  spaus(){S.sp.aus=true;if(!save()&&!gesperrt){S.sp.aus=false;nochTat='spaus';return;}pop();},
+  spok(){if(!sichere(X.spok,()=>S.sp.ok=true))return;if(stack.at(-1)?.cls.includes('sph'))X.spdank();draw();},
+  spaus(){if(sichere(X.spaus,()=>S.sp.aus=true))pop();},
   /* Lizenztexte der fremden Schriften und Bausteine. Sie müssen mitgeliefert werden und bleiben im englischen Original. Gebaut aus dem Ordner lizenzen */
   async lizenzen(){const v=stack.at(-1);let l=[];try{l=await(await fetch('lizenzen.json')).json();}catch(e){}if(stack.at(-1)!==v)return;
     push(()=>seite('Lizenzen',`<p class="lead">Diese Schriften und Bausteine stammen von anderen. Hier stehen ihre Lizenzen im Original.</p><div class="liste">${l.map(x=>`<details><summary><span>${esc(x.n)}<small>${esc(x.l)}</small></span>${ic('plus')}</summary><div class="lizenz" lang="en">${x.t.map(a=>`<p>${esc(a)}</p>`).join('')}</div></details>`).join('')}</div>`),'full seite');},
-  impressum(){push(()=>`${seite('Impressum und Datenschutz','')}<div class="text lese"><h2>Anbieter</h2><p>Maximilian Welter<br><a href="mailto:${LINKS.mail}">${LINKS.mail}</a></p><p>Ein privates, nicht kommerzielles Projekt. Die App ist kostenlos und enthält keine Werbung.</p><h2>Datenschutz</h2><p>Nyala speichert und verarbeitet deine Einträge, Messwerte und Fotos auf deinem Gerät, um dir deinen Verlauf anzuzeigen. Es gibt kein Konto, keine Werbung und kein Analyse-Tracking.</p><p>Die Kamera wird beim Öffnen der Aufnahmeansicht aktiviert. Ortsangaben in Fotos werden beim Speichern entfernt.</p><p>Dein Name für die persönliche Ansprache ist freiwillig. Er bleibt auf diesem Gerät und steht nicht in der Sicherung. Unter „Mehr“, „Einstellungen“ kannst du ihn ändern oder entfernen.</p><p>Filme entstehen auf deinem Gerät. Fotos, Messwerte und dein Name kommen nur hinein, wenn du es auswählst. Ein gespeicherter oder geteilter Film liegt außerhalb des PIN-Schutzes von Nyala. Teilst du ihn, gelten die Regeln der App, die du dafür wählst.</p><p>„App zurücksetzen“ löscht alles unwiderruflich. Sicherungsdateien und Filme, die du selbst gespeichert oder geteilt hast, bleiben bestehen. Sie sind nicht verschlüsselt.</p><h2>Links</h2><p>PayPal öffnet sich erst, wenn du den Link antippst. Für die Inhalte und Daten dort ist PayPal verantwortlich.</p></div>`,'full seite');},
+  impressum(){push(()=>`${seite('Impressum und Datenschutz','')}<div class="text lese"><h2>Anbieter</h2><p>Maximilian Welter<br><a href="mailto:${LINKS.mail}">${LINKS.mail}</a></p><p>Ein privates, nicht kommerzielles Projekt. Die App ist kostenlos und enthält keine Werbung.</p><h2>Datenschutz</h2><p>Nyala speichert und verarbeitet deine Einträge, Messwerte und Fotos auf deinem Gerät, um dir deinen Verlauf anzuzeigen. Es gibt kein Konto, keine Werbung und kein Analyse-Tracking.</p><p>Die Kamera wird beim Öffnen der Aufnahmeansicht aktiviert. Ortsangaben in Fotos werden beim Speichern entfernt.</p><p>Dein Name für die persönliche Ansprache ist freiwillig. Er bleibt auf diesem Gerät und steht nicht in der Sicherung. Unter „Mehr“, „Einstellungen“ kannst du ihn ändern oder entfernen.</p><p>Filme entstehen auf deinem Gerät. Fotos, Messwerte und dein Name kommen nur hinein, wenn du es auswählst. Ein gespeicherter oder geteilter Film liegt außerhalb des PIN-Schutzes von Nyala. Teilst du ihn, gelten die Regeln der App, die du dafür wählst.</p><p>„App zurücksetzen“ löscht alles unwiderruflich. Sicherungsdateien und Filme, die du selbst gespeichert oder geteilt hast, bleiben bestehen. Sie sind nicht verschlüsselt.</p><p><a href="${LINKS.daten}#${LANG}" target="_blank" rel="noopener">Ausführliche Datenschutzerklärung</a></p><h2>Links</h2><p>PayPal öffnet sich erst, wenn du den Link antippst. Für die Inhalte und Daten dort ist PayPal verantwortlich.</p><h2>Gesundheit</h2><p>Nyala begleitet dich im Alltag. Die App ersetzt keine medizinische Beratung, Diagnose oder Behandlung.</p></div>`,'full seite');},
   neufrage(){X.neu();},
   reset(){push(()=>`<h2>App zurücksetzen?</h2><p>${fotoFehl?'Das löscht alle Ziele, Einträge, Messwerte und Fotos aus der App. Deine Fotos konnten gerade nicht geladen werden.':photos.length===0?'Das löscht alle Ziele, Einträge und Messwerte aus der App.':photos.length===1?'Das löscht alle Ziele, Einträge, Messwerte und dein Foto aus der App.':`Das löscht alle Ziele, Einträge, Messwerte und deine ${photos.length} Fotos aus der App.`} Rückgängig machen geht nicht. Sicherungsdateien bleiben bestehen.</p><p class="err" role="alert"></p><div class="stack">${window.PREVIEW?'':'<button class="btn line" data-a="export">Vorher Daten sichern</button>'}<button class="btn line" data-a="resetok">Alle App-Daten löschen</button><button class="btn" data-a="back">Abbrechen</button></div>`);},
   async resetok(_,el){if(el?.disabled)return;if(el)el.disabled=true;const e=await loeschen();if(e){if(el)el.disabled=false;return err(e==='fotos'?'Die Fotos konnten nicht gelöscht werden. Es wurde nichts gelöscht. Versuch es erneut.':'Das Zurücksetzen ist noch nicht abgeschlossen. Versuch es erneut.');}
@@ -1381,8 +1410,8 @@ const X={
   welten(){F={welt:S.theme??Theme.def,zk:0,mitte:Theme.get(ambiente())};push(()=>weltWahl('Ambiente',0,'Übernehmen'),'full szenig welt2');},
   ambiente(){if(!Theme.da)return setTimeout(X.ambiente,40);F={welt:S.theme??Theme.def,zk:0,erst:1};push(()=>weltWahl('Wähl dein Ambiente',1,'Weiter'),'full szenig welt2');},
 
-  wozuseite(plan,n){F={k:typeof S.wofuer==='number'?S.wofuer:null,eigen:S.wofuer?.e||'',n,plan};if(!plan){const f=F,a0=f.k+'|'+f.eigen;F.anders=()=>f.k+'|'+f.eigen.trim()!==a0;return push(()=>seite('Dein Ziel',`<p class="lead">${inW(F.n)} …</p><div class="liste wahl" role="radiogroup">${WOZU.map((x,k)=>radio('wozuwahl',k,F.k===k,x)).join('')}</div>
-    <label class="f eigenf">Oder mit deinen Worten<input class="in" data-f="eigen" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="laufe ich 5 km am Stück" value="${esc(F.eigen)}"></label>${sichern('wozuok','Speichern')}`),'full seite');}
+  wozuseite(plan,n){F={k:typeof S.wofuer==='number'?S.wofuer:null,eigen:S.wofuer?.e||'',n,plan};if(!plan){const f=F,a0=f.k+'|'+f.eigen;F.anders=f.entwurf=()=>f.k+'|'+f.eigen.trim()!==a0;return push(()=>seite('Dein Ziel',`<p class="lead">${inW(F.n)} …</p><div class="liste wahl" role="radiogroup">${WOZU.map((x,k)=>radio('wozuwahl',k,F.k===k,x)).join('')}</div>
+    <label class="f eigenf">Oder mit deinen Worten<input class="in" data-f="eigen" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="laufe ich 5 km am Stück" value="${esc(F.eigen)}"></label>${sichern('wozuok','Speichern')}`),'full seite',null,vorVerlust(f));}
     push(()=>`${szene(5)}${head('Dein Ziel',4)}<div class="ansage"><p class="rueck1">Wofür machst du das?</p><h2 class="wucht">${inW(F.n)} …</h2></div>
     <div class="inhalt">${WOZU.map((x,k)=>`<div class="zw">${kreis('wozuwahl',k,F.k===k,x)}</div>`).join('')}
     <label class="kz eig${F.eigen.trim()?' an':''}"><input data-f="eigen" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="laufe ich 5 km am Stück" aria-label="Mit deinen Worten" value="${esc(F.eigen)}"></label><p class="hint">Schreib es gern mit deinen Worten. Dein Ziel begleitet dich durch die Challenge.</p></div>
@@ -1390,49 +1419,49 @@ const X={
   wofuerz(){X.wozuseite(null,info().wn);},
   wozuwahl(k){if(F.eigen.trim())F.merk=F.eigen;F.k=F.k===k?null:k;F.eigen=F.k===null?F.merk||'':'';draw();},
   wozutipp(e){F.eigen=e.value;const an=!!e.value.trim();e.closest('.kz.eig')?.classList.toggle('an',an);if(an&&F.k!==null){F.k=null;dlg.querySelectorAll('[data-a=wozuwahl]').forEach(b=>b.setAttribute(b.hasAttribute('aria-checked')?'aria-checked':'aria-pressed','false'));}const kn=F.plan&&$('[data-a=wozuok]',dlg);if(kn)kn.textContent=wozuKn();},
-  wozuok(){let x=F.eigen.trim();const a=inW(F.n);if(x.toLowerCase().startsWith(a.toLowerCase()))x=x.slice(a.length).replace(/^[\s,…]+/,'');S.wofuer=x?{e:x}:F.k;if(F.plan){F=F.plan;X.starten();}else{save();pop();}},
+  wozuok(){let x=F.eigen.trim();const a=inW(F.n);if(x.toLowerCase().startsWith(a.toLowerCase()))x=x.slice(a.length).replace(/^[\s,…]+/,'');const ziel=x?{e:x}:F.k;if(F.plan)return X.starten(F.plan,ziel);if(sichere(X.wozuok,()=>S.wofuer=ziel))pop();},
   welt(id){if(id==='zufall'&&F.welt==='zufall')F.zk++;F.welt=id;draw();},
   hallo(){push(()=>{const f=figur();return `${szene(1)}<div class="top wkopf">${logo()}</div><div class="ansage"><h2 class="wucht">Licht mach ich an, wenn du kommst.</h2><p>${f.n}</p></div><button class="btn" data-a="dabin">Ich bin da</button><button class="link" data-a="back">Anderen Ort wählen</button>`;},'full szenig hallo',()=>{F={welt:S.theme??Theme.def,zk:0,erst:1};});},
   dabin(){F={};X.setup();},
-  weltok(){const erst=F.erst;S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);save();if(erst){light();F={};X.hallo();}else{render();pop();}},
+  weltok(){const erst=F.erst;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();F={};X.hallo();}else{render();pop();}},
   zeit(){push(()=>{const n=S.n||wochen(S.start,S.end),lang=x=>df(x,{day:'numeric',month:'long',year:'numeric'});return seite('Zeitraum',`<p class="gzeit"><b>${n}</b><span>${n===1?'Woche':'Wochen'}</span></p><p class="zvon">${lang(S.start)} – ${lang(S.end)}</p>
     <div class="liste">${zeile('zeitform','Zeitraum ändern')}</div>
     <div class="liste">${zeile('pausen','Pause planen')}${S.plan?'':zeile('neufrage','Neue Challenge starten')}${S.runs.length?zeile('archiv','Frühere Challenges',String(S.runs.length)):''}</div>${S.plan?`<p class="hint">Deine nächste Challenge beginnt am ${dLong(S.plan.start)}. Bis dahin läuft diese weiter.</p><button class="link lks" data-a="planweg">Planung aufheben</button>`:''}`);},'full seite');},
-  zeitform(){F={start:S.start,n:S.n||wochen(S.start,S.end),regel:S.regel};const f=F,a0=f.start+'|'+f.n;F.anders=()=>f.start+'|'+f.n!==a0;push(()=>seite('Zeitraum ändern',`<div class="two"><label class="f">Start<input class="in" type="date" data-f="start" value="${F.start}"></label><label class="f">Dauer<select class="in" data-f="n">${wahlW(+F.n)}</select></label></div><p class="bisw" role="status">${bisText()}</p><p class="hint">Eingetragene Tage bleiben erhalten.</p><p class="err" role="alert"></p>${sichern('zeitok','Speichern')}`),'full seite');},
+  zeitform(){F={start:S.start,n:S.n||wochen(S.start,S.end),regel:S.regel};const f=F,a0=f.start+'|'+f.n;F.anders=f.entwurf=()=>f.start+'|'+f.n!==a0;push(()=>seite('Zeitraum ändern',`<div class="two"><label class="f">Start<input class="in" type="date" data-f="start" value="${F.start}"></label><label class="f">Dauer<select class="in" data-f="n">${wahlW(+F.n)}</select></label></div><p class="bisw" role="status">${bisText()}</p><p class="hint">Eingetragene Tage bleiben erhalten.</p><p class="err" role="alert"></p>${sichern('zeitok','Speichern')}`),'full seite',null,vorVerlust(f));},
   pausen(){push(()=>{const t=today(),m0=monday(t>S.start?t:S.start),l=[0,1,2,3,4,5,6,7].map(k=>add(m0,7*k)).filter(m=>m<=S.end);return seite('Pause planen',`<p class="lead">Pausenwochen zählen nicht mit. Das Ende bleibt gleich.</p>${[l.filter(m=>m===monday(t)),l.filter(m=>m!==monday(t))].filter(x=>x.length).map(x=>`<div class="liste">${x.map(m=>schalter('pz',m,pausiert(m,lauf()),m===monday(t)?'Diese Woche':spanne(m,add(m,6)),m===monday(t)?spanne(m,add(m,6)):'')).join('')}</div>`).join('')}`);},'full seite');},
-  pz(m){const k=wk(lauf(),m);if(S.pause[k])delete S.pause[k];else S.pause[k]=1;save();refresh();},
+  pz(m){sichere(()=>X.pz(m),()=>{const k=wk(lauf(),m);if(S.pause[k])delete S.pause[k];else S.pause[k]=1;});refresh();},
   zeitok(){if(!/^\d{4}-\d\d-\d\d$/.test(F.start||''))return err('Bitte ein Startdatum wählen.');const n=+F.n;
-    if(F.frisch){if(F.start<today())return err('Die neue Challenge kann frühestens heute beginnen.');const p={start:F.start,n};if(F.start>today()&&S.end>=today())S.plan=p;else neuerLauf(p);ui.view='heute';save();return pop();}
+    if(F.frisch){if(F.start<today())return err('Die neue Challenge kann frühestens heute beginnen.');const p={start:F.start,n};if(!sichere(X.zeitok,()=>{if(p.start>today()&&S.end>=today())S.plan=p;else neuerLauf(p);}))return;ui.view='heute';return pop();}
     if(S.runs.some(r=>F.start<=r.end))return err('In dieser Zeit lief schon eine frühere Challenge. Wähl einen späteren Starttag.');
-    if(F.start!==S.start||n!==S.n){S.start=F.start;S.n=n;S.end=bisEnde(F.start,n,S.regel);if(S.plan&&S.plan.start<=S.start)S.plan=null;}save();pop();},
-  planweg(){S.plan=null;save();draw();},
+    if(sichere(X.zeitok,()=>{if(F.start!==S.start||n!==S.n){S.start=F.start;S.n=n;S.end=bisEnde(F.start,n,S.regel);if(S.plan&&S.plan.start<=S.start)S.plan=null;}}))pop();},
+  planweg(){sichere(X.planweg,()=>S.plan=null);draw();},
   neu(){const t=today();stack.length=0;F={start:t,n:S.n||12,frisch:1,regel:2};push(()=>`<h2>Neue Challenge</h2><p class="hint">Deine Vorhaben bleiben. Häkchen und Pausen beginnen neu.</p><div class="stack"><div class="two"><label class="f">Start<input class="in" type="date" min="${t}" data-f="start" data-re="1" value="${F.start}"></label><label class="f">Dauer<select class="in" data-f="n">${wahlW(+F.n)}</select></label></div><p class="hint bisw">${bisText()}</p>${S.end>=t?`<p class="hint">${F.start>t?`Deine jetzige Challenge läuft bis zum ${dShort(S.end<F.start?S.end:add(F.start,-1))} weiter.`:'Deine jetzige Challenge endet damit. Du findest sie unter „Frühere Challenges“.'}</p>`:''}<p class="err" role="alert"></p><button class="btn" data-a="zeitok">Challenge starten</button><button class="link" data-a="back">Abbrechen</button></div>`);},
   ideas(){if(active().length>=MAX)return;F={name:''};let mehr=false;push(()=>{const l=IDEEN.map((g,i)=>[g,i]).filter(([g])=>!active().some(a=>gn(a)===g[0]));return seite('Was nimmst du dir vor?',`<div class="liste"><button class="row dazuz" data-a="frei">${ic('plus')}<span>Eigenes Vorhaben</span></button></div><h2>Beispiele</h2><div class="liste">${l.slice(0,mehr?99:5).map(([g,i])=>`<button class="row" data-a="idee" data-v="${i}"><span>${g[0]}</span>${ic('r')}</button>`).join('')}${!mehr&&l.length>5?`<button class="row" data-a="mehridee"><span>Weitere Beispiele</span>${ic('plus')}</button>`:''}</div>`);},'full seite');X.mehridee=()=>{mehr=true;draw();};},
   frei(){X.form({name:'',week:3});},
   idee(i){const [name,week]=IDEEN[i];X.form({k:i,name,week});},
   goal(id){X.form(S.goals.find(g=>g.id===id));},
-  form(g,plan){F={...abStart(g.k,g.ab),plan,id:g.id,name:gn(g),week:g.week,del:0,det:false};const f=F,a0=[f.name,f.week,abWert(f)].join('|');F.anders=()=>!!f.name.trim()&&(!f.id||[f.name.trim(),f.week,abWert(f)].join('|')!==a0);F.hinweis=()=>{const h=$('.abmo',dlg),x=F.anders()&&aufschub(F)?abMontag():'';if(h&&h.textContent!==x)h.textContent=x;};push(()=>{const w=abWert(f);return seite(F.id?'Vorhaben ändern':'Neues Vorhaben',`
+  form(g,plan){F={...abStart(g.k,g.ab),plan,id:g.id,name:gn(g),week:g.week,del:0,det:false};const f=F,a0=[f.name,f.week,abWert(f)].join('|');F.anders=()=>!!f.name.trim()&&(!f.id||[f.name.trim(),f.week,abWert(f)].join('|')!==a0);f.entwurf=()=>[f.name.trim(),f.week,abWert(f)].join('|')!==a0;F.hinweis=()=>{const h=$('.abmo',dlg),x=F.anders()&&aufschub(F)?abMontag():'';if(h&&h.textContent!==x)h.textContent=x;};push(()=>{const w=abWert(f);return seite(F.id?'Vorhaben ändern':'Neues Vorhaben',`
     <label class="f">Was nimmst du dir vor?<input class="in" data-f="name" value="${esc(F.name)}" maxlength="20" autocomplete="off" placeholder="z. B. Spazieren"><span class="zz" aria-live="polite">${zfrei(F.name.length)}</span></label>
     <h2>An wie vielen Tagen pro Woche?</h2>${tageW(F.week)}
     <div class="liste konk"><button class="row kl" data-a="fdet" aria-expanded="${f.det}"><span>Vorhaben konkretisieren<span class="wo">${w&&!f.det?esc(abT(w,1)):'Optional'}</span></span>${ic('plus')}</button>${f.det?abTeil():''}</div>
-    <p class="hint abmo" role="status">${F.anders()&&aufschub(F)?abMontag():''}</p><p class="err" role="alert"></p>${sichern('goalok','Speichern')}${F.id?`<div class="liste nach">${F.plan?'':zeile('zurout','Ist zur Gewohnheit geworden')}<button class="row" data-a="goaldel"><span>${F.del?'Wirklich entfernen?':'Entfernen'}</span></button></div>`:''}`);},'full seite form',()=>{if(F.plan)F=F.plan;});},
+    <p class="hint abmo" role="status">${F.anders()&&aufschub(F)?abMontag():''}</p><p class="err" role="alert"></p>${sichern('goalok','Speichern')}${F.id?`<div class="liste nach">${F.plan?'':zeile('zurout','Ist zur Gewohnheit geworden')}<button class="row" data-a="goaldel"><span>${F.del?'Wirklich entfernen?':'Entfernen'}</span></button></div>`:''}`);},'full seite form',()=>{if(F.plan)F=F.plan;},vorVerlust(f));},
   wom(n){F.week=n;draw();},
   fdet(){F.det=!F.det;draw();},
   fab(v){F.ab=!F.selbst&&F.ab===v?'':v;F.selbst=false;draw();},
   fselbst(){F.selbst=!F.selbst;if(F.selbst){if(!F.abt.trim())F.abt=F.ab?abT(F.ab):'';}else F.ab='';draw();if(F.selbst)$('[data-f=abt]',dlg)?.focus();},
   goalok(){if(!F.name.trim())return err('Bitte gib deinem Vorhaben einen Namen.');
-    const o={name:F.name.trim(),week:F.week,ab:abWert(F)};if(F.k!=null)o.k=o.name===IDEEN[F.k][0]?F.k:null;if(F.plan){const l=F.plan.eig,x=l.find(y=>y.id===F.id);x?Object.assign(x,o):l.push({id:uid(),...o});return pop();}const g=S.goals.find(x=>x.id===F.id);g?Object.assign(g,o):S.goals.push({id:uid(),...o});const wr=S.weeks[wk(lauf(),monday(today()))],wg=g&&wr?.g.find(x=>x.id===g.id);if(wg&&(!wochenHaken(g.id)||!neuerSinn(wg,g))){wg.name=o.name;wg.ab=o.ab;if('k' in o)wg.k=o.k;}gleichda();save();
+    const o={name:F.name.trim(),week:F.week,ab:abWert(F)};if(F.k!=null)o.k=o.name===IDEEN[F.k][0]?F.k:null;if(F.plan){const l=F.plan.eig,x=l.find(y=>y.id===F.id);x?Object.assign(x,o):l.push({id:uid(),...o});return pop();}if(!sichere(X.goalok,()=>{const g=S.goals.find(x=>x.id===F.id);g?Object.assign(g,o):S.goals.push({id:uid(),...o});const wr=S.weeks[wk(lauf(),monday(today()))],wg=g&&wr?.g.find(x=>x.id===g.id);if(wg&&(!wochenHaken(g.id)||!neuerSinn(wg,g))){wg.name=o.name;wg.ab=o.ab;if('k' in o)wg.k=o.k;}gleichda();}))return;
     const neu=!F.id;stack.pop();if(neu&&stack.length)stack.pop();stack.length?(draw(true),render()):closeAll();},
-  goaldel(){if(!F.del){F.del=1;draw();return;}if(F.plan){F.plan.eig=F.plan.eig.filter(g=>g.id!==F.id);return pop();}S.goals.find(g=>g.id===F.id).weg=1;gleichda();save();pop();},
-  zurout(){const g=S.goals.find(g=>g.id===F.id);g.weg=1;g.rout=today();gleichda();save();pop();},
+  goaldel(){if(!F.del){F.del=1;draw();return;}if(F.plan){F.plan.eig=F.plan.eig.filter(g=>g.id!==F.id);return pop();}if(sichere(X.goaldel,()=>{S.goals.find(g=>g.id===F.id).weg=1;gleichda();}))pop();},
+  zurout(){if(sichere(X.zurout,()=>{const g=S.goals.find(g=>g.id===F.id);g.weg=1;g.rout=today();gleichda();}))pop();},
   mon_on(id){X.messwas(()=>{const m=S.mass.find(m=>m.id===id);m.on=!m.on;});},
 
   /* Messwerte */
-  stimmung(){const m=S.mass.find(m=>m.id==='stimmung'),t=today();F={st:m.vals.find(v=>v.d===t)?.v||0};const f=F;
+  stimmung(){const m=S.mass.find(m=>m.id==='stimmung'),t=today();F={st:m.vals.find(v=>v.d===t)?.v||0};const f=F,st0=f.st;f.entwurf=()=>f.st!==st0;
     push(()=>`${szene(f.st)}${head('Stimmung')}<div class="ansage"><h2 class="wucht">${f.st?STI[f.st-1]+'.':'Wie hell ist es gerade in dir?'}</h2><p>${f.st===1?'Schwerer Tag? Vielleicht tut dir ein Gespräch gut.':'Nur für dich. Nyala bewertet das nicht.'}</p></div>${fuenf('stset',f.st)}
-    <button class="btn" data-a="stok"${f.st?'':' disabled'}>Speichern</button>`,'full szenig stimm');},
+    <button class="btn" data-a="stok"${f.st?'':' disabled'}>Speichern</button>`,'full szenig stimm',null,vorVerlust(f));},
   stset(v){F.st=v;draw();},
-  stok(){const m=S.mass.find(m=>m.id==='stimmung'),d=today();m.vals=m.vals.filter(v=>v.d!==d).concat({d,v:F.st}).sort((a,b)=>a.d<b.d?-1:1);save();pop();},
+  stok(){const m=S.mass.find(m=>m.id==='stimmung'),d=today();if(sichere(X.stok,()=>m.vals=m.vals.filter(v=>v.d!==d).concat({d,v:F.st}).sort((a,b)=>a.d<b.d?-1:1)))pop();},
   mstimm(v){F.m_stimmung=F.m_stimmung===String(v)?'':String(v);draw();},
   async fotoneu(){await fotosLaden();render();},
   /* Nur ansehen: Datum, Wert, löschen. Keine Aufforderung, etwas einzutragen */
@@ -1441,23 +1470,23 @@ const X={
   werte(){push(()=>seite('Alle Werte',`<div class="liste">${shown().map(wertP).join('')}</div><button class="link" data-a="messwahl">Auswahl ändern</button>`),'full seite werte-premium');},
   /* Das Feld gehört immer zum gewählten Tag. Der letzte Wert steht nur als Hinweis darunter und wird nie von selbst gespeichert */
   mass(id){if(id==='stimmung')return X.stimmung();const m=S.mass.find(m=>m.id===id),am=()=>m.vals.find(v=>v.d===F.d),alt=()=>{const v=am();return v?num(v.v):'';};F={v:'',d:today(),step:id==='gewicht'?.1:.5,ziel:m.ziel?num(m.ziel):'',id,frage:'',eig:false};F.v=alt();
-    F.anders=()=>!F.frage&&!!F.v.trim()&&parse(F.v)!==am()?.v;
+    F.anders=()=>!F.frage&&!!F.v.trim()&&parse(F.v)!==am()?.v;const fm=F;fm.entwurf=()=>fm.eig&&!!fm.v.trim()&&parse(fm.v)!==m.vals.find(v=>v.d===fm.d)?.v;
     /* Wechselt der Tag, während ein eigener Wert im Feld steht, entscheidet der Mensch, ob er mitkommt */
     F.tagw=()=>{if(F.eig&&F.v.trim()&&parse(F.v)!==am()?.v)F.frage=F.v;else{F.v=alt();F.eig=false;F.frage='';}};
     push(()=>{const l=m.vals.at(-1),da=am(),q=F.frage;return `${szene('raum')}${head(m.name)}<div class="platzo"></div>
     <div class="ezahl"><button data-a="step" data-v="-1" aria-label="Weniger">${ic('minus')}</button><input data-f="v" inputmode="decimal" autocomplete="off" aria-label="${m.name} in ${m.unit}" value="${esc(F.v)}" placeholder="–"><button data-a="step" data-v="1" aria-label="Mehr">${ic('plus')}</button><span class="eh" aria-hidden="true">${m.unit}</span></div>
     <p class="hint kont" role="status">${q?`${esc(q)} ${m.unit} für den ${dShort(F.d)} übernehmen?${da?` Gespeichert ist ${num(da.v)} ${m.unit}.`:''}`:da?`Für diesen Tag: ${num(da.v)} ${m.unit}. Speichern ersetzt den Wert.`:l?`Zuletzt am ${dJahr(l.d)}: ${num(l.v)} ${m.unit}`:'Dein erster Eintrag'}</p>${q?'<div class="wahl2"><button class="link" data-a="tagmit">Übernehmen</button><button class="link" data-a="tagohne">Verwerfen</button></div>':''}<div class="platzu"></div>
-    <div class="unten1"><p class="err" role="alert"></p><label class="wann"><span>Datum</span><input type="date" max="${today()}" data-f="d" data-re="1" value="${F.d}"></label>${sichern('massok','Speichern')}${l?'<button class="link" data-a="eintr">Verlauf und Einträge</button>':''}</div>`;},'full szenig raum eing');X.tagmit=()=>{F.frage='';draw();};X.tagohne=()=>{F.frage='';F.eig=false;F.v=alt();draw();};},
+    <div class="unten1"><p class="err" role="alert"></p><label class="wann"><span>Datum</span><input type="date" max="${today()}" data-f="d" data-re="1" value="${F.d}"></label>${sichern('massok','Speichern')}${l?'<button class="link" data-a="eintr">Verlauf und Einträge</button>':''}</div>`;},'full szenig raum eing',null,vorVerlust(fm));X.tagmit=()=>{F.frage='';draw();};X.tagohne=()=>{F.frage='';F.eig=false;F.v=alt();draw();};},
   mehreintr(){F.bisN=(F.bisN||120)+120;draw();},
   /* Verlauf und Einträge: letzter Wert groß, der Weg als feine Linie, darunter alle Einträge. Ohne Urteil über die Richtung */
-  eintr(){const m=S.mass.find(m=>m.id===F.id),alt=F,st=m.id==='stimmung',w=v=>st?STI[v.v-1]:`${num(v.v)} ${m.unit}`;push(()=>{F=alt;const v=m.vals,l=v.at(-1),a=v[0],n=v.length,d=n>1&&!st?Math.round((l.v-a.v)*10)/10:null;
+  eintr(){const m=S.mass.find(m=>m.id===F.id),alt=F,zneu=()=>{const z=parse(alt.ziel);return z>0?z:null;},st=m.id==='stimmung',w=v=>st?STI[v.v-1]:`${num(v.v)} ${m.unit}`;push(()=>{F=alt;const v=m.vals,l=v.at(-1),a=v[0],n=v.length,d=n>1&&!st?Math.round((l.v-a.v)*10)/10:null;
     return seite(m.id==='gewicht'?'Gewichtsverlauf':`${m.name} im Verlauf`,`${!n?'<p class="lead">Noch keine Einträge.</p>':`${n>1?`<p class="seitd">Seit ${dJahr(a.d)}</p>`:''}<p class="anker">${st?`<b class="wortw">${w(l)}</b>`:`<b>${num(l.v)}</b> <span>${m.unit}</span>`}</p><p class="ankd">Letzter Eintrag, ${dJahr(l.d)}</p>
     ${n>1?`${st?'':lichtspur(m)}<div class="erst"><span>Erster Eintrag<small>${dJahr(a.d)}</small></span><b>${w(a)}</b></div>${d===null?'':`<p class="hint">Seit dem ersten Eintrag: ${anders({d,m})}</p>`}`:''}
     ${m.id==='gewicht'&&m.ziel?`<label class="ziw"><span>Zielgewicht</span><input inputmode="decimal" autocomplete="off" data-f="ziel" value="${esc(F.ziel)}" placeholder="freiwillig"><i>kg</i></label>`:''}
-    <h2>Einträge</h2><div class="liste">${[...v].reverse().slice(0,F.bisN||120).map(v=>`<div class="ez"><b>${w(v)}</b><span>${dJahr(v.d)}</span><button data-a="massdel" data-v="${v.d}" aria-label="Eintrag vom ${dShort(v.d)} löschen">${ic('x')}</button></div>`).join('')}</div>${n>(F.bisN||120)?'<button class="link" data-a="mehreintr">Weitere anzeigen</button>':''}`}${F.zurueck?`<div class="fuss undo"><span>${w(F.zurueck)} gelöscht</span><button class="link" data-a="massback">Rückgängig</button></div>`:''}`);},'full seite spurs',()=>{const z=parse(alt.ziel);m.ziel=z>0?z:null;save();});},
-  massok(){const x=parse(F.v),m=S.mass.find(m=>m.id===F.id);if(!(x>0&&x<(m.unit==='%'?100:1000)))return err(`Bitte einen gültigen Wert eingeben, zum Beispiel ${num(m.unit==='%'?24.5:85.7)}.`,'v');if(!F.d)return err('Bitte ein Datum wählen.','d');if(F.d>today())return err('Das Datum darf nicht in der Zukunft liegen.','d');if(F.frage)return;if(m.vals.find(v=>v.d===F.d)?.v===x)return pop();m.vals=m.vals.filter(v=>v.d!==F.d).concat({d:F.d,v:x}).sort((a,b)=>a.d<b.d?-1:1);save();pop();},
-  massdel(d){const m=S.mass.find(m=>m.id===F.id);F.zurueck=m.vals.find(v=>v.d===d);m.vals=m.vals.filter(v=>v.d!==d);save();draw();},
-  massback(){const m=S.mass.find(m=>m.id===F.id);if(F.zurueck){m.vals=m.vals.concat(F.zurueck).sort((a,b)=>a.d<b.d?-1:1);F.zurueck=null;save();}draw();},
+    <h2>Einträge</h2><div class="liste">${[...v].reverse().slice(0,F.bisN||120).map(v=>`<div class="ez"><b>${w(v)}</b><span>${dJahr(v.d)}</span><button data-a="massdel" data-v="${v.d}" aria-label="Eintrag vom ${dShort(v.d)} löschen">${ic('x')}</button></div>`).join('')}</div>${n>(F.bisN||120)?'<button class="link" data-a="mehreintr">Weitere anzeigen</button>':''}`}${F.zurueck?`<div class="fuss undo"><span>${w(F.zurueck)} gelöscht</span><button class="link" data-a="massback">Rückgängig</button></div>`:''}`);},'full seite spurs',()=>{if(zneu()!==m.ziel&&!alt.lass){m.ziel=zneu();save();}},()=>{alt.lass=0;if(zneu()===m.ziel)return true;if(nochTat){alt.lass=1;return true;}return sichere(zurueck,()=>m.ziel=zneu());});},
+  massok(){const x=parse(F.v),m=S.mass.find(m=>m.id===F.id);if(!(x>0&&x<(m.unit==='%'?100:1000)))return err(`Bitte einen gültigen Wert eingeben, zum Beispiel ${num(m.unit==='%'?24.5:85.7)}.`,'v');if(!F.d)return err('Bitte ein Datum wählen.','d');if(F.d>today())return err('Das Datum darf nicht in der Zukunft liegen.','d');if(F.frage)return;if(m.vals.find(v=>v.d===F.d)?.v===x)return pop();if(sichere(X.massok,()=>m.vals=m.vals.filter(v=>v.d!==F.d).concat({d:F.d,v:x}).sort((a,b)=>a.d<b.d?-1:1)))pop();},
+  massdel(d){const m=S.mass.find(m=>m.id===F.id),v=m.vals.find(v=>v.d===d);if(!v)return;if(sichere(()=>X.massdel(d),()=>m.vals=m.vals.filter(v=>v.d!==d)))F.zurueck=v;draw();},
+  massback(){const m=S.mass.find(m=>m.id===F.id);if(F.zurueck&&sichere(X.massback,()=>m.vals=m.vals.filter(v=>v.d!==F.zurueck.d).concat(F.zurueck).sort((a,b)=>a.d<b.d?-1:1)))F.zurueck=null;draw();},
 
   /* Fotos */
   /* Ein Foto geht fließend in das nächste über. Wo der Umriss bekannt ist, wandert er mit, sonst blendet es weich über */
@@ -1490,12 +1519,12 @@ const X={
     const stop=()=>{lauf++;clearInterval(timer);const b=$('.cam b',dlg);if(b)b.textContent='';stream?.getTracks().forEach(t=>t.stop());stream=null;};
     const sicht=()=>{if(document.hidden)stop();else if(!zuK&&!stream)open();},schluss=()=>{zuK=true;document.removeEventListener('visibilitychange',sicht);stop();};document.addEventListener('visibilitychange',sicht);
     const open=async()=>{stop();if(zuK||document.hidden)return;const nr=lauf;try{const neu=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920},height:{ideal:1440}},audio:false});const v=$('.cam video',dlg);if(nr!==lauf||zuK||!v)return neu.getTracks().forEach(t=>t.stop());stream=neu;v.className=face==='user'?'selfie':'';v.srcObject=stream;await v.play();{const p=$('.cam p',dlg);if(p)p.hidden=true;}}catch(e){if(nr!==lauf||zuK)return;const p=$('.cam p',dlg);if(p)p.hidden=false;if(p)p.innerHTML='Die Kamera ist hier nicht verfügbar.<br>Du kannst ein Foto aus deiner Galerie wählen.';}};
-    const shoot=()=>{const v=$('.cam video',dlg);if(!stream||!v.videoWidth)return $('#pick').click();stop2(v);};
+    const shoot=()=>{const v=$('.cam video',dlg);if(!stream||!v.videoWidth)return fotoWahl();stop2(v);};
     const stop2=v=>{const c=crop(v,v.videoWidth,v.videoHeight,face==='user');stop();c.toBlob(b=>X.fotook(b,today()),'image/jpeg',.88);};
-    F={flip(){face=face==='user'?'environment':'user';open();},sec(el){sec=sec===10?3:sec===3?0:10;el.textContent=sec?`Timer ${sec} s`:'Timer aus';},aus(){if(!stream)return $('#pick').click();clearInterval(timer);if(!sec)return shoot();let n=sec;const b=$('.cam b',dlg);b.textContent=n;timer=setInterval(()=>{n--;b.textContent=n||'';if(n<=0){clearInterval(timer);shoot();}},1000);}};
+    F={flip(){face=face==='user'?'environment':'user';open();},sec(el){sec=sec===10?3:sec===3?0:10;el.textContent=sec?`Timer ${sec} s`:'Timer aus';},aus(){if(!stream)return fotoWahl();clearInterval(timer);if(!sec)return shoot();let n=sec;const b=$('.cam b',dlg);b.textContent=n;timer=setInterval(()=>{n--;b.textContent=n||'';if(n<=0){clearInterval(timer);shoot();}},1000);}};
     push(()=>`${head('Neues Foto')}<div class="cam stud"><video playsinline muted></video>${last?`<img class="geist" src="${url(last)}" alt="">`:''}<i></i><i></i><i></i><i></i><p>Kamera startet …</p><b aria-live="assertive"></b></div><p class="hint" style="text-align:center;margin-top:12px">${last?'Richte dich am letzten Foto aus, damit der Ausschnitt ähnlich bleibt.':'Stell dein Handy etwa auf Hüfthöhe. Geh so weit zurück, bis der ganze Körper im Bild ist.'}</p><div class="ausl"><button class="link" data-a="csec">Timer 10 s</button><button class="aus" data-a="caus" aria-label="Foto aufnehmen"></button><button class="link" data-a="cflip">Kamera wechseln</button></div><button class="link" style="display:block;margin:6px auto 0" data-a="gal">Aus Galerie wählen</button>${last?'<button class="link mitte" data-a="geist" aria-pressed="true">Foto-Vorlage ausblenden</button>':''}`,'full',schluss);stack.at(-1).kam=1;open();},
   geist(_,el){const g=$('.geist',dlg);g.hidden=!g.hidden;el.textContent=g.hidden?'Foto-Vorlage einblenden':'Foto-Vorlage ausblenden';},
-  csec(_,el){F.sec(el);},caus(){F.aus();},cflip(){F.flip();},gal(){$('#pick').click();},
+  csec(_,el){F.sec(el);},caus(){F.aus();},cflip(){F.flip();},gal(){fotoWahl();},
   fotook(blob,date,gal=false){if(!blob)return;for(const t of ['kam','neuf'])if(stack.at(-1)?.[t]){stack.pop().end?.();break;}const f=F={gal,d:date,orig:blob,cut:null,st:'los',wand:S.wand!==false};const u={};const src=b=>u[b===f.orig?'o':'c']??=URL.createObjectURL(b);
     push(()=>{const b=f.wand&&f.cut?f.cut:f.orig;f.blob=b;F=f;return `${head('Foto speichern')}<div class="cam${f.st==='los'&&f.wand?' arbeitet':''}"><img src="${src(b)}" alt="Neues Foto"></div>
       <div class="seg" style="margin-top:14px"><button data-a="wand" data-v="1" aria-pressed="${f.wand}">Betonwand</button><button data-a="wand" data-v="0" aria-pressed="${!f.wand}">Ohne Betonwand</button></div>
@@ -1504,8 +1533,8 @@ const X={
     (async()=>{try{if(!window.Freisteller)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='koerper/freistellen.js';s.onload=ok;s.onerror=no;document.head.append(s);});
       const im=await createImageBitmap(blob),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const r=await Freisteller.run(c);f.cut=await new Promise(o=>r.bild.toBlob(o,'image/jpeg',.9));f.ganz=r.ganz;f.um=r.um;f.st='ok';}catch(e){f.st='fehl';}
       if(!f.zu)draw();})();},
-  wand(v){F.wand=!!v;S.wand=!!v;save();draw();},
-  nochmal(){if(F.gal)return $('#pick').click();stack.pop()?.end?.();X.cam();},
+  wand(v){F.wand=!!v;sichere(()=>X.wand(v),()=>S.wand=!!v);draw();},
+  nochmal(){if(F.gal)return fotoWahl();stack.pop()?.end?.();X.cam();},
   async fotosave(){if(F.laeuft)return;if(!F.d)return err('Bitte ein Datum wählen.');if(F.d>today())return err('Das Datum darf nicht in der Zukunft liegen.');const f=F,kn=$('[data-a=fotosave]',dlg);f.laeuft=1;if(kn){kn.disabled=true;kn.textContent='Wird gespeichert …';}const p={id:uid(),date:F.d,at:Date.now(),gen:S.gen||undefined,blob:F.blob,...(F.blob===F.cut&&F.um?{um:F.um}:{})};try{await DB.put(p);}catch(e){f.laeuft=0;if(kn){kn.disabled=false;kn.textContent='Speichern';}return err('Das Foto konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und versuch es erneut.');}setPhotos([...photos,p]);if(ui.zurueck){ui.zurueck=0;stack.pop()?.end?.();draw(true);render();return;}ui.view='koerper';closeAll();},
 
   /* Sicherung */
@@ -1852,7 +1881,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 function nachEingabe(){const nk=$('[data-neu]',dlg);if(nk&&F.anders)nk.disabled=!F.anders();F.hinweis?.();}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){F[t.dataset.f]=t.value;err('');if(t.dataset.f==='d')F.tagw?.();if(t.dataset.f==='v'&&F.tagw){F.eig=true;F.frage='';}nachEingabe();if(t.dataset.re)draw();const bw=$('.bisw',dlg);if(bw)bw.textContent=bisText();}else if(t.dataset.r==='cut')t.parentNode.style.setProperty('--c',t.value+'%');else if(t.dataset.r==='kr')F.kr(t.value);else if(t.dataset.r==='woche')X.wpunkt(t.value);});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.f==='v')e.target.select();});
-$('#pick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),c=crop(b,b.width,b.height),d=new Date(f.lastModified||Date.now()),iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;c.toBlob(x=>X.fotook(x,iso>today()?today():iso,true),'image/jpeg',.88);}catch(x){const p=$('.cam p',dlg);if(p){p.hidden=false;p.textContent='Dieses Bild lässt sich nicht öffnen.';}else push(()=>`<h2>${'Dieses Bild lässt sich nicht öffnen.'}</h2><div class="stack"><button class="btn" data-a="back">Verstanden</button></div>`);}});
+/* Ein Bild aus der Galerie. In der App über die Fotoauswahl von Android, sonst über den Browser. Danach derselbe Weg wie immer */
+const keinBild=()=>{const p=$('.cam p',dlg);if(p){p.hidden=false;p.textContent='Dieses Bild lässt sich nicht öffnen.';}else push(()=>`<h2>${'Dieses Bild lässt sich nicht öffnen.'}</h2><div class="stack"><button class="btn" data-a="back">Verstanden</button></div>`);};
+async function bildNehmen(f,zeit,gilt=()=>true){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),c=crop(b,b.width,b.height),d=new Date(zeit||Date.now()),iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;b.close();c.toBlob(x=>gilt()&&X.fotook(x,iso>today()?today():iso,true),'image/jpeg',.88);}catch(x){if(gilt())keinBild();}}
+let waehlt=0;
+async function fotoWahl(){if(!window.NATIVE?.foto)return $('#pick').click();if(waehlt)return;waehlt=1;
+  /* Das Ergebnis gehört zu der Seite, von der aus gewählt wurde. Ist sie inzwischen zu, gesperrt oder zurückgesetzt, verfällt es */
+  const o=stack.at(-1),v=ui.view,lf=S.id,gen=S.gen,war=zu(),gilt=()=>stack.at(-1)===o&&ui.view===v&&S.id===lf&&S.gen===gen&&(war||!zu());
+  try{const r=await NATIVE.foto();if(r&&gilt())await bildNehmen(r.blob,r.zeit,gilt);}catch(e){if(e?.message==='bild'){if(gilt())keinBild();}else if(gilt())$('#pick').click();}finally{waehlt=0;}}
+$('#pick').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)bildNehmen(f,f.lastModified);});
 $('#load').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n,sag='';
   try{if(f.size>6e8)throw Object.assign(new Error(),{sag:'Die Sicherungsdatei ist zu groß.'});n=await pruefen(await f.text());}catch(x){sag=x.sag||'Die Datei ließ sich nicht lesen.';}
   if(sag)return push(()=>`<h2>Sicherung nicht geladen</h2><p>${sag} Deine Daten sind unverändert.</p><div class="stack"><button class="btn" data-a="back">Verstanden</button></div>`);
@@ -1876,16 +1913,16 @@ window.APP={
     const g=goalsOf(monday(t)).find(x=>x.id===id);if(met(g,t))return nr||offen?save():true;const ok=setVal(t,g,1);refresh();return ok;},
   /* false heißt: Dieses Häkchen kann nie mehr zählen, etwa weil die Challenge vorbei ist. Dann darf Android es vergessen */
   gilt(id,tag,run){if(gesperrt||tag>today())return true;return !!S.start&&(!run||run===S.id)&&runOf(tag)===lauf()&&!pausiert(tag)&&goalsOf(monday(tag)).some(x=>x.id===id);},stand,melden,neuzeichnen(){if(!gesperrt)render();},filmFort,
-  oeffne(z){if(!S.start)return;closeAll();ui.view='heute';render();if(z==='messen'&&mtDue())X.messen();},back(){if(stack.length){pop();return true;}if(S.start&&ui.view!=='heute'){X.view('heute');return true;}return false;}};
+  oeffne(z){if(!S.start)return;closeAll();ui.view='heute';render();if(z==='messen'&&mtDue())X.messen();},back(){if(stack.length){zurueck();return true;}if(S.start&&ui.view!=='heute'){X.view('heute');return true;}return false;}};
 if(window.PREVIEW){APP.X=X;APP.F=()=>FI;}
 
 const warte=ms=>new Promise(r=>setTimeout(r,ms));
 /* Abschluss: das Ambiente geht in sechs Bildern vom Dunkeln ins Helle */
 async function finale(){
-  if(info().after){S.finale=S.end;save();}const t=Theme.get(ambiente()),leer=!bilanz().gez;
+  if(info().after&&S.finale!==S.end){const alt=S.finale;S.finale=S.end;if(save())tick('abschluss');else S.finale=alt;}const t=Theme.get(ambiente()),leer=!bilanz().gez;
   const el=document.createElement('div');el.id='finale';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
   el.innerHTML=`<div class="fbild">${t.images.map(i=>`<img src="${i.path}" alt="" style="object-position:${t.focus}">`).join('')}</div><div class="ftext"><h2>${ruf()?`Deine Challenge ist zu Ende, ${rufHtml()}.`:'Deine Challenge ist zu Ende.'}</h2><p>${leer?figur().offen:figur().nick}</p><button class="btn">Zum Bericht</button></div>`;
-  document.body.append(el);worte(el);const b=[...el.querySelectorAll('.fbild img')];let ende=false;
+  document.body.append(el);leisteMeld();worte(el);const b=[...el.querySelectorAll('.fbild img')];let ende=false;
   const fertig=()=>{if(ende)return;ende=true;b.forEach(x=>x.classList.add('on'));el.classList.add('da');};
   $('.btn',el).onclick=e=>{e.stopPropagation();el.classList.add('weg');setTimeout(()=>el.remove(),450);X.bericht();};el.onclick=fertig;
   b[0].classList.add('on');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fertig();await Promise.race([Promise.all(b.map(m=>m.decode().catch(()=>{}))),warte(1500)]);await warte(900);

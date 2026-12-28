@@ -9,14 +9,21 @@ import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.provider.DocumentsContract;
 import android.util.Base64;
+import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import androidx.activity.result.ActivityResult;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.RequiresApi;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebViewCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -119,6 +126,8 @@ public class NyalaPlugin extends Plugin {
         lebt = false;
         if (laufend.get() == this) laufend.clear();
         dateiSchliessen(false);
+        if (fingerHalt != null) fingerHalt.cancel();
+        fotoWeg();
         film.halt();
         film.arbeit.shutdown();
         super.handleOnDestroy();
@@ -195,6 +204,97 @@ public class NyalaPlugin extends Plugin {
         else nein(call, "abgeholt");
     }
 
+    /* Rückweg und Statusleiste */
+
+    @PluginMethod
+    public void rueck(PluginCall call) {
+        final boolean kann = Boolean.TRUE.equals(call.getBoolean("kann", true));
+        getActivity().runOnUiThread(() -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).rueck(kann);
+        });
+        gib(call);
+    }
+
+    /** Nur die obere Leiste, und sie kommt mit einem Wisch jederzeit wieder. Ihre Höhe bleibt der Web-Seite bekannt, damit dort nichts springt */
+    @PluginMethod
+    public void leiste(PluginCall call) {
+        final boolean weg = Boolean.TRUE.equals(call.getBoolean("weg", false));
+        getActivity().runOnUiThread(() -> {
+            if (!lebt) return;
+            Window w = getActivity().getWindow();
+            View v = w.getDecorView();
+            WindowInsetsCompat i = ViewCompat.getRootWindowInsets(v);
+            int hoch = 0;
+            if (i != null) {
+                int oben = i.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top;
+                int loch = i.getInsets(WindowInsetsCompat.Type.displayCutout()).top;
+                // Ältere WebViews rückt Capacitor selbst unter die Leiste. Dann fehlt nur, was beim Ausblenden wegfällt
+                boolean selbst = v.getPaddingTop() > 0 || altesWebView();
+                hoch = selbst ? (weg ? Math.max(0, oben - loch) : 0) : Math.max(oben, loch);
+            }
+            float d = getContext().getResources().getDisplayMetrics().density;
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, v);
+            c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (weg) c.hide(WindowInsetsCompat.Type.statusBars());
+            else c.show(WindowInsetsCompat.Type.statusBars());
+            gib(call, new JSObject().put("hoch", Math.floor(hoch / d)));
+        });
+    }
+
+    private boolean altesWebView() {
+        try {
+            return Integer.parseInt(WebViewCompat.getCurrentWebViewPackage(getContext()).versionName.split("\\.")[0]) < 140;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    /* Fotoauswahl von Android. Nyala bekommt nur das eine Bild und braucht dafür keine Berechtigung */
+
+    @PluginMethod
+    public void foto(PluginCall call) {
+        fotoWeg();
+        try {
+            Intent i = new ActivityResultContracts.PickVisualMedia().createIntent(
+                getContext(),
+                new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()
+            );
+            startActivityForResult(call, i, "fotoDa");
+        } catch (Exception e) {
+            // Dann öffnet die Web-Seite ihre eigene Auswahl
+            nein(call, "keine");
+        }
+    }
+
+    @ActivityCallback
+    private void fotoDa(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        Uri u = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
+        if (u == null) {
+            gib(call, new JSObject().put("ok", false));
+            return;
+        }
+        film.arbeit.execute(() -> {
+            try {
+                long zeit = Fotowahl.zeit(getContext(), u);
+                gib(call, new JSObject().put("ok", true).put("pfad", Fotowahl.hole(getContext(), u).getPath()).put("zeit", zeit));
+            } catch (Throwable e) {
+                fotoWeg();
+                nein(call, "bild");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void fotoWeg(PluginCall call) {
+        fotoWeg();
+        gib(call);
+    }
+
+    private void fotoWeg() {
+        Fotowahl.weg(getContext());
+    }
+
     /* Schutz */
 
     @PluginMethod
@@ -225,6 +325,9 @@ public class NyalaPlugin extends Plugin {
         fingerFragen(call);
     }
 
+    /** Läuft gerade eine Abfrage, wird sie beim Abbau der Ansicht beendet */
+    private CancellationSignal fingerHalt;
+
     @RequiresApi(29)
     private void fingerFragen(PluginCall call) {
         final AtomicBoolean fertig = new AtomicBoolean(false);
@@ -234,7 +337,9 @@ public class NyalaPlugin extends Plugin {
                 .setTitle(call.getString("titel", "Nyala"))
                 .setNegativeButton(call.getString("pin", "PIN"), ui, (d, w) -> antworte(call, fertig, false));
             if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG);
-            b.build().authenticate(new CancellationSignal(), ui, new BiometricPrompt.AuthenticationCallback() {
+            if (fingerHalt != null) fingerHalt.cancel();
+            fingerHalt = new CancellationSignal();
+            b.build().authenticate(fingerHalt, ui, new BiometricPrompt.AuthenticationCallback() {
                 @Override
                 public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
                     antworte(call, fertig, true);
@@ -252,16 +357,14 @@ public class NyalaPlugin extends Plugin {
         if (fertig.compareAndSet(false, true)) gib(call, new JSObject().put("ok", ok));
     }
 
-    /* Vibration */
+    /* Haptik */
 
     @PluginMethod
     public void impuls(PluginCall call) {
-        Vibrator v = getContext().getSystemService(Vibrator.class);
-        if (v != null && v.hasVibrator()) {
-            if ("voll".equals(call.getString("art"))) v.vibrate(VibrationEffect.createWaveform(new long[] { 0, 16, 70, 26 }, -1));
-            else if (Build.VERSION.SDK_INT >= 29) v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK));
-            else v.vibrate(VibrationEffect.createOneShot(11, VibrationEffect.DEFAULT_AMPLITUDE));
-        }
+        final String art = call.getString("art", "tipp");
+        getActivity().runOnUiThread(() -> {
+            if (lebt && vorn) Haptik.gib(getBridge().getWebView(), art);
+        });
         gib(call);
     }
 

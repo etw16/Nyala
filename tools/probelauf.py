@@ -199,6 +199,43 @@ def kamera():
     ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv())
 
 
+def leisteDa():
+    z = [l.strip() for l in sh('dumpsys window').split('\n') if re.search(r'type=statusBars', l) and 'visible=' in l]
+    return None if not z else any('visible=true' in l for l in z)
+
+
+def statusleiste():
+    """Oben ausgeblendet, wo ein Bild die Seite trägt, sonst da. Unten bleibt immer alles beim System"""
+    neuesHeute(); time.sleep(2); bild('heute-ohne-leiste'); logo = finde(r'Take a breather|Take a moment|Nyala:', 5); print('   Logo', logo, 'Leiste', leisteDa(), [l.strip()[:160] for l in sh('dumpsys window').split('\n') if 'type=statusBars' in l][:3])
+    ok('Heute: Statusleiste ausgeblendet', bis(lambda: leisteDa() is False, 6), leisteDa())
+    tipp(r'^More$'); time.sleep(1.5); ok('Mehr: Statusleiste da', bis(lambda: leisteDa() is True, 6), leisteDa()); bild('mehr-mit-leiste')
+    heim(); starten(); ok('Nach der Rückkehr noch richtig', bis(lambda: leisteDa() is True, 6), leisteDa())
+    neuesHeute(); time.sleep(1.5); ok('Wieder Heute: ausgeblendet, Logo am selben Platz', bis(lambda: leisteDa() is False, 6) and finde(r'Take a breather|Take a moment|Nyala:', 5) == logo, (leisteDa(), logo))
+
+
+def fotowahl():
+    """Ein Bild über die Fotoauswahl von Android, ohne eine einzige Medienberechtigung"""
+    from PIL import Image, ImageDraw
+    i = Image.new('RGB', (3000, 4000), (120, 110, 100)); ImageDraw.Draw(i).ellipse((1100, 500, 1900, 3600), fill=(200, 170, 140)); i.save('/tmp/probe.jpg', quality=90)
+    sh('mkdir -p /sdcard/Pictures'); adb('push', '/tmp/probe.jpg', '/sdcard/Pictures/probe.jpg'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
+    neuesHeute(); tipp(r'^Body$'); ok('Auswahl geöffnet', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(5); bild('fotoauswahl')
+    print('   Auswahl:', sh('dumpsys activity activities | grep -m1 topResumedActivity').strip(), texte()[:14])
+    n = finde(r'(Photo|Image|Media) taken|^Photo\b.*20\d\d|probe\.jpg', 12)
+    if n is None:
+        k = [kasten(x) for x in baum() if x.get('clickable') == 'true']; k = [x for x in k if 150 < x[2] - x[0] < 700 and 150 < x[3] - x[1] < 700]; n = k[0] if k else None
+    ok('Bild steht zur Wahl', n, texte()[:30])
+    if n is None: return zurueck()
+    sh(f'input tap {(n[0] + n[2]) // 2} {(n[1] + n[3]) // 2}'); time.sleep(3); tipp(r'^(Done|Add.*|Select)$', 2)
+    ok('Bild kommt in Nyala an', finde(r'^Save photo$|Without concrete wall|concrete', 25), texte()); time.sleep(6); bild('foto-gewaehlt')
+    r = sh(f'find /data/data/{A}/cache/fotowahl -type f 2>/dev/null'); ok('Zwischendatei ist wieder weg', not r.strip(), r)
+    ok('Foto gespeichert', tipp(r'^Save$', 20) and finde(r'second photo', 20), texte()); bild('koerper-foto')
+
+
+def haptik():
+    v = lambda: sh('dumpsys vibrator_manager 2>/dev/null || dumpsys vibrator').count(A)
+    neuesHeute(); a = v(); tipp(r'No alcohol.*this week'); time.sleep(1); b = v(); tipp(r'No alcohol.*this week'); time.sleep(1); print('   Einträge im Vibrationsprotokoll', a, b, v())
+
+
 def tastatur(): return 'mInputShown=true' in sh('dumpsys input_method')
 
 
@@ -312,7 +349,7 @@ sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Schriftwechsel', schriftWechsel), ('Berechtigungen', geschuetzt)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Statusleiste', statusleiste), ('Fotoauswahl', fotowahl), ('Haptik', haptik), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Schriftwechsel', schriftWechsel), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)

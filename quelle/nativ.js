@@ -24,6 +24,12 @@
     /* Inhalt in der App-Übersicht verbergen */
     geheim:an=>leise(ruf('geheim',{an})),
     impuls:art=>leise(ruf('impuls',{art})),
+    /* Statusleiste aus- oder einblenden. Die untere Leiste gehört immer dem System */
+    leiste:weg=>leise(ruf('leiste',{weg}).then(r=>document.documentElement.style.setProperty('--st-fest',(r.hoch||0)+'px'))),
+    /* Gibt es in der App etwas zurückzugehen? */
+    rueck:kann=>leise(ruf('rueck',{kann})),
+    /* Ein Foto aus der Auswahl von Android. null heißt: abgebrochen. Die Zwischendatei wird sofort nach dem Lesen gelöscht */
+    async foto(){const r=await ruf('foto');if(!r.ok)return null;try{const a=await fetch(C.convertFileSrc(r.pfad));if(!a.ok)throw 0;return {blob:await a.blob(),zeit:r.zeit||0};}catch(e){throw new Error('bild');}finally{leise(ruf('fotoWeg'));}},
     erlaubnis:()=>ruf('erlaubnis').then(r=>!!r.ok,()=>false),
     /* Datei an einem selbst gewählten Ort speichern, in Stücken von 1,5 MB. false heißt: abgebrochen */
     async save(name,blob){

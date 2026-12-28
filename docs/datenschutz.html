@@ -12,11 +12,13 @@ h2{font-size:22px;margin:32px 0 8px}h3{font-size:16px;margin:20px 0 4px}
 p{margin:0 0 12px}a{color:#F2D6A2}
 hr{border:0;border-top:1px solid #334041;margin:40px 0}
 .small{font-size:14px;color:#A9B0AE}
+nav{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 8px}nav a{padding:12px 0}
 </style>
 </head>
 <body><main>
 <h1>Nyala</h1>
-<section lang="de">
+<nav><a href="#de" lang="de">Deutsch</a><a href="#en" lang="en">English</a><a href="#fr" lang="fr">Français</a><a href="#es" lang="es">Español</a><a href="#it" lang="it">Italiano</a></nav>
+<section id="de" lang="de">
 <h2>Datenschutzerklärung</h2>
 <p class="small">Stand: Dezember 2026</p>
 <h3>Verantwortlich</h3>
@@ -26,9 +28,9 @@ hr{border:0;border-top:1px solid #334041;margin:40px 0}
 <h3>Welche Daten die App verarbeitet</h3>
 <p>Nyala speichert dein Ziel, deine Vorhaben und Häkchen, deine Einstellungen und, wenn du sie angibst, deinen Namen, Gewicht, Körpergröße, Körpermaße, Stimmung und Fotos. Alle diese Angaben zu deinem Körper und Befinden sind freiwillig. Die Daten liegen nur auf deinem Gerät und werden nicht an mich oder an Dritte übertragen. Nyala liest keine Daten aus Health Connect, Google Fit oder anderen Gesundheits-Apps und schreibt auch keine dorthin.</p>
 <h3>Kamera und Fotos</h3>
-<p>Die Kamera ist nur aktiv, solange die Aufnahmeansicht geöffnet ist. Ortsangaben in Fotos werden beim Speichern entfernt. Auch das Freistellen von Personen läuft vollständig auf deinem Gerät.</p>
-<h3>PIN und Fingerabdruck</h3>
-<p>Du kannst deine Fotos mit einer PIN schützen und auf Wunsch per Fingerabdruck öffnen. Den Fingerabdruck prüft Android. Nyala erfährt nur, ob die Prüfung erfolgreich war.</p>
+<p>Die Kamera ist nur aktiv, solange die Aufnahmeansicht geöffnet ist. Wählst du ein Foto aus deiner Galerie, bekommt Nyala von Android nur dieses eine Bild. Ortsangaben in Fotos werden beim Speichern entfernt. Auch das Freistellen von Personen läuft vollständig auf deinem Gerät.</p>
+<h3>PIN und Biometrie</h3>
+<p>Du kannst Fotos und Messwerte mit einer PIN schützen und auf Wunsch biometrisch entsperren, zum Beispiel mit dem Fingerabdruck. Das prüft Android. Nyala erfährt nur, ob die Prüfung erfolgreich war. Die PIN schützt den Zugriff in der App, sie verschlüsselt die Daten nicht zusätzlich.</p>
 <h3>Erinnerungen</h3>
 <p>Erinnerungen werden auf deinem Gerät geplant und ausgelöst. Dafür fragt die App nach der Berechtigung für Benachrichtigungen. Dabei werden keine Daten übertragen.</p>
 <h3>Internet</h3>
@@ -37,13 +39,15 @@ hr{border:0;border-top:1px solid #334041;margin:40px 0}
 <p>Sicherungsdateien, Berichte, Bilder und Filme entstehen auf deinem Gerät. Sie verlassen es nur, wenn du sie selbst speicherst oder teilst, und gehen dann nur an den Ort oder die App, die du auswählst. Sicherungsdateien sind nicht verschlüsselt. Von der automatischen Datensicherung von Android ist Nyala ausgenommen.</p>
 <h3>Löschen</h3>
 <p>Mit „Mehr“, „Einstellungen“, „App zurücksetzen“ oder durch Deinstallieren löschst du alle Daten in der App. Dateien, die du selbst gespeichert oder geteilt hast, bleiben bestehen.</p>
+<h3>Gesundheit</h3>
+<p>Nyala begleitet dich im Alltag. Die App ersetzt keine medizinische Beratung, Diagnose oder Behandlung.</p>
 <h3>Links zu anderen Anbietern</h3>
 <p>Die App enthält einen Link zu PayPal für freiwillige Unterstützung. PayPal öffnet sich erst, wenn du ihn antippst, und ist für die Datenverarbeitung dort selbst verantwortlich. Diese Webseite liegt bei GitHub. Beim Aufruf verarbeitet GitHub technische Daten wie deine IP-Adresse.</p>
 <h3>Deine Rechte</h3>
 <p>Deine Einträge in der App liegen nur bei dir, ich kann sie weder einsehen noch herausgeben, berichtigen oder löschen. Schreibst du mir eine E-Mail, nutze ich deine Angaben nur, um dir zu antworten. Bei Fragen erreichst du mich unter <a href="mailto:tempasto@mail.de">tempasto@mail.de</a>.</p>
 </section>
 <hr>
-<section lang="en">
+<section id="en" lang="en">
 <h2>Privacy Policy</h2>
 <p class="small">Last updated: December 2026</p>
 <h3>Controller</h3>
@@ -53,9 +57,9 @@ hr{border:0;border-top:1px solid #334041;margin:40px 0}
 <h3>What data the app processes</h3>
 <p>Nyala stores your goal, your weekly commitments and check marks, your settings and, if you enter them, your name, weight, height, body measurements, mood and photos. All details about your body and wellbeing are optional. The data is stored only on your device and is never transmitted to me or to third parties. Nyala does not read data from Health Connect, Google Fit or other health apps, and does not write any data to them.</p>
 <h3>Camera and photos</h3>
-<p>The camera is only active while the capture view is open. Location data in photos is removed when they are saved. Cutting out people from the background also happens entirely on your device.</p>
-<h3>PIN and fingerprint</h3>
-<p>You can protect your photos with a PIN and, if you like, open them with your fingerprint. Android checks the fingerprint. Nyala only learns whether the check succeeded.</p>
+<p>The camera is only active while the capture view is open. If you choose a photo from your gallery, Android gives Nyala only that one picture. Location data in photos is removed when they are saved. Cutting out people from the background also happens entirely on your device.</p>
+<h3>PIN and biometrics</h3>
+<p>You can protect photos and measurements with a PIN and, if you like, unlock them with biometrics such as your fingerprint. Android does the checking. Nyala only learns whether the check succeeded. The PIN protects access within the app; it does not additionally encrypt the data.</p>
 <h3>Reminders</h3>
 <p>Reminders are scheduled and triggered on your device. For this, the app asks for permission to send notifications. No data is transmitted.</p>
 <h3>Internet</h3>
@@ -64,10 +68,99 @@ hr{border:0;border-top:1px solid #334041;margin:40px 0}
 <p>Backup files, reports, images and films are created on your device. They only leave it when you save or share them yourself, and then only go to the place or app you choose. Backup files are not encrypted. Nyala is excluded from Android’s automatic backup.</p>
 <h3>Deletion</h3>
 <p>Resetting the app in its settings or uninstalling it deletes all data in the app. Files you have saved or shared yourself remain.</p>
+<h3>Health</h3>
+<p>Nyala supports you in everyday life. It does not replace medical advice, diagnosis or treatment.</p>
 <h3>Links to other services</h3>
 <p>The app contains a link to PayPal for voluntary support. PayPal only opens when you tap it and is itself responsible for any data processing there. This web page is hosted by GitHub. When you open it, GitHub processes technical data such as your IP address.</p>
 <h3>Your rights</h3>
 <p>Your entries in the app are stored only with you; I cannot view, disclose, correct or delete them. If you send me an email, I use your details only to reply. If you have questions, contact me at <a href="mailto:tempasto@mail.de">tempasto@mail.de</a>.</p>
+</section>
+<hr>
+<section id="fr" lang="fr">
+<h2>Politique de confidentialité</h2>
+<p class="small">Mise à jour : décembre 2026</p>
+<h3>Responsable</h3>
+<p>Maximilian Welter<br>E-mail : <a href="mailto:tempasto@mail.de">tempasto@mail.de</a></p>
+<h3>En bref</h3>
+<p>Je ne collecte aucune donnée sur toi avec Nyala. Tout ce que tu saisis reste sur ton appareil. Il n’y a ni compte, ni publicité, ni service d’analyse ou de suivi.</p>
+<h3>Données traitées par l’application</h3>
+<p>Nyala enregistre ton objectif, tes engagements et tes coches, tes réglages et, si tu les indiques, ton prénom, ton poids, ta taille, tes mensurations, ton humeur et tes photos. Tout ce qui concerne ton corps et ton bien-être est facultatif. Les données se trouvent uniquement sur ton appareil et ne sont transmises ni à moi ni à des tiers. Nyala ne lit aucune donnée de Health Connect, de Google Fit ou d’autres applications de santé et n’y écrit rien.</p>
+<h3>Caméra et photos</h3>
+<p>La caméra n’est active que lorsque l’écran de prise de vue est ouvert. Si tu choisis une photo dans ta galerie, Android ne donne à Nyala que cette image. Les données de lieu sont supprimées des photos à l’enregistrement. Le détourage des personnes se fait lui aussi entièrement sur ton appareil.</p>
+<h3>PIN et biométrie</h3>
+<p>Tu peux protéger tes photos et tes mesures avec un code PIN et, si tu le souhaites, les déverrouiller par biométrie, par exemple avec ton empreinte digitale. C’est Android qui vérifie. Nyala apprend seulement si la vérification a réussi. Le PIN protège l’accès dans l’application, il ne chiffre pas les données en plus.</p>
+<h3>Rappels</h3>
+<p>Les rappels sont programmés et déclenchés sur ton appareil. Pour cela, l’application demande l’autorisation d’envoyer des notifications. Aucune donnée n’est transmise.</p>
+<h3>Internet</h3>
+<p>Android indique l’autorisation « Internet » pour Nyala, car l’affichage interne de l’application en a besoin. Nyala ne charge et n’envoie rien par ce biais.</p>
+<h3>Sauvegarde et partage</h3>
+<p>Les fichiers de sauvegarde, bilans, images et films sont créés sur ton appareil. Ils ne le quittent que si tu les enregistres ou les partages toi-même, et uniquement vers l’emplacement ou l’application que tu choisis. Les fichiers de sauvegarde ne sont pas chiffrés. Nyala est exclue de la sauvegarde automatique d’Android.</p>
+<h3>Suppression</h3>
+<p>Réinitialiser l’application dans ses réglages ou la désinstaller supprime toutes les données qu’elle contient. Les fichiers que tu as enregistrés ou partagés toi-même sont conservés.</p>
+<h3>Santé</h3>
+<p>Nyala t’accompagne au quotidien. L’application ne remplace ni un avis médical, ni un diagnostic, ni un traitement.</p>
+<h3>Liens vers d’autres services</h3>
+<p>L’application contient un lien vers PayPal pour un soutien volontaire. PayPal ne s’ouvre que si tu touches ce lien et est responsable du traitement des données qui y est effectué. Cette page web est hébergée par GitHub. Lorsque tu l’ouvres, GitHub traite des données techniques comme ton adresse IP.</p>
+<h3>Tes droits</h3>
+<p>Tes saisies se trouvent uniquement chez toi ; je ne peux ni les consulter, ni les communiquer, les corriger ou les supprimer. Si tu m’écris un e-mail, j’utilise tes informations uniquement pour te répondre. Pour toute question : <a href="mailto:tempasto@mail.de">tempasto@mail.de</a>.</p>
+</section>
+<hr>
+<section id="es" lang="es">
+<h2>Política de privacidad</h2>
+<p class="small">Última actualización: diciembre de 2026</p>
+<h3>Responsable</h3>
+<p>Maximilian Welter<br>Correo: <a href="mailto:tempasto@mail.de">tempasto@mail.de</a></p>
+<h3>En pocas palabras</h3>
+<p>Con Nyala no recojo ningún dato sobre ti. Todo lo que introduces se queda en tu dispositivo. No hay cuenta de usuario, ni publicidad, ni servicios de análisis o seguimiento.</p>
+<h3>Qué datos trata la aplicación</h3>
+<p>Nyala guarda tu objetivo, tus propósitos y marcas, tus ajustes y, si los indicas, tu nombre, peso, altura, medidas corporales, estado de ánimo y fotos. Todo lo relacionado con tu cuerpo y tu bienestar es voluntario. Los datos están solo en tu dispositivo y no se transmiten ni a mí ni a terceros. Nyala no lee datos de Health Connect, Google Fit ni de otras aplicaciones de salud, y tampoco escribe en ellas.</p>
+<h3>Cámara y fotos</h3>
+<p>La cámara solo está activa mientras la pantalla de captura está abierta. Si eliges una foto de tu galería, Android entrega a Nyala únicamente esa imagen. Los datos de ubicación de las fotos se eliminan al guardarlas. El recorte de personas también se realiza por completo en tu dispositivo.</p>
+<h3>PIN y biometría</h3>
+<p>Puedes proteger tus fotos y medidas con un PIN y, si quieres, desbloquearlas con biometría, por ejemplo con tu huella dactilar. La comprobación la hace Android. Nyala solo sabe si ha sido correcta. El PIN protege el acceso dentro de la aplicación; no cifra adicionalmente los datos.</p>
+<h3>Recordatorios</h3>
+<p>Los recordatorios se programan y se activan en tu dispositivo. Para ello, la aplicación pide permiso para enviar notificaciones. No se transmite ningún dato.</p>
+<h3>Internet</h3>
+<p>Android muestra el permiso «Internet» para Nyala porque la visualización interna de la aplicación lo necesita. Nyala no carga ni envía nada a través de él.</p>
+<h3>Copias y compartir</h3>
+<p>Las copias de seguridad, los informes, las imágenes y los vídeos se crean en tu dispositivo. Solo salen de él si tú los guardas o los compartes, y únicamente hacia el lugar o la aplicación que elijas. Las copias de seguridad no están cifradas. Nyala está excluida de la copia de seguridad automática de Android.</p>
+<h3>Eliminación</h3>
+<p>Al restablecer la aplicación en sus ajustes o al desinstalarla se borran todos los datos que contiene. Los archivos que hayas guardado o compartido por tu cuenta se conservan.</p>
+<h3>Salud</h3>
+<p>Nyala te acompaña en tu día a día. No sustituye el asesoramiento, el diagnóstico ni el tratamiento médico.</p>
+<h3>Enlaces a otros servicios</h3>
+<p>La aplicación contiene un enlace a PayPal para el apoyo voluntario. PayPal solo se abre si tocas el enlace y es responsable del tratamiento de datos que realiza. Esta página web está alojada en GitHub. Al abrirla, GitHub trata datos técnicos como tu dirección IP.</p>
+<h3>Tus derechos</h3>
+<p>Tus datos de la aplicación están solo contigo; no puedo verlos, facilitarlos, corregirlos ni borrarlos. Si me escribes un correo, uso tus datos únicamente para responderte. Si tienes preguntas, escríbeme a <a href="mailto:tempasto@mail.de">tempasto@mail.de</a>.</p>
+</section>
+<hr>
+<section id="it" lang="it">
+<h2>Informativa sulla privacy</h2>
+<p class="small">Ultimo aggiornamento: dicembre 2026</p>
+<h3>Titolare</h3>
+<p>Maximilian Welter<br>E-mail: <a href="mailto:tempasto@mail.de">tempasto@mail.de</a></p>
+<h3>In breve</h3>
+<p>Con Nyala non raccolgo alcun dato su di te. Tutto ciò che inserisci resta sul tuo dispositivo. Non ci sono account, pubblicità né servizi di analisi o tracciamento.</p>
+<h3>Quali dati tratta l’app</h3>
+<p>Nyala salva il tuo obiettivo, i tuoi propositi e le spunte, le impostazioni e, se li indichi, nome, peso, altezza, misure del corpo, umore e foto. Tutto ciò che riguarda il tuo corpo e il tuo benessere è facoltativo. I dati si trovano solo sul tuo dispositivo e non vengono trasmessi né a me né a terzi. Nyala non legge dati da Health Connect, Google Fit o altre app per la salute e non vi scrive nulla.</p>
+<h3>Fotocamera e foto</h3>
+<p>La fotocamera è attiva solo mentre la schermata di scatto è aperta. Se scegli una foto dalla galleria, Android consegna a Nyala solo quell’immagine. I dati sulla posizione vengono rimossi dalle foto al momento del salvataggio. Anche lo scontorno delle persone avviene interamente sul tuo dispositivo.</p>
+<h3>PIN e biometria</h3>
+<p>Puoi proteggere foto e misure con un PIN e, se vuoi, sbloccarle con la biometria, per esempio con l’impronta digitale. La verifica è di Android. Nyala viene a sapere solo se è riuscita. Il PIN protegge l’accesso nell’app, non cifra ulteriormente i dati.</p>
+<h3>Promemoria</h3>
+<p>I promemoria vengono programmati e attivati sul tuo dispositivo. Per questo l’app chiede il permesso di inviare notifiche. Non viene trasmesso alcun dato.</p>
+<h3>Internet</h3>
+<p>Android indica per Nyala il permesso «Internet» perché la visualizzazione interna dell’app ne ha bisogno. Nyala non carica né invia nulla in questo modo.</p>
+<h3>Backup e condivisione</h3>
+<p>File di backup, resoconti, immagini e video vengono creati sul tuo dispositivo. Lo lasciano solo se li salvi o li condividi tu, e solo verso il luogo o l’app che scegli. I file di backup non sono cifrati. Nyala è esclusa dal backup automatico di Android.</p>
+<h3>Eliminazione</h3>
+<p>Ripristinando l’app nelle impostazioni o disinstallandola si cancellano tutti i dati che contiene. I file che hai salvato o condiviso tu restano.</p>
+<h3>Salute</h3>
+<p>Nyala ti accompagna nella vita di ogni giorno. L’app non sostituisce un parere medico, una diagnosi o un trattamento.</p>
+<h3>Link ad altri servizi</h3>
+<p>L’app contiene un link a PayPal per il sostegno volontario. PayPal si apre solo se tocchi il link ed è responsabile del trattamento dei dati che vi avviene. Questa pagina web è ospitata da GitHub. Quando la apri, GitHub tratta dati tecnici come il tuo indirizzo IP.</p>
+<h3>I tuoi diritti</h3>
+<p>I tuoi dati nell’app si trovano solo da te; non posso vederli, comunicarli, correggerli o cancellarli. Se mi scrivi un’e-mail, uso i tuoi dati solo per risponderti. Per domande scrivimi a <a href="mailto:tempasto@mail.de">tempasto@mail.de</a>.</p>
 </section>
 </main></body>
 </html>
