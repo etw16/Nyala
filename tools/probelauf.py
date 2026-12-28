@@ -188,8 +188,8 @@ def sicherung():
 def kamera():
     neuesHeute(); tipp(r'^Body$'); time.sleep(1); print('   Knopf', finde(r'Turn on photos', 6)); tipp(r'Turn on photos', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
     if not finde(r'first photo', 3):
-        if not finde(r'^Photo', 2): tipp(r'^Check-ins', 4)
-        print('   zu sehen:', texte()); zurueck(); tipp(r'^Body$', 4)
+        if not finde(r'^Photo', 2): tipp(r'^Check-ins.*Optional', 4)
+        tipp(r'^Photo', 4); print('   zu sehen:', texte()); bild('messen-an'); zurueck()
     bild('koerper')
     tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
