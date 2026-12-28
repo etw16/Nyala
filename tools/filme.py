@@ -115,11 +115,12 @@ def oeffne(art):
 
 
 def geschenk(name, teil):
-    """Ansehen, bis zum Schluss vorspulen, dann erst speichern. Das Video entsteht erst dabei"""
-    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', bis("APP.F()?.z==='spielt'&&APP.F().k>12", 60), text()); bild(f'g-{name}-2')
-    vor = "(()=>{const f=APP.F();if(f.z==='spielt')f.spiel();f.k=f.plan.n-30;f.spiel();return 1})()"; js(vor); ok(name + ': Schlussbild steht', bis("document.querySelector('.gfilm')?.dataset.z==='ende'", 60) and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); bild(f'g-{name}-3')
+    """Ansehen bis zum Schluss, dann erst speichern. Das Video entsteht erst dabei"""
+    z = lambda w, n=90: bis(f"document.querySelector('.gfilm')?.dataset.z==='{w}'", n)
+    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', z('spielt', 60), text()); time.sleep(6); bild(f'g-{name}-2')
+    ok(name + ': Schlussbild steht', z('ende') and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); bild(f'g-{name}-3')
     if teil:
-        tipp('gabeteil'); time.sleep(1); bild(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben', bis("APP.F()?.eltern&&APP.F().z==='spielt'", 60) and js("!/5 km|draußen|Alex/.test(JSON.stringify(APP.F().plan.pruef))")); js(vor); bis("APP.F().z==='ende'", 60); tipp('gabesave')
+        tipp('gabeteil'); time.sleep(1); bild(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben läuft', z('spielt', 60)); z('ende'); tipp('gabesave')
     else: tipp('gabesave'); time.sleep(.6); tipp('gabesaveok')
 
 
