@@ -117,7 +117,7 @@ def baue(name, soll):
     if not p.get('src'):
         ok(name + ': gebaut', False, p); print(sh('logcat -d -s NyalaFilm MediaCodec CCodec ACodec | tail -20')); return None
     sek = time.time() - t; i = js('NATIVE.filmInfo'); pfad = p['src'].split('_capacitor_file_')[1]
-    d = adb('exec-out', 'run-as', A, 'cat', pfad); z = f'{O}/{name}.mp4'; open(z, 'wb').write(d)
+    d = adb('exec-out', 'cat', pfad); z = f'{O}/{name}.mp4'; open(z, 'wb').write(d)
     f = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-count_packets', '-of', 'json', z], capture_output=True).stdout or b'{}')
     s = f.get('streams', []); v = s[0] if s else {}; dauer = float(f.get('format', {}).get('duration', 0))
     print(f"FILM {name} {v.get('codec_name')} {v.get('width')}x{v.get('height')} {v.get('r_frame_rate')} {v.get('nb_read_packets')} Bilder {dauer:.2f}s {len(d)/1e6:.1f} MB Spuren {len(s)} gebaut in {i['ms']/1000:.0f}s, mit Ebenen {sek:.0f}s, Tags {f.get('format',{}).get('tags')}", flush=True)
@@ -151,10 +151,10 @@ try:
                 q = sh('content query --uri content://media/external/video/media --projection _display_name:is_pending:relative_path'); ok('Eintrag ist fertig, nichts halb', 'is_pending=0' in q and 'is_pending=1' not in q, q)
                 tipp('filmteil'); time.sleep(4); bild('teilen'); t = sh('dumpsys activity activities | grep -m3 -i "resumed"'); ok('Android zeigt die Auswahl zum Teilen', re.search(r'[Cc]hooser|intentresolver', t), t)
                 sh('input keyevent KEYCODE_BACK'); time.sleep(2); ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
-                n = sh(f'run-as {A} find cache/film -type f'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
+                n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
                 sh('input keyevent KEYCODE_HOME'); time.sleep(3); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(2)
-                ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'run-as {A} find cache/film -type f'); ok('Und die Datei auch', not n.strip(), n)
-                tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'run-as {A} find cache/film -type f'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
+                ok('Nach dem Verlassen ist die Vorschau weg', bis("!document.querySelector('.fbox')&&/Du hast Nyala verlassen/.test(document.querySelector('#dlg').innerText)", 15), text()); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Und die Datei auch', not n.strip(), n)
+                tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
                 tipp('filmteil'); time.sleep(1); bild('hinweis'); f = sh('dumpsys window windows | grep -i -c "SECURE"'); ok('Persönliche Vorschau ist in der App-Übersicht verborgen', int(f.strip() or 0) > 0, f)
 except Exception as e:

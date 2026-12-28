@@ -4,6 +4,7 @@ __pycache__/
 www/app-*.js
 www/index.html
 www/nativ.js
+www/film.js
 www/veraltet.html
 *.jks
 schluessel*
