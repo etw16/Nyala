@@ -61,6 +61,18 @@ jobs:
           name: Nyala-Release-Probe
           path: Nyala-Release-Probe.apk
           if-no-files-found: error
+      # Zeigt, dass die Store-Datei gebaut werden kann. Hochladen lässt sie sich erst mit dem eigenen Schlüssel
+      - name: Store-Datei ohne Unterschrift bauen
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../Nyala-ohne-Unterschrift.aab
+          ls -l ../*.aab ../*.apk && sha256sum ../*.aab ../*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nyala-Store-ohne-Unterschrift
+          path: Nyala-ohne-Unterschrift.aab
+          if-no-files-found: error
       - name: Datei für den Play Store bauen
         if: ${{ inputs.store }}
         working-directory: android

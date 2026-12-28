@@ -1567,7 +1567,7 @@ const filmSag=t=>{const e=$('.fstand',dlg);if(e)e.textContent=t;};
 const filmFort=()=>{if(WG)return wgFort();if(FI?.auftakt)return gabeFort();if(!FI||FI.phase==='wahl')return;filmNr++;while(stack.length&&!stack.at(-1).cls.includes('filmw'))stack.pop();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false,fehl:'Du hast Nyala verlassen. Deshalb wurde die Vorschau gelöscht.'});geheimJetzt();if(stack.length)draw(true);};
 Object.assign(X,{
   /* Gleich nach dem Einrichten, genau einmal. Die Challenge ist da schon gespeichert */
-  async auftaktda(){const m=new Image(),t=Theme.da&&Theme.get(filmOrt(lauf()));if(t){m.src=t.menue||t.images[1].path;await Promise.race([m.decode().catch(()=>{}),warte(300)]);}if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();gabeStart(false);},
+  async auftaktda(){const t=Theme.da&&Theme.get(filmOrt(lauf()));if(t){const m=new Image();m.src=t.menue||t.images[1].path;await Promise.race([m.decode().catch(()=>{}),warte(300)]);}if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();gabeStart(false);},
   auftaktfilm(){if(Theme.da)gabeStart(true);},
   film(){const r=BR||lauf();if(Theme.da&&today()>r.end)filmStart(r);},
   filmort(id){FI.ort=id;FI.fehl='';draw();},
