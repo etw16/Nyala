@@ -884,8 +884,8 @@ function week(d,r=runDer(d)){
 function setze(d,g,v){const r=runDer(d),k=wk(r,monday(d));S.weeks[k]??={g:goalsOf(monday(d),r).map(x=>({...x})),t:r.id===S.id?ambiente():undefined};const l=S.log[d]??={};if(v)l[g.id]=v;else delete l[g.id];}
 const setVal=(d,g,v)=>{setze(d,g,v);return save();};
 /* Häkchen, die noch nicht gespeichert werden konnten. Erst wenn das gelingt, gibt es die Vibration und das volle Licht */
-let noch={m:new Map(),hell:null};const nochNicht=(g,d)=>noch.m.has(d+'|'+g.id);
-function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell;noch={m:new Map(),hell:null};if(an)tick(!!h);if(h&&!stack.length)vollesLicht();}
+const leerN=()=>({m:new Map(),hell:null});let noch=leerN();const nochNicht=(g,d)=>noch.m.has(d+'|'+g.id);
+function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell;noch=leerN();if(an)tick(!!h);if(h&&!stack.length)vollesLicht();}
 const wochen=(a,b)=>Math.round(diff(monday(a),monday(b))/7)+1;
 /* Zwölf Wochen sind genau 84 Tage ab dem ersten Tag. Nur vor dieser Regel angelegte Challenges enden weiter an einem Sonntag */
 const bisEnde=(start,n,regel=2)=>regel===2?add(start,7*n-1):add(monday(start),7*n-1);
@@ -1178,7 +1178,7 @@ const X={
   back:pop,
   nochspeichern(){if(save())refresh();},
   task(id,el){const d=el.dataset.d,m=monday(d),r=runDer(d),g=goalsOf(m,r).find(x=>x.id===id);if(!g||pausiert(d,r))return;const an=!val(g,d);
-    const w=d+'|'+id;noch.m.has(w)?noch.m.delete(w):noch.m.set(w,an);setze(d,g,an?1:0);const k=wk(r,m),voll=etappe(week(m,r))===5;if(noch.hell&&!voll){delete S.hell[noch.hell];noch.hell=null;}
+    const w=d+'|'+id;noch.m.has(w)?noch.m.delete(w):noch.m.set(w,an);setze(d,g,an?1:0);const k=wk(r,m),voll=etappe(week(m,r))===5;/* Es zählt die Woche, die auf ihr volles Licht wartet, nicht die gerade bearbeitete */if(noch.hell&&etappe(week(noch.hell.split('|')[1],lauf()))<5){delete S.hell[noch.hell];noch.hell=null;}
     if(an&&m===monday(today())&&r.id===S.id&&voll&&!S.hell[k]){S.hell[k]=1;noch.hell=k;}save();refresh();},
   step(v){const l=S.mass.find(m=>m.id===F.id)?.vals.at(-1)?.v||0,x=Math.max(0,(parse(F.v)||l)+v*F.step);F.v=num(Math.round(x*100)/100);$('[data-f=v]',dlg).value=F.v;F.eig=true;if(F.frage){F.frage='';draw();}zahlPasst();nachEingabe();},
   ok(){if(F.leer&&!F.v.trim())return F.ok(null);const x=parse(F.v);if(!(x>=0))return err('Bitte einen gültigen Wert eingeben.');F.ok(x);},
@@ -1787,7 +1787,7 @@ async function uebernehmen(n){
   try{for(const p of n.fotos)await DB.put({...p,id:gen+'-'+p.id,lid:p.id,gen});
     const da=(await DB.all()).filter(p=>p.gen===gen);if(da.length!==n.fotos.length||da.some(p=>!n.fotos.some(q=>gen+'-'+q.id===p.id&&q.blob.size===p.blob.size)))throw 0;
     const neu=norm(n.S);neu.gen=gen;neu.hk=S.hk;neu.pin=S.pin;neu.bio=S.bio;/* Wer den Hinweis hier abgeschaltet hat, bekommt ihn auch durch eine ältere Sicherung nicht zurück */neu.sp.ok||=S.sp.ok;neu.sp.aus||=S.sp.aus;if((S.sp.next||'')>(neu.sp.next||''))neu.sp.next=S.sp.next;const t=JSON.stringify(neu);localStorage.setItem(KEY,t);if(localStorage.getItem(KEY)!==t)throw 0;
-    S=neu;Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};setPhotos(da);await aufraeumen().catch(()=>{});save();return true;
+    noch=leerN();S=neu;Object.values(urls).forEach(u=>URL.revokeObjectURL(u));urls={};setPhotos(da);await aufraeumen().catch(()=>{});save();return true;
   }catch(e){try{if(alt!==null)localStorage.setItem(KEY,alt);else localStorage.removeItem(KEY);for(const p of await DB.all())if(p.gen===gen)await DB.del(p.id);}catch(x){}return false;}
 }
 /* Zurücksetzen über zwei Speicher hinweg. Der Vermerk steht zuerst und geht zuletzt. Bricht es dazwischen ab, macht der nächste Start genau hier weiter,
@@ -1798,7 +1798,7 @@ async function loeschen(){const war=gesperrt;let vermerkt=false;
   gesperrt=true;clearTimeout(planUhr);
   try{await DB.clear();}catch(e){if(!fotosWeg){try{localStorage.removeItem(WEG);}catch(x){}gesperrt=war;}return 'fotos';}
   fotosWeg=true;if(window.NATIVE?.allesWeg)try{await NATIVE.allesWeg();}catch(e){return 'stand';}try{const l=()=>Object.keys(localStorage).filter(k=>k.startsWith(KEY)&&k!==WEG);for(const k of l())localStorage.removeItem(k);if(l().length)throw 0;localStorage.removeItem(WEG);if(localStorage.getItem(WEG))throw 0;}catch(e){return 'stand';}
-  fotosWeg=false;gesperrt=false;return '';}
+  fotosWeg=false;gesperrt=false;noch=leerN();/* Für verworfene Häkchen gibt es keine Vibration mehr */return '';}
 let fotosWeg=false;
 const meins=p=>(p.gen||null)===(S.gen||null);
 async function aufraeumen(){for(const p of await DB.all())if(!meins(p))await DB.del(p.id);}
