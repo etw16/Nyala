@@ -17,6 +17,8 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/nacht</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_start</item>
+        <!-- Gilt nur für das Startbild. Danach regelt MainActivity die obere Leiste -->
+        <item name="android:windowFullscreen">true</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

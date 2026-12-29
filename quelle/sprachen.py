@@ -691,3 +691,9 @@ T.update({
 'Foto vom ${dJahr(p.date)}':('Photo from ${dJahr(p.date)}', 'Photo du ${dJahr(p.date)}', 'Foto del ${dJahr(p.date)}', 'Foto del ${dJahr(p.date)}'),
 '<em>Eintragen<':('<em>Add<', '<em>Ajouter<', '<em>Añadir<', '<em>Inserisci<'),
 '<em>Verlauf$':('<em>History$', '<em>Évolution$', '<em>Evolución$', '<em>Andamento$')})
+
+# 5.8
+T.update({
+'<span>Eintragen<':('<span>Add<', '<span>Ajouter<', '<span>Añadir<', '<span>Inserisci<'),
+'<span>Verlauf<':('<span>History<', '<span>Évolution<', '<span>Evolución<', '<span>Andamento<'),
+"'Warum ist die Statusleiste ausgeblendet?','Damit du dich auf dich selbst, deine Vorhaben und dein Ziel konzentrieren kannst, bleibt die Statusleiste in Nyala ausgeblendet. Wisch vom oberen Bildschirmrand nach unten, um sie kurz einzublenden.'":("'Why is the status bar hidden?','Nyala hides the status bar so you can focus on yourself, your actions and your goal. Swipe down from the top edge of the screen to bring it back briefly.'", "'Pourquoi la barre d’état est-elle masquée ?','Nyala masque la barre d’état pour te permettre de te concentrer sur toi, tes actions et ton objectif. Fais glisser ton doigt vers le bas depuis le bord supérieur de l’écran pour la faire apparaître un instant.'", "'¿Por qué está oculta la barra de estado?','Nyala oculta la barra de estado para que puedas centrarte en ti, en tus propósitos y en tu objetivo. Desliza el dedo hacia abajo desde el borde superior de la pantalla para verla momentáneamente.'", "'Perché la barra di stato è nascosta?','Nyala nasconde la barra di stato per aiutarti a concentrarti su di te, sui tuoi propositi e sul tuo obiettivo. Scorri verso il basso dal bordo superiore dello schermo per visualizzarla per un momento.'")})

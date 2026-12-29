@@ -53,13 +53,26 @@ const einsFarbe=(r,g,b)=>{const c=lw(2,2),x=c.getContext('2d');x.fillStyle=`rgb(
 const ORTE={sporthalle:{e:.42,a:.24},wellness:{e:.4,a:.16,b:.32},wald:{e:.42,a:.12},laufbahn:{e:.3,a:.12,b:.14},strand:{e:.44,a:.14,b:.4},rooftop:{e:.42,a:.16},berge:{e:.44,a:.14,b:.22}};
 /* Pause vor dem Zitat, Standzeit bei zwei Zeilen, Schluss ab der Bewegung des Logos */
 const ZEIT={erinnerung:[.55,4.05,6.05],teilen:[.8,4,5.95],auftakt:[.35,4.1,5.3]};
-const schriften=()=>Promise.all([document.fonts.load('800 100px NyalaLogo','NYLA'),document.fonts.load(M(80),'Aäé'),document.fonts.load(HK(60),'Aäé')]);
+let schrift=null;
+const schriften=()=>schrift||=Promise.all([document.fonts.load('800 100px NyalaLogo','NYLA'),document.fonts.load(M(80),'Aäé'),document.fonts.load(HK(60),'Aäé')]).catch(e=>{schrift=null;throw e;});
+/* Kurz Luft holen, damit Berührung und Bewegung nicht warten müssen */
+const luft=()=>new Promise(r=>setTimeout(r));
+/* Was beim Auftakt für alle gleich ist: die Bilder des Ortes, das Logo und der Lichtfächer. Vorgehalten wird immer nur ein Ort, eigene Texte nie */
+let vorrat=new Map(),vorOrt='';
+const fest=(ort,was,mach)=>{if(vorOrt!==ort){vorrat=new Map();vorOrt=ort;}if(!vorrat.has(was)){const v=vorrat,p=(async()=>mach())();v.set(was,p);p.catch(()=>v.delete(was));}return vorrat.get(was);};
+const ortsbild=(d,i)=>fest(d.ort,'bild'+i,async()=>{const m=await bildLaden(d.bilder[i]);await luft();return ort(m,d.fokus,(ORTE[d.ort]||ORTE.sporthalle).b);});
+/* Vorbereiten, solange noch eingerichtet wird */
+async function vor(d){await schriften();for(const i of [0,1]){await ortsbild(d,i);await luft();}await fest(d.ort,'logo',logo);await luft();await fest(d.ort,'licht',()=>faecher(1));}
+const frei=()=>{vorrat=new Map();vorOrt='';};
 /* d: {art,ort,bilder:[6 Pfade],fokus,szenen:[{dauer,luecke,teile:[{t,r,ab?,vor?}],foto?}],zitat,figur,claim:[a,b]}
    ab: Sekunden, die ein Teil später kommt als seine Szene */
 async function plan(d){
   await schriften();const auf=d.art==='auftakt',O=ORTE[d.ort]||ORTE.sporthalle,Z=ZEIT[d.art];
   const E=[],fuege=(c,art)=>{E.push({c,art});return E.length-1;},T=[],pruef=[];
-  const n=auf?2:6,orte=[];for(let i=0;i<n;i++)orte.push(fuege(ort(await bildLaden(d.bilder[i]),d.fokus,O.b),'jpg'));
+  const n=auf?2:6,orte=[];
+  if(auf)for(const c of await Promise.all([0,1].map(i=>ortsbild(d,i))))orte.push(fuege(c,'jpg'));
+  else for(let i=0;i<n;i++)orte.push(fuege(ort(await bildLaden(d.bilder[i]),d.fokus,O.b),'jpg'));
+  await luft();
   /* Ein Textblock wächst von OBEN nach unten. Ist er zu hoch, rückt er nach oben */
   const block=(teile,von,bis,oben=OBEN,mitte=false)=>{let y=0;const l=[];for(const [i,p] of teile.entries()){const [f,,,ab,vor]=R[p.r],s=p.satz||satz(p.t,p.r);if(!s)continue;if(i)y+=p.vor??vor;for(const z of s.z){l.push({z,px:s.px,f:f(s.px),y,farbe:p.r==='name'?ZWEIT:WARM,p});y+=s.px*ab;}}
     const y0=Math.min(oben,UNTEN-y),gr=new Map();for(const q of l){if(!gr.has(q.p))gr.set(q.p,[]);gr.get(q.p).push(q);}
@@ -69,10 +82,10 @@ async function plan(d){
   let t=0;for(const [i,s] of d.szenen.entries()){const von=t+(i?s.luecke??.45:.65),bis=von+s.dauer;
     if(s.foto){const m=await createImageBitmap(s.foto),w=594,h=792,c=lw(w,h),x=c.getContext('2d'),q=Math.max(w/m.width,h/m.height);x.beginPath();x.roundRect(0,0,w,h,20);x.clip();x.imageSmoothingQuality='high';x.drawImage(m,(w-m.width*q)/2,(h-m.height*q)*.12,m.width*q,m.height*q);m.close?.();
       T.push({b:fuege(c,'png'),x:X0,y:700,w,h,von,bis});block(s.teile,von,bis,1524);}
-    else block(s.teile,von,bis);t=bis;}
+    else block(s.teile,von,bis);t=bis;await luft();}
   const zl=satz(d.zitat,'zitat')||{z:[d.zitat],px:60},zv=t+Z[0],zd=Z[1]+Math.max(0,zl.z.length-2)*.9,zb=zv+zd;
   block([{t:d.zitat,r:'zitat',satz:zl},{t:d.figur,r:'name',ab:.65}],zv,zb,1000-(zl.z.length-2)*78+8);
-  const los=zb-.15,ende=los+Z[2],raum=auf?O.a:O.e,L=logo(),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(faecher(1),'png');
+  const los=zb-.15,ende=los+Z[2],raum=auf?O.a:O.e,L=auf?await fest(d.ort,'logo',logo):logo(),lf=auf?await fest(d.ort,'licht',()=>faecher(1)):faecher(1),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(lf,'png');
   /* Der Claim: beide Zeilen gleich groß. Passt eine Sprache nicht, werden beide gleich kleiner */
   let cp=78;while(Math.max(...d.claim.map(c=>breite(c,M(cp))))>864)cp-=2;
   d.claim.forEach((c,i)=>{const b=breite(c,M(cp)),k=lw(b+60,cp*1.5+20),x=k.getContext('2d');x.font=M(cp);x.fillStyle=WARM;x.shadowColor='rgba(5,8,9,.6)';x.shadowBlur=20;x.fillText(c,30,10+cp*.95);const gl=[946,1042][i];pruef.push({t:c,x0:540-b/2,x1:540+b/2,y0:gl-64,y1:gl+18,px:cp,von:los+1.15+i*.25,bis:ende,claim:1});T.push({b:fuege(k,'png'),x:540-b/2-30,y:gl-10-cp*.95,w:k.width,h:k.height,von:los+1.15+i*.25,bis:1e9});});
@@ -80,7 +93,7 @@ async function plan(d){
   /* Keyframes der echten Startanimation */
   const kurve=(k,t)=>{for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1];},
     AN=[[0,0],[.26,0],[.32,.5],[.37,.34],[.42,.4],[.52,.1],[.62,.16],[.8,.88],[1,1]],KO=[[0,0],[.26,0],[.32,.8],[.37,.573],[.42,.633],[.52,.213],[.62,.293],[.8,1],[1,1]],PE=[[0,0],[.18,1.1],[.4,-.8],[.62,.45],[.82,-.2],[1,0]];
-  const F=[];for(let k=0;k<N;k++){const s=k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
+  const F=[];for(let k=0;k<N;k++){if(k%90===89)await luft();const s=k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
     let i=0,m=0;for(const [v,w] of stufe){const z=glatt((s-v)/w);if(z>=1)i++;else{m=z;break;}}
     viereck(orte[i],1,0,0,W,H);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,0,W,H);
     const p=glatt((s-los)/1.17);if(p>0)viereck(tief,raum*p,0,0,W,H);
@@ -124,5 +137,5 @@ async function marke(d,nurBild){
 /* Ein Einzelbild auf eine Leinwand zeichnen. Reihenfolge und Zahlen genau wie in Filmbau.java */
 function zeichne(x,p,k){const s=x.canvas.width/p.w;x.imageSmoothingQuality='high';for(const [b,a,m0,m1,m2,m3,e,f] of p.bilder[Math.min(p.n-1,Math.max(0,k))]){const c=p.ebenen[b].c;x.globalAlpha=a;x.setTransform(m0/c.width*s,m1/c.width*s,m2/c.height*s,m3/c.height*s,e*s,f*s);x.drawImage(c,0,0);}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
 const base64=(c,art)=>new Promise((ja,nein)=>c.toBlob(b=>{if(!b)return nein(new Error('Ebene'));const r=new FileReader();r.onload=()=>ja(String(r.result).split(',')[1]);r.onerror=nein;r.readAsDataURL(b);},art==='jpg'?'image/jpeg':'image/png',.94));
-window.Film={plan,marke,schriften,zeichne,base64,satz,malbar,seg};
+window.Film={plan,vor,frei,marke,schriften,zeichne,base64,satz,malbar,seg};
 })();

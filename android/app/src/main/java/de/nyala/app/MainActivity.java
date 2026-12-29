@@ -7,6 +7,9 @@ import android.view.WindowManager;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -24,6 +27,22 @@ public class MainActivity extends BridgeActivity {
         if (zurueck != null) zurueck.setEnabled(kann || !SYSTEM_KANN);
     }
 
+    /**
+     * In Nyala tritt nur die obere Leiste zurück. Ein Wisch vom oberen Rand holt sie jederzeit kurz wieder, die untere gehört immer dem System.
+     * Wirkt beim Start und wenn das Fenster den Fokus zurückbekommt, zum Beispiel nach Benachrichtigungen, Fotoauswahl oder Teilen. Dazwischen greift Nyala nicht ein
+     */
+    private void leisteWeg() {
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsetsCompat.Type.statusBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean da) {
+        super.onWindowFocusChanged(da);
+        if (da) leisteWeg();
+    }
+
     @Override
     protected void onCreate(Bundle zustand) {
         SplashScreen startbild = SplashScreen.installSplashScreen(this);
@@ -39,6 +58,7 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(l);
         }
         super.onCreate(zustand);
+        leisteWeg();
 
         final long bis = SystemClock.uptimeMillis() + 2500;
         startbild.setKeepOnScreenCondition(() -> !seiteSteht && SystemClock.uptimeMillis() < bis);

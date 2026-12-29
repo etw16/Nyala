@@ -146,7 +146,8 @@ def einrichten():
     ok('Startseite steht', finde(r'Choose a place', 25), texte())
     for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); time.sleep(3); bild('uebergabe'); ok('Der Auftaktfilm wird einmal angeboten', finde(r'I.ve got something for the road ahead', 10) and tipp(r'^Later$', 5), texte()); time.sleep(1); tipp(r'^Later$', 4); bild('heute')
+    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); gruss = finde(r'I.ve got something for the road ahead', 4); bild('uebergabe'); print('   Gruß gesehen:', bool(gruss))
+    ok('Der Auftaktfilm beginnt von selbst', finde(r'^Pause$', 40) and not finde(r'^Watch film$', 1), texte()); ok('Schließen führt zu Heute', tipp(r'^Close$', 10)); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -230,8 +231,10 @@ def statusleiste():
     """Oben ausgeblendet, wo ein Bild die Seite trägt, sonst da. Unten bleibt immer alles beim System"""
     neuesHeute(); time.sleep(2); bild('heute-ohne-leiste'); logo = finde(r'Take a breather|Take a moment|Nyala:', 5); print('   Logo', logo, 'Leiste', leisteDa(), [l.strip()[:160] for l in sh('dumpsys window').split('\n') if 'type=statusBars' in l][:3])
     ok('Heute: Statusleiste ausgeblendet', bis(lambda: leisteDa() is False, 6), leisteDa())
-    tipp(r'^More$'); time.sleep(1.5); ok('Mehr: Statusleiste da', bis(lambda: leisteDa() is True, 6), leisteDa()); bild('mehr-mit-leiste')
-    heim(); starten(); ok('Nach der Rückkehr noch richtig', bis(lambda: leisteDa() is True, 6), leisteDa())
+    tipp(r'^More$'); time.sleep(1.5); ok('Mehr: Statusleiste ausgeblendet', bis(lambda: leisteDa() is False, 6), leisteDa()); bild('mehr-ohne-leiste')
+    sh('input swipe 540 2 540 700 250'); time.sleep(.6); print('   nach dem Wisch', leisteDa()); bild('leiste-nach-wisch'); ok('Ein Wisch verlässt Nyala nicht', A in sh('dumpsys activity activities | grep -m1 topResumedActivity'))
+    sh('cmd statusbar expand-notifications'); time.sleep(2); sh('cmd statusbar collapse'); time.sleep(2); ok('Nach den Benachrichtigungen wieder ausgeblendet', bis(lambda: leisteDa() is False, 8), leisteDa())
+    heim(); starten(); ok('Nach der Rückkehr ausgeblendet', bis(lambda: leisteDa() is False, 6), leisteDa())
     neuesHeute(); time.sleep(1.5); ok('Wieder Heute: ausgeblendet, Logo am selben Platz', bis(lambda: leisteDa() is False, 6) and finde(r'Take a breather|Take a moment|Nyala:', 5) == logo, (leisteDa(), logo))
 
 

@@ -44,19 +44,12 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #bg.off{opacity:0}
 #bg img.eigen{filter:brightness(var(--hell,.8));transition:opacity var(--fade) ease,filter var(--fade) ease}
 #bg.jetzt,#bg.jetzt img{transition:none!important}
-/* Seitenwechsel: Das Bild der Welt blendet ohne dunkle Lücke über, die Leiste bleibt stehen. Der alte Text geht zuerst, dann kommt der neue. So stehen nie zwei Texte übereinander.
-   Die Namen gelten nur während des Wechsels, danach liegt alles wieder in denselben Ebenen wie vorher */
-.wechsel{view-transition-name:none}.wechsel #welt{view-transition-name:welt}.wechsel #main{view-transition-name:inhalt}.wechsel #nav{view-transition-name:leiste}
-/* Jedes Bild hat seinen eigenen Namen, damit keins in den Ausschnitt des anderen gezogen wird */
-.wechsel .mehrbild{view-transition-name:bild-mehr}.wechsel .ruhig{view-transition-name:bild-ruhig}.wechsel .kheld{view-transition-name:bild-leer}.wechsel .foto{view-transition-name:bild-foto}
+/* Seitenwechsel: Alle Bilder und Flächen liegen zusammen in einer Ebene. Die alte bleibt ganz deckend stehen, die neue wächst weich darüber auf. Dunkler wird es dazwischen nie.
+   Texte und Leiste haben eigene Ebenen, ihre Namen vergibt namen() nur für die Dauer des Wechsels. Erst geht der alte Text, dann kommt der neue. So stehen nie zwei übereinander */
 ::view-transition{pointer-events:none}::view-transition-group(*){animation:none}
-/* Das neue Bild wächst über dem alten auf. Das alte bleibt so lange deckend, bis das neue fast ganz da ist */
 ::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
-::view-transition-new(*){animation:seite-an .28s ease-in-out both}::view-transition-old(*){animation:seite-aus .16s .16s ease-in-out both}
-.wechsel:not(.zubild)::view-transition-old(welt){animation:none;opacity:1}
-::view-transition-group(inhalt){z-index:1}::view-transition-group(leiste){z-index:2}
-/* Erst geht der alte Text, dann kommt der neue. So stehen nie zwei übereinander */
-::view-transition-old(inhalt){animation:seite-aus .08s linear both}::view-transition-new(inhalt){animation:seite-an .15s .08s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-old(*){animation:seite-aus .1s linear both}::view-transition-new(*){animation:seite-an .22s .1s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-old(root){animation:none;opacity:1}::view-transition-new(root){animation:seite-an .38s cubic-bezier(.45,0,.25,1) both}
 ::view-transition-old(leiste){display:none}::view-transition-new(leiste){animation:none}
 @keyframes seite-aus{to{opacity:0}}@keyframes seite-an{from{opacity:0}}
 
@@ -379,11 +372,11 @@ dialog{border:0;padding:0;margin:0 auto;color:var(--warm);width:100%;max-width:4
 dialog:focus,dialog:focus-visible{outline:none}dialog::backdrop{background:rgba(4,7,8,.66)}
 dialog.sheet{margin-top:auto;border-radius:26px 26px 0 0;background:#151b1c;border-top:1px solid var(--line);padding:24px 20px calc(var(--sb) + 20px);max-height:90dvh;overflow-y:auto}
 dialog.full{height:100dvh;background:var(--bg);overflow-y:auto;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 28px)}
-dialog[open]{animation:auf .22s cubic-bezier(.2,.8,.2,1)}@keyframes auf{from{transform:translateY(16px);opacity:0}}
-/* Vollseiten: Grund und Bild sind vom ersten Moment an ganz da, nur der Inhalt kommt weich dazu. Nichts scheint durch, nichts wird vorher dunkel */
+dialog[open]{animation:auf .25s cubic-bezier(.2,.8,.2,1)}@keyframes auf{from{transform:translateY(10px);opacity:0}}dialog.sheet[open]::backdrop{animation:seite-an .25s ease-out}
+/* Vollseiten blenden als Ganzes über die alte Ansicht, siehe ueber(). Die alte Ansicht liegt so lange in #alt */
+#alt{position:fixed;inset:0;z-index:45;max-width:none;overflow:hidden;pointer-events:none}#alt>dialog{position:absolute;inset:0;margin:0 auto;animation:none!important}#alt>dialog.sheet{top:auto}#alt>.schleier{position:absolute;inset:0;background:rgba(4,7,8,.66)}#alt>#ghinter{z-index:auto}
 dialog.full[open],dialog.ablenk[open]{animation:none}dialog.full::backdrop,dialog.ablenk::backdrop{background:none}
 dialog.frisch>*:not(:has(img)):not([aria-hidden=true]):not(.gfilm):not(.fbox){animation:inhalt-an .2s cubic-bezier(.2,.8,.2,1)}@keyframes inhalt-an{from{opacity:.25}}
-dialog.wartet[open]{opacity:0!important;animation:none!important}
 dialog h2{font-size:21px;font-weight:650}
 .kopf{display:flex;align-items:center;gap:6px;margin:0 0 14px -10px}
 .sub{margin:28px 6px 10px;font-size:16px;font-weight:600;color:var(--text2)}
@@ -599,6 +592,8 @@ details>summary{min-height:58px;display:flex;align-items:center;justify-content:
 summary .i{flex:none;width:18px;height:18px;color:var(--text2);transition:transform .2s}details[open] summary .i{transform:rotate(45deg)}details p{padding:3px 28px 20px 0;font-size:17px;line-height:1.5;color:#D8D2C1}
 .ruhig{position:absolute;inset:0;z-index:-1}.ruhig img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}.ruhig::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,8,9,.4),rgba(5,8,9,.05) 40%,rgba(5,8,9,.8) 70%,#000)}/* Körper ohne Fotos und Werte: das Bild steht frei oben, der Text darunter */
 .kheld{position:relative;flex:0 1 59dvh;min-height:190px;overflow:hidden}.kheld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}.kheld::after{content:"";position:absolute;inset:auto 0 0;height:14%;background:linear-gradient(rgba(12,17,18,0),var(--bg))}
+.kheld.klein{flex:1 1 42dvh;max-height:59dvh}.keins,.kmehr{flex:none;padding:14px 24px calc(var(--sb) + 108px)}.keins h2{margin:0;font:400 17px/1.35 var(--body);color:#D8D2C1}.keins .kw{margin:2px 0 0;font:800 calc(38px*var(--tf,1))/1.15 var(--head);letter-spacing:-.022em;overflow-wrap:break-word;text-wrap:balance}.keins .kw.zahl{font-size:calc(54px*var(--tf,1));line-height:1.05}.keins .kw span{margin-left:7px;font:500 21px/1 var(--body);letter-spacing:0;color:#D8D2C1}.keins .kd{margin:8px 0 0;font-size:16px;color:#D8D2C1}.keins .btn{margin-top:22px}.keins>.link{display:block;width:100%;min-height:48px;margin-top:4px;text-align:center;text-decoration:none;font-weight:600}.kmehr .m:first-child{border-top:0}.keins .row,.kmehr .row,.kfrei .row{padding-left:0;padding-right:0}.kmehr .row{border-top:0}.kfrei .row{margin-top:14px}
+@media(max-height:700px){.keins .btn{margin-top:16px}}
 .kfrei{flex:none;padding:18px 16px calc(var(--sb) + 104px)}main.koerper:has(.kheld){overflow-y:auto;scrollbar-width:none}
 .angebot{padding:0 8px 10px}.angebot h1{font-size:30px;line-height:1.15;white-space:normal}.angebot p{margin:12px 0 22px;font-size:18px;line-height:1.45;color:#E2DCCB}
 .wpkt button{min-height:48px}.wpkt [aria-pressed=true] i{outline:1.5px solid var(--warm);outline-offset:4px}.wpkt [aria-pressed=true] small{color:var(--warm);font-weight:700}
@@ -696,7 +691,8 @@ dialog.gabe{background:#060a0b}dialog.gabe[open]{animation:none}dialog.gneu::bac
 .gkino .gzu{position:absolute;z-index:3;top:calc(var(--st) + 2px);right:8px;background:none}.gunten{position:absolute;z-index:2;left:24px;right:24px;bottom:calc(var(--sb) + 8px);display:grid;justify-items:center}.gunten .btn{margin:0}.gunten>.round{margin:10px 0 22px}.gunten .gbaut{min-height:40px}.gunten>.link{margin:6px 0 0;min-height:48px;text-decoration:none;font-weight:600}.gunten .hint{margin:12px 0 0;text-align:center}
 .gzeit{width:100%;height:2px;background:rgba(var(--warm-rgb),.22);overflow:hidden}.gzeit i{display:block;width:100%;height:100%;background:var(--warm);transform:scaleX(0);transform-origin:0 0}
 .gzwei{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:4px}@media(max-width:359px){.gzwei{gap:0}.gzwei button{padding:0 8px!important}}@media(max-height:680px){.gabe:not(.gkino)::after{background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 16%,rgba(5,8,9,.1) 26%,rgba(5,8,9,.82) 46%,#060a0b 74%)!important}}#ghinter{position:fixed;inset:0;z-index:70;background:#060a0b}#ghinter canvas{position:absolute}.gzwei button{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;font-size:17px;font-weight:600}.gzwei .i{width:20px;height:20px}.gunten .fstand{position:absolute;bottom:100%;left:0;right:0;margin:0;padding:0 0 10px;min-height:0;text-shadow:0 1px 6px #000,0 0 14px #000}.gfilm[data-z=ende]~.gunten .fstand:not(:empty){padding-right:30px;padding-left:30px}
-.gbild.geht{z-index:2;pointer-events:none;animation:ggeht .3s ease-out both}@keyframes ggeht{to{opacity:0;visibility:hidden}}
+/* Nach dem Einrichten geht im Logo sanft das Licht an. Ein schneller zweiter Tipp trifft noch nichts */
+.gneu>.logo .kegel{animation:g-licht .9s .15s ease-in-out both}.gneu>.logo .korb{animation:g-korb .9s .15s ease-in-out both}.gneu>.unten1{animation:g-zu .8s}@keyframes g-licht{from{opacity:.1}}@keyframes g-korb{from{fill:#5E5B52}}@keyframes g-zu{0%,99%{pointer-events:none}}
 .sheet .gx{float:right;margin:-12px -10px 0 8px}.sheet .gteil{font:700 25px/1.25 var(--head);letter-spacing:-.02em;text-wrap:balance}
 /* Kurze Displays: der Film füllt die Breite, die Bedienung liegt unten darüber. Dort steht im Film nichts */
 @media(min-aspect-ratio:47/100){.gfilm{--gw:min(100vw,calc((100dvh - var(--st))*.5625));top:var(--st)}.gunten{left:0;right:0;bottom:0;padding:26px 24px calc(var(--sb) + 6px);background:linear-gradient(rgba(6,10,11,0),rgba(6,10,11,.82) 34%,#060a0b)}.gunten>.round{margin:4px 0 0}.gunten .btn{min-height:50px}.gfilm[data-z=ende] .gflaeche .i{bottom:148px}.gunten .fstand{padding-bottom:0}}
@@ -755,12 +751,12 @@ const Theme={
   get(id){return this.list.find(t=>t.id===id)||this.list.find(t=>t.id===this.def)||this.list[0];},
   menue(id,p){const t=this.get(id);return t&&(t.menue||t.images.find(i=>i.level===Math.max(60,this.level(p))).path);},
   level(p){return Math.floor(p*5+1e-9)*20;},
-  /* Was schon entpackt ist. Ein Wechsel beginnt erst, wenn sein Bild bereit ist, höchstens nach einer halben Sekunde. So lange bleibt die alte Ansicht stehen */
-  da_:new Set(),
-  hol(q){const m=new Image();m.decoding='sync';m.src=q;return m.decode().then(()=>{this.da_.add(q);return m;});},
-  bereit(id,p,view){const t=this.get(id);if(!t)return null;const q=[view==='heute'?t.images.find(i=>i.level===this.level(p)).path:view==='menu'?this.menue(id,p):t.verlauf].filter(x=>x&&!this.da_.has(x));return q.length?Promise.race([Promise.all(q.map(x=>this.hol(x).catch(()=>{}))),warte(500)]):null;},
+  /* Was schon entpackt ist, Pfad und Bild. Ein Wechsel beginnt erst, wenn sein Bild bereit ist oder sicher nicht kommt. So lange bleibt die alte Ansicht stehen, höchstens drei Sekunden */
+  da_:new Map(),
+  hol(q){const m=new Image();m.decoding='sync';m.src=q;return m.decode().then(()=>{this.da_.set(q,m);return m;});},
+  bereit(id,p,view){const t=this.get(id);if(!t)return null;const q=[view==='heute'?t.images.find(i=>i.level===this.level(p)).path:view==='menu'?this.menue(id,p):t.verlauf].filter(x=>x&&!this.da_.has(x));return q.length?Promise.race([Promise.all(q.map(x=>this.hol(x).catch(()=>{}))),warte(3000)]):null;},
   /* Bilder der Welt vorab laden, damit der Wechsel zwischen den Ansichten nicht flackert */
-  vor(id){const t=this.get(id);if(!t||this.vorId===t.id)return;this.vorId=t.id;this.da_.clear();this.vorrat=[t.verlauf,t.menue,...t.images.map(i=>i.path)].filter(Boolean).map(q=>{const m=new Image();m.src=q;m.decode().then(()=>this.vorId===t.id&&this.da_.add(q),()=>{});return m;});
+  vor(id){const t=this.get(id);if(!t||this.vorId===t.id)return;this.vorId=t.id;this.da_.clear();this.vorrat=[t.verlauf,t.menue,...t.images.map(i=>i.path)].filter(Boolean).map(q=>{const m=new Image();m.src=q;m.decode().then(()=>this.vorId===t.id&&this.da_.set(q,m),()=>{});return m;});
     /* Bilder der Vollseiten nur laden, entpackt werden sie erst beim Öffnen */
     for(const q of [t.geschichte,t.wochenrueckblick,`themes/${t.id}/unterstuetzen.webp`])if(q){const m=new Image();m.src=q;this.vorrat.push(m);}},
   show(id,p,mode,sofort){
@@ -769,7 +765,7 @@ const Theme={
     const lv=this.level(p),src=eigen||t.images.find(i=>i.level===lv).path,pos=eigen?'50% 100%':mode==='verlauf'?t.band:t.focus,ziel=el.lastElementChild;
     if(this.cur===src&&ziel?.dataset.src===src){ziel.style.objectPosition=pos;return;}
     /* Das alte Bild bleibt deckend stehen, das neue blendet darüber auf. Dazwischen wird es nie dunkler. Bei schnellen Wechseln gilt das letzte Ziel */
-    const n=new Image();n.alt='';if(sofort)n.decoding='sync';n.dataset.src=src;n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);el.append(n);this.cur=src;
+    const fertigB=this.da_.get(src),n=fertigB&&!fertigB.isConnected?fertigB:new Image();n.alt='';n.className='';if(sofort)n.decoding='sync';n.dataset.src=src;if(n!==fertigB)n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);el.append(n);this.cur=src;
     const fertig=()=>{if(el.lastElementChild===n)[...el.children].forEach(x=>x!==n&&x.remove());},
       /* Lässt sich das Bild nicht laden, bleibt das alte */
       weg=()=>{n.remove();if(this.cur===src)this.cur=[...el.children].filter(x=>x.classList.contains('on')).at(-1)?.dataset.src;};
@@ -1067,11 +1063,13 @@ const V={
   },
   koerper(){
     if(zu()){if(Z.art!=='auf')neuZ('auf');return `${titel('Körper')}${pad('Gib deine PIN ein.')}<p class="hint" style="text-align:center;margin:0 16px">PIN vergessen? Sie lässt sich nicht wiederherstellen. „App zurücksetzen“ löscht alles, was in Nyala gespeichert ist, auch deine Fotos.</p>`;}
-    if(S.nurZiele&&!fotoFehl&&!photos.length&&!S.mass.some(m=>m.vals.length))return `<div class="kheld k-${Theme.get(ambiente())?.id||''}" aria-hidden="true"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div>${titel('Körper')}<div class="kfrei"><div class="angebot"><h1>Hier ist Platz für dich.</h1><p>Fotos und Messwerte sind freiwillig. Wenn du sie irgendwann möchtest, findest du sie hier.</p><button class="btn line" data-a="messwahl">Fotos und Werte auswählen</button></div></div>`;
+    const held=k=>`<div class="kheld${k} k-${Theme.get(ambiente())?.id||''}" aria-hidden="true"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div>${titel('Körper')}`;
     if(fotoFehl)return `${titel('Körper')}<div class="ruhig"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div><div class="space"></div><div class="unten ohne"><div class="angebot"><h1>Fotos konnten nicht geladen werden.</h1><p>Sie sind nicht gelöscht. Nyala kommt gerade nicht an sie heran.</p><button class="btn line" data-a="fotoneu">Erneut versuchen</button></div>${S.nurZiele||!shown().length?'':`<div class="mess">${shown().slice(0,2).map(wert).join('')}</div>`}</div>`;
     const p=photos.at(-1),alle=S.nurZiele?[]:shown(),ms=alle.slice(0,2),n=photos.length,kn=S.foto&&!S.nurZiele,zuge=p&&S.verdeckt&&!ui.zeig,bild=n>0||kn,ge=ruhend().length?zeile('gespeichert','Gespeicherte Werte ansehen'):'';
     const liste=ms.length||ge?`<div class="mess" data-keep="mess">${ms.map(wert).join('')}${alle.length>2?zeile('werte',`Alle ${alle.length} Werte`):''}${ge}</div>`:S.nurZiele?'':`<button class="link" data-a="messwahl">Messwerte auswählen</button>`;
-    if(!bild)return `${titel('Körper')}<div class="ruhig"><img src="${Theme.get(ambiente())?.verlauf||''}" alt=""></div><div class="space"></div><div class="unten ohne">${liste}</div>`;
+    /* Ohne Foto trägt das Bild des Ortes die Seite. Ein einzelner Wert bekommt sie ganz, mehrere stehen darunter in ruhigen Zeilen */
+    if(!bild){if(!alle.length)return `${held('')}<div class="kfrei"><div class="angebot"><h1>Hier ist Platz für dich.</h1><p>Fotos und Messwerte sind freiwillig. Wenn du sie irgendwann möchtest, findest du sie hier.</p><button class="btn line" data-a="messwahl">Fotos und Werte auswählen</button>${ge}</div></div>`;
+      return alle.length===1?`${held('')}<div class="keins">${einWert(alle[0])}${ge}</div>`:`${held(' klein')}<div class="kmehr werte-premium">${ms.map(wertP).join('')}${alle.length>2?zeile('werte',`Alle ${alle.length} Werte`):''}${ge}</div>`;}
     return `${titel('Körper')}<div class="foto${zuge?' verdeckt':''}">${p?`<img src="${url(p)}" alt="${zuge?'Foto verdeckt':'Dein letztes Foto'}">${zuge?'<button class="zeigen" data-a="zeigfoto">Foto einblenden</button>':''}<div class="kkopf"><b aria-hidden="true">Körper</b><span><span class="sr">Foto vom ${dJahr(p.date)}</span><span aria-hidden="true">${dJahr(p.date)}</span></span></div>`:`<div class="leer"><p>Wenn du möchtest, beginne mit einem Foto.<br>Es zeigt dir später, wo du gestartet bist.</p></div>`}
     <div class="acts">${n>1&&kn?`<button class="neuf" data-a="cam">${ic('cam')}Foto hinzufügen</button><button class="neuf nurb" data-a="gal" aria-label="Aus Galerie wählen">${ic('bild')}</button>`:''}</div></div>
     <div class="unten">${n>1?`<button class="btn" data-a="kino"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">${PLAY}</svg>Zeitraffer</button>`:kn?`<button class="btn${n?'':' line'}" data-a="cam">${ic('cam')}${n?'Zweites Foto aufnehmen':'Erstes Foto aufnehmen'}</button>${n?'':'<button class="link galw" data-a="gal">Aus Galerie wählen</button>'}`:''}
@@ -1147,6 +1145,38 @@ const neuZ=(art,danach)=>{Z={art,v:'',erst:'',fehl:Z.fehl,bis:Z.bis,txt:'',danac
 
 /* ---------- Dialoge: ein Stapel, die Zurück-Taste nimmt den obersten weg ---------- */
 const dlg=$('#dlg'),stack=[];
+/* ---------- Überblenden ----------
+   Die alte Ansicht bleibt deckend stehen, bis die neue ganz da ist. Eingaben gelten sofort der neuen. Mit TalkBack und bei „Animationen aus“ wechselt alles direkt */
+const direkt=()=>!!window.NATIVE?.vorlesen||matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Was in einer Ansicht Text und Bedienung ist. Große Bilder und Flächen mit eigenem Grund gehören zum Bild */
+function textTeile(w){const l=[],gross=e=>{const q=e.getBoundingClientRect();return q.width>innerWidth*.6&&q.height>innerHeight*.25;},grund=e=>['','::before','::after'].some(p=>{const c=getComputedStyle(e,p||null);return (!p||c.content!=='none'&&c.content!=='normal')&&(c.backgroundImage!=='none'||!/, 0\)$|^transparent$/.test(c.backgroundColor));}),
+  geh=e=>{for(const k of e.children){const q=k.getBoundingClientRect();if(!q.width||!q.height||q.bottom<=0||q.top>=innerHeight||getComputedStyle(k).visibility==='hidden')continue;
+    if(k.matches('button,a,label,summary,input,select,textarea,p,h1,h2,h3,.logo')){l.push(k);continue;}
+    if(k.matches('img,canvas,video,.szene')){if(!gross(k))l.push(k);continue;}
+    if(!k.textContent.trim()&&!k.querySelector('img,svg,canvas,input'))continue;
+    if(k.children.length&&([...k.querySelectorAll('img,canvas,video')].some(gross)||grund(k)))geh(k);else l.push(k);}};
+  geh(w);return l;}
+let schatt=null,geblendet=Promise.resolve();
+/* Vor dem Umbau: Die alte Vollseite oder das alte Blatt zieht in #alt um. null heißt: direkt wechseln */
+function altBild(){schatt?.();if(direkt()||document.hidden)return null;if(!dlg.open)return {};
+  /* Ein geschütztes Foto bleibt nie länger stehen als nötig, eine laufende Kamera zieht nicht um */
+  if($('video',dlg)||(S.pin||S.verdeckt)&&[...dlg.querySelectorAll('img')].some(i=>i.src.startsWith('blob:')))return null;
+  const a=document.createElement('div'),d=document.createElement('dialog'),y=dlg.scrollTop,rolle=[...dlg.querySelectorAll('*')].filter(e=>e.scrollTop).map(e=>[e,e.scrollTop]),blatt=/^sheet/.test(dlg.className),h=$('#ghinter'),z=$('.szene:not(.fest)',dlg);
+  a.id='alt';a.inert=true;a.setAttribute('aria-hidden','true');d.className=dlg.className.replace(/ ?(frisch|gneu)/g,'');d.setAttribute('open','');if(h)a.append(h);if(blatt){const x=document.createElement('div');x.className='schleier';a.append(x);}
+  d.append(...dlg.childNodes);if(z){const c=z.cloneNode(true);c.querySelectorAll('img').forEach(i=>i.decoding='sync');z.replaceWith(c);dlg.append(z);}
+  a.append(d);document.body.append(a);d.scrollTop=y;rolle.forEach(([e,t])=>e.scrollTop=t);
+  d.getAnimations({subtree:true}).forEach(x=>{try{x.finish();}catch(e){x.cancel();}});return {el:a,d,blatt};}
+/* Nach dem Umbau */
+function ueber(a,ms=400){if(!a)return;const voll=dlg.open&&!/^(sheet|zeig)/.test(dlg.className);if(!a.el&&!voll)return;
+  const l=[],an=(e,k,o)=>{const x=e.animate(k,{fill:'both',easing:'cubic-bezier(.45,0,.25,1)',...o});l.push(x);return x;};let gut;geblendet=new Promise(j=>gut=j);
+  const ende=schatt=()=>{if(schatt!==ende)return;schatt=null;a.el?.remove();if(voll)dlg.style.opacity='';l.forEach(x=>x.cancel());gut();};
+  const los=()=>{if(schatt!==ende)return;if(a.blatt&&!voll){an(a.d,{transform:['none','translateY(10px)']},{duration:240});an(a.el,{opacity:[1,0]},{duration:240}).onfinish=ende;}
+    else{textTeile(a.d||$('#app')).forEach(e=>an(e,{opacity:[getComputedStyle(e).opacity,0]},{duration:100,easing:'linear'}));an(voll?dlg:a.el,{opacity:voll?[0,1]:[1,0]},{duration:ms}).onfinish=ende;}
+    setTimeout(ende,ms+600);};
+  if(!voll)return los();
+  /* Erst wenn die Bilder der neuen Seite entpackt sind, geht es los */
+  dlg.style.opacity=0;const b=[...dlg.querySelectorAll('img')].filter(i=>/^themes\//.test(i.getAttribute('src')||'')&&i.loading!=='lazy').map(i=>i.decode().catch(()=>{})),z=$('.szene',dlg)?.bald;if(z)b.push(z);
+  b.length?Promise.race([Promise.all(b),warte(900)]).then(los):los();}
 function push(fn,cls='sheet',end,vor){nochTat=null;const v=stack.at(-1);if(v)v.y=[dlg.scrollTop,$('.inhalt',dlg)?.scrollTop||0,[...dlg.querySelectorAll('details')].map(d=>d.open)];stack.push({fn,cls,end,vor});draw(true);}
 /* Der eine Rückweg für Pfeil, Geste und Taste. Nur hier wird vor dem Verlust einer Eingabe gefragt, Speichern schließt ohne Umweg */
 function zurueck(){if($('.fbox.gross',dlg))return filmGross(false);const t=stack.at(-1);if(!t||t.vor&&!t.vor())return;pop();}
@@ -1154,11 +1184,13 @@ function zurueck(){if($('.fbox.gross',dlg))return filmGross(false);const t=stack
 const vorVerlust=f=>()=>{if(!f.entwurf?.())return true;push(()=>`<h2>Änderungen verwerfen?</h2><div class="stack"><button class="btn" data-a="back">Weiter bearbeiten</button><button class="link" data-a="verwerfen">Verwerfen</button></div>`);return false;};
 /* Android erfährt nur, ob es hier etwas zurückzugehen gibt. Sonst gehört die Geste dem System */
 let kannZ=null;/* In den Bildansichten tritt die Statusleiste von Android zurück, in Listen und Formularen bleibt sie. Ein Blatt von unten ändert daran nichts */
-let ohneL=null;const leisteMeld=()=>{const t=stack.filter(x=>!/^sheet/.test(x.cls)).at(-1),w=!!$('#splash')||!!$('#finale')||(t?/story|gabe|rueckb|ablenk|zeig|hallo|welt2|sph/.test(t.cls)||!!$('.fbox.gross',dlg):!S?.start||ui.view==='heute'||!!$('.kheld'));if(w!==ohneL){ohneL=w;window.NATIVE?.leiste?.(w);}};
+let ohneL=false;const leisteMeld=()=>{if(!ohneL){ohneL=true;window.NATIVE?.leiste?.(true);}};
+/* Beim Drehen und im geteilten Bildschirm ändert sich nur ihr Platz */
+let breitL=window.innerWidth;window.addEventListener?.('resize',()=>{if(window.innerWidth!==breitL){breitL=window.innerWidth;ohneL=false;leisteMeld();}});
 const rueckMeld=()=>{const k=stack.length>0||!!S?.start&&(ui.hin||ui.view)!=='heute';if(k!==kannZ){kannZ=k;window.NATIVE?.rueck?.(k);}};
-function pop(){if($('.fbox.gross',dlg))return filmGross(false);nochTat=null;const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
-function bildZuerst(){const l=[...dlg.querySelectorAll('img')].filter(b=>!b.complete&&/^themes\//.test(b.getAttribute('src')||'')&&b.loading!=='lazy');if(!l.length)return;dlg.classList.add('wartet');Promise.race([Promise.all(l.map(b=>b.decode().catch(()=>{}))),warte(350)]).then(()=>dlg.classList.remove('wartet'));}
-function closeAll(){nochTat=null;while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();}
+function pop(){if($('.fbox.gross',dlg))return filmGross(false);nochTat=null;const t=stack.pop(),a=stack.length?null:altBild();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();ueber(a,t?.ms);}
+
+function closeAll(hart){nochTat=null;const a=hart===true?(schatt?.(),null):dlg.open?altBild():null,ms=stack.at(-1)?.ms;while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();ueber(a,ms);}
 /* Das Bild der Szene bleibt beim Neuzeichnen stehen und blendet nur auf die neue Helligkeit um */
 const szene=(n,w='')=>`<div class="szene" data-n="${n}" data-w="${w}" aria-hidden="true"></div>`;
 /* Es gilt immer das zuletzt gewünschte Bild. Das alte bleibt deckend, bis das neue geladen und ganz eingeblendet ist. Lässt sich das neue nicht laden, bleibt das alte stehen */
@@ -1167,9 +1199,9 @@ function szeneHell(el,n){const t=Theme.get(el?.dataset.w||ambiente());if(!t||!el
   const lade=nochmal=>{const m=new Image();m.alt='';m.decoding='sync';m.dataset.q=q.path;m.src=q.path;m.style.objectPosition=raum?'50% 100%':t.focus;
     const zeig=()=>{if(!gilt())return;const erst=!alle().length;if(erst)m.style.transition='none';el.append(m);m.getBoundingClientRect();m.classList.add('on');if(erst)requestAnimationFrame(()=>m.style.transition='');setTimeout(()=>{if(gilt())alle().forEach(x=>x!==m&&x.remove());},erst?0:700);};
     if(m.complete&&m.naturalWidth&&!alle().length)return zeig();
-    m.decode().then(zeig,()=>{if(!gilt())return;if(nochmal)setTimeout(()=>gilt()&&lade(false),600);else el.ziel=oben?.dataset.q;});};
+    el.bald=m.decode().then(zeig,()=>{if(!gilt())return;if(nochmal)setTimeout(()=>gilt()&&lade(false),600);else el.ziel=oben?.dataset.q;});};
   lade(true);}
-function draw(neu){const t=stack.at(-1);if(!t)return;rueckMeld();const zu0=!dlg.open;const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls+(neu?' frisch':'');dlg.innerHTML=t.fn();dlg.querySelectorAll('img').forEach(b=>b.decoding='sync');/* Fehlt das Bild einer neuen Vollseite noch, bleibt kurz die alte Ansicht stehen */if(zu0&&!/^sheet/.test(t.cls))bildZuerst();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);leisteMeld();if(offen||nochTat)meldung();}
+function draw(neu){const t=stack.at(-1);if(!t)return;rueckMeld();const vorher=neu?altBild():null,alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.inert=false;dlg.className=t.cls+(neu&&/^sheet/.test(t.cls)?' frisch':'');dlg.innerHTML=t.fn();dlg.querySelectorAll('img').forEach(b=>b.decoding='sync');const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);leisteMeld();if(offen||nochTat)meldung();ueber(vorher,t.ms);}
 dlg.addEventListener('input',e=>{if(e.target.dataset.f==='eigen')X.wozutipp(e.target);const mz=e.target.closest('.mz');if(mz)$('.wort',mz).setAttribute('aria-pressed',!!e.target.value.trim());if(e.target.dataset.f==='v')zahlPasst();if(e.target.closest('.messen')){const b=$('[data-a=messok]',dlg);if(b)b.disabled=!(photos.some(p=>p.date===today())||[...dlg.querySelectorAll('.mz input')].some(x=>x.value.trim())||F.m_stimmung);}const zz=e.target.parentElement?.querySelector?.('.zz');if(zz)zz.textContent=zfrei(e.target.value.length);});
 /* Was zu ist, bleibt nicht unsichtbar stehen, auch keine Messwerte */
 /* Höchstens eine Antwort offen */
@@ -1240,8 +1272,11 @@ const weltWahl=(titelText,n,knopf)=>{const z=F.welt==='zufall',t=Theme.get(z?The
   <div class="welten">${Theme.list.map(t=>b(t.id,`<img src="${t.thumb}" alt="">`,esc(WELT[t.id]||t.name),F.welt===t.id)).join('')}${b('zufall',`<span class="mix">${Theme.list.slice(0,4).map(t=>`<img src="${t.thumb}" alt="">`).join('')}</span>`,'Zufall',z)}</div><button class="btn" data-a="weltok">${knopf}</button>`;};
 
 const X={
-  view(v){if(v===(ui.hin||ui.view))return;ui.hin=v;rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;};
-    if(tagNeu)setTimeout(neuerTag,900);const blende=()=>{if(ui.hin!==v)return;if(document.startViewTransition&&!schutz&&!window.NATIVE?.vorlesen&&/* Mit TalkBack ohne Blende, sonst kennt es kurz die falschen Plätze */!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=document.documentElement.classList;w.add('wechsel');w.toggle('zubild',v==='koerper'||v==='menu');const b=ui.blende=document.startViewTransition(los),aus=()=>{if(ui.blende===b){ui.blende=null;w.remove('wechsel');/* Android vergisst für Hilfsdienste sonst manchmal die Einträge der Leiste. Einmal kurz ab- und angemeldet, bevor etwas gezeichnet wird */const n=$('#nav'),f=n.contains(document.activeElement)&&document.activeElement;n.style.display='none';n.offsetHeight;n.style.display='';if(f)f.focus({preventScroll:true});}};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();};
+  view(v){if(v===(ui.hin||ui.view))return;ui.hin=v;/* Die Leiste antwortet sofort */$('#nav').querySelectorAll('button').forEach(e=>e.dataset.v===v?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;};
+    if(tagNeu)setTimeout(neuerTag,900);const blende=()=>{if(ui.hin!==v)return;if(document.startViewTransition&&!schutz&&!schatt&&/* Mit TalkBack ohne Blende, sonst kennt es kurz die falschen Plätze */!direkt()){const mit=[],
+      namen=w=>{mit.splice(0).forEach(e=>e.style.viewTransitionName='');textTeile($('#main')).forEach((e,i)=>{e.style.viewTransitionName=w+i;mit.push(e);});const n=$('#nav');n.style.viewTransitionName='leiste';mit.push(n);};namen('alt');
+      const b=ui.blende=document.startViewTransition(()=>{los();namen('neu');}),aus=()=>{mit.forEach(e=>e.style.viewTransitionName='');if(ui.blende===b){ui.blende=null;/* Android vergisst für Hilfsdienste sonst manchmal die Einträge der Leiste. Einmal kurz ab- und angemeldet, bevor etwas gezeichnet wird */
+        const n=$('#nav'),f=n.contains(document.activeElement)&&document.activeElement;n.style.display='none';n.offsetHeight;n.style.display='';if(f)f.focus({preventScroll:true});}};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();};
     /* Heute und Mehr richten sich nach dem Wochenstand. Bei geschützten Fotos wird nie gewartet */
     const i=info(),w0=week(i.after?S.end:i.before?S.start:i.t),b0=schutz?null:Theme.bereit(ambiente(),w0.pause?.4:w0.p,v);if(b0)b0.then(blende);else blende();},
   back(){zurueck();},verwerfen(){stack.pop();pop();},
@@ -1274,7 +1309,9 @@ const X={
   eoft(id,el){const g=F.eig.find(x=>x.id===id);g.week=Math.min(7,Math.max(1,g.week+ +el.dataset.d));draw();},
   sel(i){if(F.sel.has(i))F.sel.delete(i);else if(F.sel.size+F.eig.length<MAX)F.sel.add(i);draw();},
   los(){if(!F.sel.size&&!F.eig.length)return err('Wähle mindestens ein Vorhaben aus.');X.wozuseite(F,+F.n);},
-  starten(F=jetztF(),ziel=S.wofuer){if(!sichere(()=>X.starten(F,ziel),()=>{const an=F.was.size>0;S.wofuer=ziel;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];}))return;if(F.ruf!=null)rufSetzen(F.ruf);leerF();ui.view='heute';closeAll();X.auftaktda();},
+  starten(F=jetztF(),ziel=S.wofuer){if(!sichere(()=>X.starten(F,ziel),()=>{const an=F.was.size>0;S.wofuer=ziel;S.nurZiele=!an;S.foto=an&&F.was.has('foto');for(const m of S.mass)m.on=an&&F.was.has(m.id);S.mtag=an?wday(F.start):null;S.mrhy=1;S.mstart=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];}))return;if(F.ruf!=null)rufSetzen(F.ruf);leerF();ui.view='heute';if(!Theme.da||!dlg.open){closeAll();return X.auftaktda();}
+    /* „Heute“ entsteht unter der letzten Seite, zu sehen ist als Nächstes das Geschenk */
+    nochTat=null;while(stack.length)stack.pop().end?.();render();gabeStart(false);},
   ziele(){let ord=false,gew=false,voll=false;
     push(()=>{const x=wozu(),t=today(),l=active(),r=routine();if(l.length<2)ord=false;return seite('Ziel und Vorhaben',ord?`<h2>Reihenfolge ändern</h2><div class="liste">${l.map((g,k)=>`<div class="zw" data-id="${g.id}"><button class="griff" aria-label="${esc(gn(g))} verschieben, mit den Pfeiltasten">${ic('griff')}</button><span class="wort">${esc(gn(g))}</span><button class="pfeil ho" data-a="rueck" data-v="${g.id}" data-d="-1" aria-label="${esc(gn(g))}: nach oben"${k?'':' disabled'}>${ic('r')}</button><button class="pfeil ru" data-a="rueck" data-v="${g.id}" data-d="1" aria-label="${esc(gn(g))}: nach unten"${k<l.length-1?'':' disabled'}>${ic('r')}</button></div>`).join('')}</div><button class="btn" data-a="ordnen">Fertig</button>`
     :`<button class="zielz" data-a="wofuerz"><span>${x?`<small>Dein Ziel</small><b>${esc(x)}</b>`:'<b>Ziel festlegen (optional)</b>'}</span>${ic('r')}</button>
@@ -1412,6 +1449,7 @@ const X={
       ['Welche Filme gibt es?','Den Auftaktfilm bekommst du nach dem Einrichten, später findest du ihn in der Geschichte der Figur. Den Erinnerungsfilm erstellst du nach dem Ende im Bericht. Beide entstehen auf deinem Smartphone, ohne Ton und ohne Internet.'],
       ['Wie teile ich einen Film?','Beim Auftaktfilm tippst du nach dem Ansehen auf „Teilen“, beim Erinnerungsfilm in der Vorschau auf „Video teilen“. Dann wählst du eine App. Fehlt dort zum Beispiel Reel oder Status, speicherst du das Video und wählst es in der App aus deiner Galerie aus.'],
       ['Was macht die Lampe im Logo?','Tipp auf „Heute“ oben auf die Lampe. Du bekommst eine kleine Idee für zehn Minuten, zum Beispiel wenn du eine Pause vom Handy brauchst.'],
+      ['Warum ist die Statusleiste ausgeblendet?','Damit du dich auf dich selbst, deine Vorhaben und dein Ziel konzentrieren kannst, bleibt die Statusleiste in Nyala ausgeblendet. Wisch vom oberen Bildschirmrand nach unten, um sie kurz einzublenden.'],
       ['Was heißt Nyala?','Das Wort ist Indonesisch und bedeutet Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.']]]];
     push(()=>seite('Hilfe',`<div class="liste">${zeile('support','Nyala unterstützen')}</div>${Q.map(([t,l])=>`<h2>${t}</h2><div class="liste">${l.map(([q,a])=>`<details${q===frage?' open':''}><summary><span>${q}</span>${ic('plus')}</summary><p>${a}</p></details>`).join('')}</div>`).join('')}<h2>Noch eine Frage?</h2><p class="lead">${LINKS.mail}</p><a class="btn line" href="mailto:${LINKS.mail}">E-Mail öffnen</a>`,'menue'),'full seite hilfe');},
   support(){push(()=>`<div class="smotiv m-glas" aria-hidden="true">${glas()}</div>${seite('Lass das Licht an',`<div class="text lese"><p>Neben dem Lichtschalter steht ein altes Marmeladenglas. Wer nach Hause geht und etwas übrig hat, wirft es hinein.</p><p>Nicht für sich. Für den Menschen, der als Nächstes kommt und an der Tür noch überlegt. Dann brennt schon eine Lampe.</p><p>Nyala ist kostenfrei, werbefrei und für alle da. Wenn dir die App guttut, kannst du ihre Weiterentwicklung freiwillig unterstützen.</p></div><div class="fussb">${BETRAG}${PAYPAL}</div>`)}`,'full seite supp');},
@@ -1435,7 +1473,7 @@ const X={
     push(()=>`${szene(5)}${head('Dein Ziel',4)}<div class="ansage"><p class="rueck1">Wofür machst du das?</p><h2 class="wucht">${inW(F.n)} …</h2></div>
     <div class="inhalt">${WOZU.map((x,k)=>`<div class="zw">${kreis('wozuwahl',k,F.k===k,x)}</div>`).join('')}
     <label class="kz eig${F.eigen.trim()?' an':''}"><input data-f="eigen" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="laufe ich 5 km am Stück" aria-label="Mit deinen Worten" value="${esc(F.eigen)}"></label><p class="hint">Schreib es gern mit deinen Worten. Dein Ziel begleitet dich durch die Challenge.</p></div>
-    <div class="unten1"><button class="btn" data-a="wozuok">${wozuKn()}</button></div>`,'full szenig wofuer',()=>{if(F.plan)F=F.plan;});},
+    <div class="unten1"><button class="btn" data-a="wozuok">${wozuKn()}</button></div>`,'full szenig wofuer',()=>{if(F.plan)F=F.plan;});gabeVor();},
   wofuerz(){X.wozuseite(null,info().wn);},
   wozuwahl(k){if(F.eigen.trim())F.merk=F.eigen;F.k=F.k===k?null:k;F.eigen=F.k===null?F.merk||'':'';draw();},
   wozutipp(e){F.eigen=e.value;const an=!!e.value.trim();e.closest('.kz.eig')?.classList.toggle('an',an);if(an&&F.k!==null){F.k=null;dlg.querySelectorAll('[data-a=wozuwahl]').forEach(b=>b.setAttribute(b.hasAttribute('aria-checked')?'aria-checked':'aria-pressed','false'));}const kn=F.plan&&$('[data-a=wozuok]',dlg);if(kn)kn.textContent=wozuKn();},
@@ -1443,7 +1481,7 @@ const X={
   welt(id){if(id==='zufall'&&F.welt==='zufall')F.zk++;F.welt=id;draw();const g=Theme.get(id)?.geschichte;if(g&&window.Image)new Image().src=g;},
   hallo(){push(()=>{const f=figur();return `${szene(1)}<div class="top wkopf">${logo()}</div><div class="ansage"><h2 class="wucht">Licht mach ich an, wenn du kommst.</h2><p>${f.n}</p></div><button class="btn" data-a="dabin">Ich bin da</button><button class="link" data-a="back">Anderen Ort wählen</button>`;},'full szenig hallo',()=>{F={welt:S.theme??Theme.def,zk:0,erst:1};});},
   dabin(){F={};X.setup();},
-  weltok(){const erst=F.erst;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();F={};X.hallo();}else{render();pop();}},
+  weltok(){const erst=F.erst;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();F={};X.hallo();/* Der Filmcode liegt bereit, bevor er gebraucht wird */setTimeout(()=>filmDa().catch(()=>{}),700);}else{render();pop();}},
   zeit(){push(()=>{const n=S.n||wochen(S.start,S.end),lang=x=>df(x,{day:'numeric',month:'long',year:'numeric'});return seite('Zeitraum',`<p class="gzeit"><b>${n}</b><span>${n===1?'Woche':'Wochen'}</span></p><p class="zvon">${lang(S.start)} – ${lang(S.end)}</p>
     <div class="liste">${zeile('zeitform','Zeitraum ändern')}</div>
     <div class="liste">${zeile('pausen','Pause planen')}${S.plan?'':zeile('neufrage','Neue Challenge starten')}${S.runs.length?zeile('archiv','Frühere Challenges',String(S.runs.length)):''}</div>${S.plan?`<p class="hint">Deine nächste Challenge beginnt am ${dLong(S.plan.start)}. Bis dahin läuft diese weiter.</p><button class="link lks" data-a="planweg">Planung aufheben</button>`:''}`);},'full seite');},
@@ -1573,6 +1611,8 @@ const fuenf=(a,v)=>`<div class="fuenf" role="radiogroup" aria-label="Stimmung">$
 const wert=m=>{const v=m.vals.at(-1),st=m.id==='stimmung';return `<div class="m"><button data-a="mass" data-v="${m.id}"><small>${m.name}</small>${v?`<b>${st?STI[v.v-1]:`${num(v.v)} ${m.unit}`}</b>`:''}<u>Eintragen</u></button>${v?`<button data-a="ansehen" data-v="${m.id}" aria-label="${m.name}: Verlauf">${st?`<span class="stspur">${m.vals.slice(-5).map(v=>`<i style="--h:${.14+.86*(v.v-1)/4}"></i>`).join('')}</span>`:spark(m.id==='gewicht'?schnitt(m.vals):m.vals)}<u>Verlauf</u></button>`:''}</div>`;};
 /* Für „Alle Werte“: dieselben zwei Ziele, größere Zahl, Einheit für sich, letzter Punkt der Linie */
 const wertP=m=>{const v=m.vals.at(-1),st=m.id==='stimmung',k=(m.id==='gewicht'?schnitt(m.vals):m.vals).slice(-40),f=!st&&k.length>1&&scale(k,104,34,3);return `<div class="m"><button data-a="mass" data-v="${m.id}"><small>${m.name}</small>${v?`<b${st?' class="wortw"':''}>${st?STI[v.v-1]:`${num(v.v)} <span>${m.unit}</span>`}</b>`:''}<em>Eintragen</em></button>${v?`<button data-a="ansehen" data-v="${m.id}" aria-label="${m.name}: Verlauf">${st?`<span class="stspur">${m.vals.slice(-5).map(v=>`<i style="--h:${.14+.86*(v.v-1)/4}"></i>`).join('')}</span>`:f?`<svg class="lin" viewBox="0 0 104 34" aria-hidden="true"><polyline points="${k.map(v=>f(v).join()).join(' ')}"/><circle cx="${f(k.at(-1))[0]}" cy="${f(k.at(-1))[1]}" r="2.6"/></svg>`:'<span></span>'}<em>Verlauf${ic('r')}</em></button>`:''}</div>`;};
+/* Genau ein Wert ohne Foto: groß, ohne Kurve und ohne Bewertung */
+const einWert=m=>{const v=m.vals.at(-1),st=m.id==='stimmung';return `<h2>${m.name}</h2>${v?`<p class="kw${st?'':' zahl'}">${st?STI[v.v-1]:`${num(v.v)}<span>${m.unit}</span>`}</p><p class="kd">${dJahr(v.d)}</p>`:'<p class="kd">Noch keine Einträge.</p>'}<button class="btn" data-a="mass" data-v="${m.id}"><span>Eintragen</span></button>${v?`<button class="link" data-a="ansehen" data-v="${m.id}" aria-label="${m.name}: Verlauf"><span>Verlauf</span></button>`:''}`;};
 /* Dieselbe Angabe als ruhige Zeile für „Alle Werte“ und „Gespeicherte Werte“ */
 const wzeile=(a,m)=>{const v=m.vals.at(-1),st=m.id==='stimmung';return `<button class="row wzl" data-a="${a}" data-v="${m.id}"><span>${m.name}${v?`<span class="wo">${dJahr(v.d)}</span>`:''}</span>${v&&!st?spark(m.id==='gewicht'?schnitt(m.vals):m.vals):''}<small>${!v?'eintragen':st?STI[v.v-1]:`${num(v.v)} ${m.unit}`}</small>${ic('r')}</button>`;};
 /* Ein Unterschied zwischen zwei Prozentwerten sind Prozentpunkte */
@@ -1613,7 +1653,7 @@ const ohneHaken=B=>B.koerper.length||B.ph.length||Object.keys(S.log).some(d=>d>=
 /* ---------- Filme: der Auftakt nach dem Einrichten, die Erinnerung nach dem Ende. Die Regie steht in quelle/film.js, gebaut wird in Android ----------
    Eigene Texte stehen immer für sich, genau so, wie sie eingetragen sind. Nie werden sie in einen Satz eingebaut oder gekürzt */
 let FI=null,WG=null,filmNr=0;
-const filmDa=()=>window.Film?Film.schriften():new Promise((ja,nein)=>{const s=document.createElement('script');s.src='film.js';s.onload=ja;s.onerror=nein;document.body.append(s);}).then(()=>Film.schriften());
+let filmL=null;const filmDa=()=>window.Film?Film.schriften():filmL||=new Promise((ja,nein)=>{const s=document.createElement('script');s.src='film.js';s.onload=ja;s.onerror=nein;document.body.append(s);}).then(()=>Film.schriften()).catch(e=>{filmL=null;throw e;});
 const filmText=t=>typeof t==='string'?rufSauber(t):'';
 const filmDauer=r=>{const t=diff(r.start,r.end)+1,n=info(r).wn;return t<7?(t===1?'1 Tag':`${t} Tage`):n===1?'1 Woche':`${n} Wochen`;};
 const passt=(t,rolle)=>!!t&&Film.malbar(t)&&!!Film.satz(t,rolle);
@@ -1707,15 +1747,22 @@ Object.assign(X,{
 /* ---------- Der Auftaktfilm als Geschenk ---------- */
 /* Die Figur übergibt ihn in ihrem eigenen Raum. Ein Tippen, dann läuft er. Gezeichnet wird er direkt auf der Leinwand,
    das Video entsteht erst beim Speichern oder Teilen. phase: gabe, baut, film. z: spielt, halt, ende */
-function gabeStart(story){const r=lauf();FI={auftakt:true,story,r,ort:filmOrt(r),modus:'ich',an:new Set(['ziel','vorh']),goals:active(),drin:new Set(),phase:story?'baut':'gabe',hin:null,k:0,z:''};
-  push(gabeSeite,'full szenig gabe'+(story?'':' gneu'),gabeEnde);if(story)gabeBau();}
+function gabeStart(story){const r=lauf();FI={auftakt:true,story,r,ort:filmOrt(r),modus:'ich',an:new Set(['ziel','vorh']),goals:active(),drin:new Set(),phase:story?'baut':'gabe',selbst:!story&&!direkt(),hin:null,k:0,z:''};
+  push(gabeSeite,'full szenig gabe'+(FI.selbst?' gneu':''),gabeEnde);stack.at(-1).ms=600;if(story)gabeBau();else gabeSelbst(FI);}
+/* Vor dem letzten Schritt des Einrichtens: Bilder, Logo und Schriften. Eigene Angaben sind noch nicht dabei */
+const gabeVor=()=>{const T=Theme.da&&Theme.get(filmOrt({theme:S.theme}));if(T)setTimeout(()=>filmDa().then(()=>Film.vor({ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus})).catch(()=>{}),450);};
+/* Der Film zu genau diesem Geschenk. Ein Plan reicht für Leinwand und Datei */
+const gabePlan=f=>f.pl||=filmDa().then(async()=>{const d=filmDaten(f),plan=await Film.plan(d);plan.bleibt=true;return {d,plan};}).catch(e=>{f.pl=null;throw e;});
+/* Nach dem Einrichten: Während der Gruß zu lesen ist, entsteht der Film. Danach beginnt er von selbst, aber nie im Hintergrund */
+async function gabeSelbst(f){const nr=++filmNr,gilt=()=>FI===f&&nr===filmNr&&f.phase==='gabe';gabePlan(f).catch(()=>{});if(!f.selbst)return;
+  await geblendet;await warte(Math.min(4000,Math.max(2800,1000+ohneShy(FIG[f.ort].gabe).length*36)));if(document.hidden)await new Promise(j=>document.addEventListener('visibilitychange',j,{once:true}));if(gilt())gabeBau();}
 /* Nach der Fassung zum Teilen ist der eigene Film wieder da. Eine fertige Videodatei liegt dann nicht mehr vor */
-function gabeEnde(){filmNr++;window.NATIVE?.filmWeg?.();FI=FI?.eltern||null;if(FI)FI.datei=0;geheimJetzt();}
-function gabeSeite(){const f=FI,T=Theme.get(f.ort),g=FIG[f.ort],bild=`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">`;if(f.phase==='film')return gabeFilm(f,bild);
+function gabeEnde(){filmNr++;window.NATIVE?.filmWeg?.();FI=FI?.eltern||null;if(FI)FI.datei=0;else window.Film?.frei();geheimJetzt();}
+function gabeSeite(){const f=FI,T=Theme.get(f.ort),g=FIG[f.ort],bild=`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">`;if(f.phase==='film')return gabeFilm(f);
   const nam=esc(ruf()),zurueck=f.story||f.eltern?'<button class="link" data-a="back">Zurück</button>':'<button class="link" data-a="back">Später</button>';
   return `${f.eltern?'':bild}${logo()}<div class="inhalt">${f.story||f.eltern?'':`${nam?`<p class="gname" dir="auto">${`Für ${nam}`}</p>`:''}<h1 class="gsatz">${g.gabe}</h1><p class="gfigur">${ohneShy(g.n)}</p>`}${f.fehl?`<p class="err" role="alert">${f.fehl}</p>`:''}</div>
-    <div class="unten1">${f.phase==='baut'?`<p class="gbaut" role="status">${f.lang?'Dein Film entsteht …':''}</p><button class="link" data-a="back">Abbrechen</button>`:`<button class="btn" data-a="gabefilm">${f.fehl?'<span>Erneut versuchen</span>':'<span>Film ansehen</span>'}</button>${zurueck}`}</div>`;}
-function gabeFilm(f,bild){const alt=f.gezeigt;f.gezeigt=1;return `${alt||f.story||f.eltern?'':bild.replace('gbild','gbild geht')}<div class="gfilm" data-z="${f.z}"><canvas></canvas><button class="gflaeche" data-a="gabespiel">${ic('nochmal')}</button></div><button class="round gzu" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="gunten">${gabeLeiste(f)}</div>`;}
+    <div class="unten1">${f.selbst?`<p class="gbaut" role="status">${f.lang?'Dein Film entsteht …':''}</p>${zurueck}`:f.phase==='baut'?`<p class="gbaut" role="status">${f.lang?'Dein Film entsteht …':''}</p><button class="link" data-a="back">Abbrechen</button>`:`<button class="btn" data-a="gabefilm">${f.fehl?'<span>Erneut versuchen</span>':'<span>Film ansehen</span>'}</button>${zurueck}`}</div>`;}
+function gabeFilm(f){return `<div class="gfilm" data-z="${f.z}"><canvas></canvas><button class="gflaeche" data-a="gabespiel">${ic('nochmal')}</button></div><button class="round gzu" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="gunten">${gabeLeiste(f)}</div>`;}
 /* Unter dem Film: beim Abspielen Zeitlinie und Pause, am Ende der Weg hinaus. Speichern und Teilen erst dort */
 function gabeLeiste(f){const teil=f.modus==='teil';
   if(f.job)return `<p class="gbaut" role="status">Dein Film entsteht …</p><div class="fbalken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${f.job.p}" aria-label="Dein Film entsteht."><i style="width:${f.job.p}%"></i></div><button class="link" data-a="gabehalt">Abbrechen</button>`;
@@ -1724,28 +1771,30 @@ function gabeLeiste(f){const teil=f.modus==='teil';
   return `<p class="fstand" role="status"></p>${teil&&da?'<button class="btn" data-a="gabeteil">Teilen</button>':f.story||teil?'<button class="btn" data-a="back">Zurück</button>':'<button class="btn" data-a="back">Los geht’s</button>'}${da?`<div class="gzwei">${save}${teil?z('back','l','Zurück'):z('gabeteil','teilen','Teilen')}</div>`:'<p class="hint">Speichern und teilen kannst du den Film in der Android-App.</p>'}`;}
 function gabeZeig(){const e=$('.gunten',dlg);if(!e||!FI)return;const da=e.contains(document.activeElement);e.innerHTML=gabeLeiste(FI);if(da)$('button',e)?.focus({preventScroll:true});}
 function gabeAn(){const f=FI,b=$('.gfilm',dlg),c=b&&$('canvas',b);if(!c||!f.plan)return;const w=Math.min(1080,Math.round(b.clientWidth*(window.devicePixelRatio||1)))||540;c.width=w;c.height=Math.round(w*16/9);
-  const x=c.getContext('2d'),n=f.plan.n;let letzt=0,pos=f.k;
+  const x=c.getContext('2d'),n=f.plan.n;let letzt=0,pos=f.k,an=false;
   const bild=()=>{Film.zeichne(x,f.plan,f.k);const l=$('.gzeit i',dlg);if(l)l.style.transform=`scaleX(${f.k/(n-1)})`;},
     setz=z=>{f.z=z;b.dataset.z=z;$('.gflaeche',b).setAttribute('aria-label',z==='spielt'?'Anhalten':z==='ende'?'Noch einmal ansehen':'Abspielen');},
     /* Nach einer Unterbrechung geht es dort weiter, wo der Film war */
-    laufe=t=>{if(f.z!=='spielt'||!c.isConnected||FI!==f)return;pos+=letzt?Math.min(t-letzt,200)*24/1000:0;letzt=t;const k=Math.min(n-1,Math.floor(pos));if(k!==f.k){f.k=k;bild();}if(k>=n-1){setz('ende');return gabeZeig();}requestAnimationFrame(laufe);};
-  setz(f.z);bild();if(f.z==='spielt')requestAnimationFrame(laufe);
-  f.spiel=()=>{if(f.job)return;if(f.z==='spielt')setz('halt');else{if(f.k>=n-1)f.k=0;pos=f.k;letzt=0;setz('spielt');bild();requestAnimationFrame(laufe);}if(f.modus!=='teil')gabeZeig();bild();};}
-async function gabeBau(){stack.at(-1).cls='full szenig gabe';const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'});geheimJetzt();
+    ab=()=>{if(an)return;an=true;letzt=0;requestAnimationFrame(laufe);},
+    laufe=t=>{if(f.z!=='spielt'||!c.isConnected||FI!==f||f.job){an=false;return;}pos+=letzt?Math.min(t-letzt,200)*24/1000:0;letzt=t;const k=Math.min(n-1,Math.floor(pos));if(k!==f.k){f.k=k;bild();}if(k>=n-1){an=false;setz('ende');return gabeZeig();}requestAnimationFrame(laufe);};
+  /* Die Zeit läuft erst, wenn der Film ganz zu sehen ist. Bis dahin steht sein erstes Bild */
+  setz(f.z);bild();if(f.z==='spielt')queueMicrotask(()=>geblendet.then(ab));
+  f.spiel=()=>{if(f.job)return;if(f.z==='spielt')setz('halt');else{if(f.k>=n-1)f.k=0;pos=f.k;setz('spielt');bild();ab();}if(f.modus!=='teil')gabeZeig();bild();};}
+async function gabeBau(){Object.assign(stack.at(-1),{cls:'full szenig gabe',ms:600});const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'});geheimJetzt();
   const warte=setTimeout(()=>{if(gilt()&&f.phase==='baut'){f.lang=1;draw();}},300);
-  try{await filmDa();if(!gilt())return;const d=filmDaten(f);f.drin=new Set(d.szenen.map(x=>x.was).filter(Boolean));const plan=await Film.plan(d);if(!gilt())return;
-    Object.assign(f,{plan,phase:'film',z:matchMedia('(prefers-reduced-motion:reduce)').matches?'halt':'spielt'});stack.at(-1).cls='full szenig gabe gkino';draw(true);
-  }catch(e){if(gilt()){Object.assign(f,{phase:'gabe',privat:false,fehl:'Der Film konnte nicht erstellt werden.'});geheimJetzt();draw(true);}}finally{clearTimeout(warte);}}
+  try{const {d,plan}=await gabePlan(f);if(!gilt())return;f.drin=new Set(d.szenen.map(x=>x.was).filter(Boolean));
+    Object.assign(f,{plan,phase:'film',z:direkt()?'halt':'spielt',selbst:false});stack.at(-1).cls='full szenig gabe gkino';draw(true);
+  }catch(e){if(gilt()){Object.assign(f,{phase:'gabe',selbst:false,privat:false,fehl:'Der Film konnte nicht erstellt werden.'});geheimJetzt();draw(true);}}finally{clearTimeout(warte);}}
 /* Android hat eine angefangene oder fertige Datei weggeworfen. Der Film auf der Leinwand bleibt */
 function gabeFort(){const f=FI;f.datei=0;if(!f.job)return;filmNr++;f.job=null;gabeZeig();filmSag('Abgebrochen, weil du Nyala verlassen hast.');}
 const gabeDrin=f=>f.drin.has('ziel')&&f.drin.has('vorh')?'dein Ziel und deine Vorhaben':f.drin.has('ziel')?'dein Ziel':'deine Vorhaben';
 /* Baut die Videodatei zum gezeigten Film, dann speichern oder teilen. Vorschau und Datei kommen aus denselben Daten */
 /* Unter den beiden Blättern bleibt das Filmbild stehen, nicht „Heute“ */
-function gabeBlatt(fn){const c=$('.gfilm canvas',dlg),q=c.getBoundingClientRect(),d=document.createElement('div'),k=c.cloneNode();if(FI.z==='spielt')FI.z='halt';d.id='ghinter';d.setAttribute('aria-hidden','true');k.getContext('2d').drawImage(c,0,0);Object.assign(k.style,{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px'});d.append(k);document.body.append(d);push(fn,'sheet',()=>d.remove());}
+function gabeBlatt(fn){const c=$('.gfilm canvas',dlg),q=c.getBoundingClientRect(),d=document.createElement('div'),k=c.cloneNode();if(FI.z==='spielt')FI.z='halt';d.id='ghinter';d.setAttribute('aria-hidden','true');k.getContext('2d').drawImage(c,0,0);Object.assign(k.style,{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px'});d.append(k);document.body.append(d);push(fn,'sheet',()=>setTimeout(()=>{if(!d.closest('#alt'))d.remove();}));}
 async function gabeLos(teilen){if(stack.at(-1)?.cls.startsWith('sheet'))pop();const f=FI;if(!f||f.job||f.tut)return;f.tut=1;
   try{if(!f.datei){const nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;f.job={p:0};if(f.z==='spielt')f.spiel=null,f.z='halt',$('.gfilm',dlg).dataset.z='halt';gabeZeig();
       const p=n=>{if(!gilt())return;f.job.p=n;const b=$('.fbalken',dlg);if(b){b.setAttribute('aria-valuenow',n);b.firstElementChild.style.width=n+'%';}};
-      try{const plan=await Film.plan(filmDaten(f));if(!gilt())return;await NATIVE.film(plan,p,gilt);if(!gilt())return;f.datei=1;}
+      try{await NATIVE.film(f.plan,p,gilt);if(!gilt())return;f.datei=1;}
       catch(e){if(!gilt())return;window.NATIVE?.filmWeg?.();f.job=null;gabeAn();gabeZeig();return filmSag(e?.message==='voll'?'Auf deinem Smartphone ist zu wenig Speicher frei. Für einen Film brauchst du etwa 80 MB.':'Der Film konnte nicht erstellt werden. Versuch es erneut.');}
       f.job=null;gabeAn();gabeZeig();}
     if(teilen)try{await NATIVE.filmTeilen(filmName(f));}catch(e){if(FI===f)filmSag('Teilen ist gerade nicht möglich. Du kannst das Video speichern.');}
@@ -1762,7 +1811,7 @@ Object.assign(X,{
     gabeBlatt(()=>`<button class="round gx" data-a="back" aria-label="Schließen">${ic('x')}</button><h2 class="gteil">Du teilst deinen Weg. Nicht deine Leistung.</h2><p>${`Dein Film enthält ${gabeDrin(f)}. Die gewählte App erhält die Datei.`}</p>${f.hin?`<p class="hint">${f.hin}</p>`:''}<div class="stack"><button class="btn" data-a="gabeneutral">Ohne persönliche Angaben</button><button class="link" data-a="gabeteilok">Meinen Film teilen</button></div>`);},
   gabeteilok(){gabeLos(true);},
   /* Die neutrale Fassung wird erst gezeigt. Der eigene Film bleibt darunter liegen */
-  gabeneutral(){pop();const e=FI;if(e.z==='spielt')e.z='halt';FI={...e,eltern:e,modus:'teil',an:new Set(),drin:new Set(),hin:null,phase:'baut',plan:null,datei:0,job:null,tut:0,k:0,z:'',spiel:null,lang:0,gezeigt:0};push(gabeSeite,'full szenig gabe',gabeEnde);gabeBau();}
+  gabeneutral(){pop();const e=FI;if(e.z==='spielt')e.z='halt';FI={...e,eltern:e,modus:'teil',an:new Set(),drin:new Set(),hin:null,phase:'baut',plan:null,datei:0,job:null,tut:0,k:0,z:'',spiel:null,lang:0,pl:null,selbst:false};push(gabeSeite,'full szenig gabe',gabeEnde);gabeBau();}
 });
 /* ---------- Nyala weitergeben ---------- */
 /* Vor dem Start im Play Store bleibt STORE leer. Dann fehlt die Store-Zeile in Bild und Film, und der Link ist noch nicht wählbar.
@@ -1915,7 +1964,7 @@ $('#load').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
   if(sag)return push(()=>`<h2>Sicherung nicht geladen</h2><p>${sag} Deine Daten sind unverändert.</p><div class="stack"><button class="btn" data-a="back">Verstanden</button></div>`);
   X.neuS=n;push(()=>`<h2>Bestehende Daten ersetzen?</h2><p>${n.S.start?`Die Sicherung enthält eine Challenge ab ${dShort(n.S.start)} und `:'Die Sicherung enthält '}${n.fotos.length===1?'1 Foto':`${n.fotos.length} Fotos`}. Sie ersetzt die bisherigen Daten in der App.${n.ohne?' Diese Sicherung wurde ohne Fotos angelegt.':''}</p><p class="err" role="alert"></p><div class="stack"><button class="btn" data-a="ersetzen">Daten ersetzen</button><button class="link" data-a="back">Abbrechen</button></div>`);});
 let lastDay=today();document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){ui.blende?.skipTransition();weg=Date.now();if(S.verdeckt&&ui.zeig){ui.zeig=false;closeAll();}}else if(S.pin&&frei&&Date.now()-weg>60000){frei=false;neuZ('auf');closeAll();}
+  if(document.hidden){ui.blende?.skipTransition();weg=Date.now();if(S.verdeckt&&ui.zeig){ui.zeig=false;closeAll();}}else if(S.pin&&frei&&Date.now()-weg>60000){frei=false;neuZ('auf');closeAll(true);}
   /* Nach mehr als 30 Minuten im Hintergrund gilt es wieder als Öffnen */
   if(!document.hidden&&weg&&Date.now()-weg>18e5&&S.start&&!stack.length&&!$('#finale')){weg=0;ui.view='heute';LW.phase=0;render();rueckDa=false;splash(true);}
   neuerTag();});

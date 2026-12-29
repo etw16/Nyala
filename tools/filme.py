@@ -135,7 +135,7 @@ def innen(name):
 def geschenk(name, teil):
     """Ansehen bis zum Schluss, dann erst speichern. Das Video entsteht erst dabei"""
     z = lambda w, n=90: bis(f"document.querySelector('.gfilm')?.dataset.z==='{w}'", n)
-    bild(f'g-{name}-1'); tipp('gabefilm'); ok(name + ': Film läuft nach einem Tippen', z('spielt', 60), text()); time.sleep(6); innen(f'g-{name}-2')
+    bild(f'g-{name}-1'); ok(name + ': Film beginnt von selbst', z('spielt', 60), text()); time.sleep(6); innen(f'g-{name}-2')
     ok(name + ': Schlussbild steht', z('ende') and js("document.querySelector('.gunten .btn').textContent!==''"), text()); time.sleep(.5); ok(name + ': Der Film ist wirklich zu sehen', innen(f'g-{name}-3') > 200)
     if teil:
         tipp('gabeteil'); time.sleep(1); innen(f'g-{name}-4'); tipp('gabeneutral'); ok(name + ': Fassung ohne persönliche Angaben läuft', z('spielt', 60)); time.sleep(6); bild(f'g-{name}-5'); z('ende'); tipp('gabesave')
