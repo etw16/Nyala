@@ -13,7 +13,17 @@ def adb(*a, t=120):
     return subprocess.run(['adb', *a], capture_output=True, timeout=t).stdout
 
 
-sh = lambda c, t=120: adb('shell', c, t=t).decode('utf8', 'replace')
+def frei():
+    """Hängt auf dem langsamen Rechner eine fremde App, liegt ihre Meldung über Nyala. Sie wird beendet, Nyala nie"""
+    m = re.search(r'Not Responding: ([\w.]+)', adb('shell', 'dumpsys window | grep mCurrentFocus').decode('utf8', 'replace'))
+    if m and not m.group(1).startswith('de.nyala'):
+        print('    fremde App hängt, wird beendet:', m.group(1), flush=True); adb('shell', 'am force-stop ' + m.group(1)); time.sleep(2)
+
+
+def sh(c, t=120):
+    if c.startswith('input '): frei()
+    return adb('shell', c, t=t).decode('utf8', 'replace')
+
 
 
 def ok(was, b, mehr=''):
@@ -195,7 +205,7 @@ try:
                     sh('input keyevent KEYCODE_BACK'); time.sleep(2)
                 ok('Nach dem Abbruch ist die Vorschau noch da, ohne Erfolgsmeldung', js("!!document.querySelector('.fbox video')&&!/geteilt/.test(document.querySelector('.fstand').textContent)"), text())
                 n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Im Zwischenspeicher liegt nur dieses Video', n.count('\n') == 1 and 'film.mp4' in n, n)
-                time.sleep(2); sh('input keyevent KEYCODE_HOME')
+                time.sleep(2); frei(); sh('am start -W -a android.settings.SETTINGS')  # nicht über den Startbildschirm, der hängt hier manchmal minutenlang
                 # Android meldet der App erst nach einer Weile, dass sie wirklich im Hintergrund ist
                 for _ in range(30):
                     z2 = re.findall(r'ActivityRecord\{[^\n]*' + re.escape(A) + r'[\s\S]*?state=(\w+)', sh('dumpsys activity activities'))

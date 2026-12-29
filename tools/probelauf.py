@@ -17,7 +17,17 @@ def adb(*a, t=60):
         return ''
 
 
-sh = lambda c, t=60: adb('shell', c, t=t)
+def frei():
+    """Hängt auf dem langsamen Rechner eine fremde App, liegt ihre Meldung über Nyala. Sie wird beendet, Nyala nie"""
+    m = re.search(r'Not Responding: ([\w.]+)', adb('shell', 'dumpsys window | grep mCurrentFocus'))
+    if m and not m.group(1).startswith('de.nyala'):
+        print('    fremde App hängt, wird beendet:', m.group(1), flush=True); adb('shell', 'am force-stop ' + m.group(1)); time.sleep(2)
+
+
+def sh(c, t=60):
+    if c.startswith('input '): frei()
+    return adb('shell', c, t=t)
+
 
 
 def bild(name):
