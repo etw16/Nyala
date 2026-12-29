@@ -1,5 +1,6 @@
 package de.nyala.app;
 
+import android.provider.Settings;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
@@ -145,7 +146,9 @@ public class NyalaPlugin extends Plugin {
         // Mit TalkBack bleibt oben auf „Heute“ alles an seinem Platz
         AccessibilityManager m = getContext().getSystemService(AccessibilityManager.class);
         boolean vorlesen = m != null && m.isTouchExplorationEnabled();
-        gib(call, new JSObject().put("finger", fingerEingerichtet()).put("vorlesen", vorlesen));
+        // Navigiert das Telefon mit Gesten, gehört der Rand links Android. Nur mit Tasten übernimmt Nyala das Wischen selbst
+        boolean gesten = Settings.Secure.getInt(getContext().getContentResolver(), "navigation_mode", 0) == 2;
+        gib(call, new JSObject().put("finger", fingerEingerichtet()).put("vorlesen", vorlesen).put("gesten", gesten));
     }
 
     /** Zurücksetzen. Antwortet erst, wenn wirklich nichts mehr da ist, und lässt sich beliebig wiederholen */

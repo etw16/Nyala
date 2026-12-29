@@ -1,7 +1,9 @@
 /* Filmregie. Rechnet für jedes Einzelbild aus, welche Ebene wo und wie hell liegt. Gezeichnet wird das im Browser auf einer Leinwand,
    in der App von Android (Filmbau.java). Beide bekommen dieselbe Liste. Texte kommen fertig herein und werden nur als Text gesetzt */
 (()=>{'use strict';
-const W=1080,H=1920,FPS=24,WARM='#F4E7CC',ZWEIT='#D5CBB7',X0=92,BREIT=888,OBEN=1024,UNTEN=1590;
+const W=1080,H=1920,FPS=24,WARM='#F4E7CC',ZWEIT='#D5CBB7',X0=92,BREIT=888,OBEN=1024,UNTEN=1590,RAND=240,HOCH=H+2*RAND,LM=655,CLAIM=[940,1035];
+/* RAND: So weit geht das Foto oben und unten über das Filmformat hinaus. Die Videodatei zeigt davon nichts, auf langen Displays füllt es den Schirm.
+   LM: Mitte des Logos im Schlussbild. CLAIM: Grundlinien der beiden Zeilen, beide liegen im Lichtkegel */
 const glatt=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
 const lw=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
 const M=px=>`700 ${px}px Montserrat,"Noto Sans",sans-serif`,HK=px=>`400 ${px}px Hanken,"Noto Sans",sans-serif`;
@@ -33,19 +35,20 @@ const bildLaden=async q=>{const m=new Image();m.src=q;await m.decode();return m;
 
 /* ---------- Ebenen ---------- */
 /* Ein Foto des Ortes im festen Ausschnitt. Der Textbereich ist von Anfang an gleichmäßig ruhiger, das ändert sich im Film nicht */
-function ort(m,fokus,band){const c=lw(W,H),x=c.getContext('2d'),s=Math.max(W/m.naturalWidth,H/m.naturalHeight),[fx,fy]=fokus.split(' ').map(v=>parseFloat(v)/100),w=m.naturalWidth*s,h=m.naturalHeight*s;
-  x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*fx,(H-h)*fy,w,h);const g=x.createLinearGradient(0,0,0,H);for(const [p,a] of [[0,.38],[.1,.3],[.17,.16],[.36,.16],[.425,.21],[.475,.3],[.575,.49],[.675,.67],[.725,.74],[.78,.77],[1,.74]])g.addColorStop(p,`rgba(9,13,14,${a})`);x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(band){const v=x.createLinearGradient(0,640,0,1260);for(const [p,a] of [[0,0],[.22,.45],[.42,1],[.66,1],[1,0]])v.addColorStop(p,`rgba(9,13,14,${(a*band).toFixed(3)})`);x.fillStyle=v;x.fillRect(0,640,W,620);}return c;}
+/* Wo das Foto selbst zu Ende ist, läuft es weich in den dunklen Grund aus */
+const saum=(x,h)=>{const l=Math.max(0,(HOCH-h)/2);if(!l)return;for(const u of [0,1]){const g=x.createLinearGradient(0,u?HOCH-l:l,0,u?HOCH-l-120:l+120);g.addColorStop(0,'rgba(6,10,11,1)');g.addColorStop(1,'rgba(6,10,11,0)');x.fillStyle=g;x.fillRect(0,u?HOCH-l-120:0,W,l+120);}};
+function ort(m,fokus,band){const c=lw(W,HOCH),x=c.getContext('2d'),s=Math.max(W/m.naturalWidth,H/m.naturalHeight),[fx,fy]=fokus.split(' ').map(v=>parseFloat(v)/100),w=m.naturalWidth*s,h=m.naturalHeight*s;
+  x.imageSmoothingQuality='high';x.fillStyle='#060a0b';x.fillRect(0,0,W,HOCH);x.drawImage(m,(W-w)*fx,RAND+(H-h)*fy,w,h);saum(x,h);const g=x.createLinearGradient(0,RAND,0,RAND+H);for(const [p,a] of [[0,.38],[.1,.3],[.17,.16],[.36,.16],[.425,.21],[.475,.3],[.575,.49],[.675,.67],[.725,.74],[.78,.77],[1,.74]])g.addColorStop(p,`rgba(9,13,14,${a})`);x.fillStyle=g;x.fillRect(0,0,W,HOCH);
+  if(band){const v=x.createLinearGradient(0,RAND+640,0,RAND+1260);for(const [p,a] of [[0,0],[.22,.45],[.42,1],[.66,1],[1,0]])v.addColorStop(p,`rgba(9,13,14,${(a*band).toFixed(3)})`);x.fillStyle=v;x.fillRect(0,RAND+640,W,620);}return c;}
 /* Das Original-Logo in seinen Teilen: Buchstaben, Lampenkörper, Lichtkegel. Alle in der Größe des Schlussbilds */
 function logo(){const E=1000,f='800 '+E+'px NyalaLogo',b=l=>breite(l,f)/E,n=b('N'),y=b('Y'),l=b('L'),a=b('A'),lx=n+y-.02,ges=lx+.742+.06+l+a,fs=515/ges,ue=6,c=lw(515+2*ue+8,fs*.7+2*ue),x=c.getContext('2d');
   x.font=`800 ${fs}px NyalaLogo`;x.fillStyle=WARM;x.textBaseline='alphabetic';let p=0;for(const [z,q] of [['N',0],['Y',n],['L',lx+.802],['A',lx+.802+l]])x.fillText(z,ue+q*fs,ue+.7*fs);
   const s=.7*fs/100,teil=(pfad,fuell)=>{const c=lw(106*s+4,100*s+4),x=c.getContext('2d');x.translate(2,2);x.scale(s,s);x.fillStyle=fuell(x);x.fill(new Path2D(pfad));return c;},K='M46 0H60V9C70 12 76 20 77 31H29C30 20 36 12 46 9Z';
   return {wort:c,ue,fs,lx:lx*fs,s,hoch:.7*fs,korbA:teil(K,()=>'#5E5B52'),korbB:teil(K,()=>WARM),kegel:teil('M28 38H78L106 100H0Z',x=>{const g=x.createLinearGradient(0,38,0,100);g.addColorStop(0,WARM);g.addColorStop(1,'rgba(244,231,204,.42)');return g;})};}
-/* Weicher Lichtfächer unter der Lampe: 555 tief, am Ende je Seite 530 breit, Rand 33 weich */
-function faecher(st){const w=1200,h=640,c=lw(w,h),x=c.getContext('2d'),o=lw(w,h),y=o.getContext('2d'),g=y.createLinearGradient(0,20,0,575);for(const [p,a] of [[0,.29],[.18,.22],[.48,.13],[.76,.035],[1,0]])g.addColorStop(p,`rgba(244,231,204,${a*st})`);
-  y.fillStyle=g;y.beginPath();y.moveTo(600-28,20);y.lineTo(600+28,20);y.lineTo(600+530,575);y.lineTo(600-530,575);y.fill();x.filter='blur(16.5px)';x.drawImage(o,0,0);x.filter='none';
-  /* Direkt an der Öffnung bleibt der Fächer so schmal wie die Lampe */
-  return c;}
+/* Weicher Lichtfächer unter der Lampe: 700 tief, am Ende je Seite 640 breit, Rand 33 weich. Er beginnt so schmal wie die Öffnung und trägt beide Zeilen des Claims */
+const FW=1400,FH=790;
+function faecher(st){const c=lw(FW,FH),x=c.getContext('2d'),o=lw(FW,FH),y=o.getContext('2d'),g=y.createLinearGradient(0,20,0,720);for(const [p,a] of [[0,.29],[.18,.23],[.45,.17],[.66,.1],[.85,.03],[1,0]])g.addColorStop(p,`rgba(244,231,204,${a*st})`);
+  y.fillStyle=g;y.beginPath();y.moveTo(FW/2-28,20);y.lineTo(FW/2+28,20);y.lineTo(FW/2+640,720);y.lineTo(FW/2-640,720);y.fill();x.filter='blur(16.5px)';x.drawImage(o,0,0);x.filter='none';return c;}
 const einsFarbe=(r,g,b)=>{const c=lw(2,2),x=c.getContext('2d');x.fillStyle=`rgb(${r},${g},${b})`;x.fillRect(0,0,2,2);return c;};
 
 /* ---------- Drehbuch ---------- */
@@ -88,32 +91,32 @@ async function plan(d){
   const los=zb-.15,ende=los+Z[2],raum=auf?O.a:O.e,L=auf?await fest(d.ort,'logo',logo):logo(),lf=auf?await fest(d.ort,'licht',()=>faecher(1)):faecher(1),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(lf,'png');
   /* Der Claim: beide Zeilen gleich groß. Passt eine Sprache nicht, werden beide gleich kleiner */
   let cp=78;while(Math.max(...d.claim.map(c=>breite(c,M(cp))))>864)cp-=2;
-  d.claim.forEach((c,i)=>{const b=breite(c,M(cp)),k=lw(b+60,cp*1.5+20),x=k.getContext('2d');x.font=M(cp);x.fillStyle=WARM;x.shadowColor='rgba(5,8,9,.6)';x.shadowBlur=20;x.fillText(c,30,10+cp*.95);const gl=[946,1042][i];pruef.push({t:c,x0:540-b/2,x1:540+b/2,y0:gl-64,y1:gl+18,px:cp,von:los+1.15+i*.25,bis:ende,claim:1});T.push({b:fuege(k,'png'),x:540-b/2-30,y:gl-10-cp*.95,w:k.width,h:k.height,von:los+1.15+i*.25,bis:1e9});});
+  d.claim.forEach((c,i)=>{const b=breite(c,M(cp)),k=lw(b+60,cp*1.5+20),x=k.getContext('2d');x.font=M(cp);x.fillStyle=WARM;x.shadowColor='rgba(5,8,9,.6)';x.shadowBlur=20;x.fillText(c,30,10+cp*.95);const gl=CLAIM[i];pruef.push({t:c,x0:540-b/2,x1:540+b/2,y0:gl-64,y1:gl+18,px:cp,von:los+1.15+i*.25,bis:ende,claim:1});T.push({b:fuege(k,'png'),x:540-b/2-30,y:gl-10-cp*.95,w:k.width,h:k.height,von:los+1.15+i*.25,bis:1e9});});
   const N=Math.round(ende*FPS),basis=ende-3,stufe=auf?[[.6,2.9]]:[0,1,2,3,4].map(i=>[(i+.1)*basis/5,3.9*basis/30]);
   /* Keyframes der echten Startanimation */
   const kurve=(k,t)=>{for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1];},
     AN=[[0,0],[.26,0],[.32,.5],[.37,.34],[.42,.4],[.52,.1],[.62,.16],[.8,.88],[1,1]],KO=[[0,0],[.26,0],[.32,.8],[.37,.573],[.42,.633],[.52,.213],[.62,.293],[.8,1],[1,1]],PE=[[0,0],[.18,1.1],[.4,-.8],[.62,.45],[.82,-.2],[1,0]];
   const F=[];for(let k=0;k<N;k++){if(k%90===89)await luft();const s=k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
     let i=0,m=0;for(const [v,w] of stufe){const z=glatt((s-v)/w);if(z>=1)i++;else{m=z;break;}}
-    viereck(orte[i],1,0,0,W,H);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,0,W,H);
-    const p=glatt((s-los)/1.17);if(p>0)viereck(tief,raum*p,0,0,W,H);
-    /* Logo: von oben links (360 breit) zur Mitte (515 breit, Mitte bei 540/752) */
-    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(752-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g;
-    if(p>0){const oy=ly+38*L.s*g;q.push([fa,+p.toFixed(3),+(1200*(.55+.45*p)).toFixed(2),0,0,+(640*p).toFixed(2),+(mx-600*(.55+.45*p)).toFixed(2),+(oy-20*p).toFixed(2)]);}
+    viereck(orte[i],1,0,-RAND,W,HOCH);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,-RAND,W,HOCH);
+    const p=glatt((s-los)/1.17);if(p>0)viereck(tief,(raum+.06)*p,0,-RAND,W,HOCH);
+    /* Logo: von oben links (360 breit) zur Mitte (515 breit, Mitte bei 540/655) */
+    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(LM-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g;
+    if(p>0){const oy=ly+38*L.s*g;q.push([fa,+p.toFixed(3),+(FW*(.55+.45*p)).toFixed(2),0,0,+(FH*p).toFixed(2),+(mx-FW/2*(.55+.45*p)).toFixed(2),+(oy-20*p).toFixed(2)]);}
     for(const e of T){const a=Math.min(glatt((s-e.von)/.55),e.bis>1e8?1:glatt((e.bis-s)/.55));viereck(e.b,a,e.x,e.y,e.w,e.h);}
     viereck(worte,1,lx-L.ue*g,ly-L.ue*g,L.wort.width*g,L.wort.height*g);
     /* Lampe und Kabel pendeln am Anfang um einen Punkt weit oben, die Buchstaben ruhen */
     const w=kurve(PE,s/1.5)*Math.PI/180,co=Math.cos(w),si=Math.sin(w),py=ly-.38*H,dreh=(b,a,x,y,ww,h)=>{if(a<=.003)return;const rx=x-mx,ry=y-py;q.push([b,+a.toFixed(3),+(ww*co).toFixed(3),+(ww*si).toFixed(3),+(-h*si).toFixed(3),+(h*co).toFixed(3),+(mx+rx*co-ry*si).toFixed(2),+(py+rx*si+ry*co).toFixed(2)]);},
       li=kurve(AN,s),ko=kurve(KO,s),kb=3.6*L.s*g,lh=c=>[(c.width)*g,(c.height)*g];
-    dreh(warm,.38+.62*ko,mx-kb/2,Math.min(-60,py),kb,ly+4*L.s*g-Math.min(-60,py));
+    dreh(warm,.38+.62*ko,mx-kb/2,Math.min(-RAND-60,py),kb,ly+4*L.s*g-Math.min(-RAND-60,py));
     dreh(kg,li,lampeX-2*g,ly-2*g,...lh(L.kegel));dreh(kA,1,lampeX-2*g,ly-2*g,...lh(L.korbA));dreh(kB,ko,lampeX-2*g,ly-2*g,...lh(L.korbB));F.push(q);}
   return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef,mitte:{x:540,los,ende}};}
 /* ---------- Nyala weitergeben ---------- */
 /* Bild und Film zum Weitergeben, für alle gleich. d: {ort,bilder:[6 Pfade],fokus,saetze:[[a,b],[a,b]],claim:[a,b],fuss:[a,b?]}
    nurBild: ein einziges Einzelbild, die feste Karte bei Licht 80. Sonst 13 Sekunden mit festem Licht und fester Einstellung */
 const BAND={sporthalle:.14,wellness:.23,wald:.22,laufbahn:.15,strand:.3,rooftop:.23,berge:.25};
-function ortMarke(m,fokus,band){const c=lw(W,H),x=c.getContext('2d'),s=Math.max(W/m.naturalWidth,H/m.naturalHeight),[fx,fy]=fokus.split(' ').map(v=>parseFloat(v)/100),w=m.naturalWidth*s,h=m.naturalHeight*s;
-  x.imageSmoothingQuality='high';x.drawImage(m,(W-w)*fx,(H-h)*fy,w,h);for(const [y,z,st] of [[0,H,[[0,.28],[.22,.13],[.38,.13],[.56,.37],[.74,.56],[1,.6]]],[640,1320,[[0,0],[.4,band],[.65,band],[1,0]]]]){const g=x.createLinearGradient(0,y,0,z);for(const [p,a] of st)g.addColorStop(p,`rgba(6,8,9,${a})`);x.fillStyle=g;x.fillRect(0,y,W,z-y);}return c;}
+function ortMarke(m,fokus,band){const c=lw(W,HOCH),x=c.getContext('2d'),s=Math.max(W/m.naturalWidth,H/m.naturalHeight),[fx,fy]=fokus.split(' ').map(v=>parseFloat(v)/100),w=m.naturalWidth*s,h=m.naturalHeight*s;
+  x.imageSmoothingQuality='high';x.fillStyle='#060a0b';x.fillRect(0,0,W,HOCH);x.drawImage(m,(W-w)*fx,RAND+(H-h)*fy,w,h);saum(x,h);for(const [y,z,st] of [[0,H,[[0,.28],[.22,.13],[.38,.13],[.56,.37],[.74,.56],[1,.6]]],[640,1320,[[0,0],[.4,band],[.65,band],[1,0]]]]){const g=x.createLinearGradient(0,RAND+y,0,RAND+z);for(const [p,a] of st)g.addColorStop(p,`rgba(6,8,9,${a})`);x.fillStyle=g;if(y)x.fillRect(0,RAND+y,W,z-y);else x.fillRect(0,0,W,HOCH);}return c;}
 async function marke(d,nurBild){
   await schriften();const E=[],fuege=(c,art)=>{E.push({c,art});return E.length-1;},T=[],pruef=[],DAUER=13,LOS=8.55,HF=px=>`550 ${px}px Hanken,"Noto Sans",sans-serif`;
   const orte=[];for(const i of nurBild?[4]:[0,1,2,3,4,5])orte.push(fuege(ortMarke(await bildLaden(d.bilder[i]),d.fokus,BAND[d.ort]??.2),'jpg'));
@@ -121,21 +124,22 @@ async function marke(d,nurBild){
   const gleich=(l,f,px,max)=>{while(px>38&&Math.max(...l.map(t=>breite(t,f(px))))>max)px-=2;return px;};
   const setz=(t,f,px,farbe,links,grund,von,bis,weg,blur,deck)=>{const b=breite(t,f(px)),x0=links??540-b/2,c=lw(b+60,px*1.5+40),x=c.getContext('2d');x.font=f(px);x.fillStyle=farbe;x.shadowColor=`rgba(5,8,9,${deck})`;x.shadowBlur=blur;x.fillText(t,30,20+px*.95);pruef.push({t,x0,x1:x0+b,y0:grund-px*.82,y1:grund+px*.25,px,von,bis});T.push({b:fuege(c,'png'),x:x0-30,y:grund-20-px*.95,w:c.width,h:c.height,von,bis,weg});};
   if(!nurBild)d.saetze.forEach((l,i)=>{const px=gleich(l,M,83,BREIT),[von,bis]=[[2.1,5.25],[5.45,8.5]][i];l.forEach((t,k)=>setz(t,M,px,WARM,X0,1110+k*103,von,bis,.45,17,.72));});
-  const cp=gleich(d.claim,M,78,864),fp=gleich(d.fuss,HF,45,820);d.claim.forEach((t,i)=>setz(t,M,cp,WARM,null,946+i*96,9.65,1e9,.55,15,.65));d.fuss.forEach((t,i)=>setz(t,HF,fp,i?ZWEIT:WARM,null,1390+i*62,10,1e9,.55,15,.65));
+  const cp=gleich(d.claim,M,78,864),fp=gleich(d.fuss,HF,45,820);d.claim.forEach((t,i)=>setz(t,M,cp,WARM,null,CLAIM[i],9.65,1e9,.55,15,.65));d.fuss.forEach((t,i)=>setz(t,HF,fp,i?ZWEIT:WARM,null,1390+i*62,10,1e9,.55,15,.65));
   const L=logo(),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(faecher(1),'png');
   const kurve=(k,t)=>{for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1];},AN=[[0,0],[.26,0],[.32,.5],[.37,.34],[.42,.4],[.52,.1],[.62,.16],[.8,.88],[1,1]],stufe=[[.5,1.2],[1.8,1.4],[3.3,1.7],[5.3,1.7],[7.3,1.1]];
   const F=[],N=nurBild?1:DAUER*FPS;for(let k=0;k<N;k++){const s=nurBild?DAUER:k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
     let i=0,m=0;if(!nurBild)for(const [v,w] of stufe){const z=glatt((s-v)/w);if(z>=1)i++;else{m=z;break;}}
-    viereck(orte[i],1,0,0,W,H);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,0,W,H);
-    const p=glatt((s-LOS)/1.17);viereck(tief,(nurBild?.28:.35)*p,0,0,W,H);
-    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(752-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g,oy=ly+38*L.s*g,li=kurve(AN,s),kb=3.6*L.s*g;
-    viereck(fa,p,mx-600*g,oy-20*g,1200*g,640*g);
+    viereck(orte[i],1,0,-RAND,W,HOCH);if(m>0&&orte[i+1]!==undefined)viereck(orte[i+1],m,0,-RAND,W,HOCH);
+    const p=glatt((s-LOS)/1.17);viereck(tief,(nurBild?.34:.41)*p,0,-RAND,W,HOCH);
+    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(LM-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g,oy=ly+38*L.s*g,li=kurve(AN,s),kb=3.6*L.s*g;
+    viereck(fa,p,mx-FW/2*g,oy-20*g,FW*g,FH*g);
     for(const e of T)viereck(e.b,Math.min(glatt((s-e.von)/e.weg),e.bis>1e8?1:glatt((e.bis-s)/e.weg)),e.x,e.y,e.w,e.h);
-    viereck(warm,.38+.62*li,mx-kb/2,0,kb,ly+4*L.s*g);viereck(worte,1,lx-L.ue*g,ly-L.ue*g,L.wort.width*g,L.wort.height*g);
+    viereck(warm,.38+.62*li,mx-kb/2,-RAND-60,kb,ly+4*L.s*g+RAND+60);viereck(worte,1,lx-L.ue*g,ly-L.ue*g,L.wort.width*g,L.wort.height*g);
     for(const [b,a,c] of [[kg,li,L.kegel],[kA,1,L.korbA],[kB,li,L.korbB]])viereck(b,a,lampeX-2*g,ly-2*g,c.width*g,c.height*g);F.push(q);}
   return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef};}
 /* Ein Einzelbild auf eine Leinwand zeichnen. Reihenfolge und Zahlen genau wie in Filmbau.java */
-function zeichne(x,p,k){const s=x.canvas.width/p.w;x.imageSmoothingQuality='high';for(const [b,a,m0,m1,m2,m3,e,f] of p.bilder[Math.min(p.n-1,Math.max(0,k))]){const c=p.ebenen[b].c;x.globalAlpha=a;x.setTransform(m0/c.width*s,m1/c.width*s,m2/c.height*s,m3/c.height*s,e*s,f*s);x.drawImage(c,0,0);}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
+/* Ist die Leinwand höher als der Film, steht er in der Mitte, darüber und darunter geht das Foto weiter */
+function zeichne(x,p,k){const s=x.canvas.width/p.w,o=Math.max(0,(x.canvas.height-p.h*s)/2);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;if(o){x.fillStyle='#060a0b';x.fillRect(0,0,x.canvas.width,x.canvas.height);}x.imageSmoothingQuality='high';for(const [b,a,m0,m1,m2,m3,e,f] of p.bilder[Math.min(p.n-1,Math.max(0,k))]){const c=p.ebenen[b].c;x.globalAlpha=a;x.setTransform(m0/c.width*s,m1/c.width*s,m2/c.height*s,m3/c.height*s,e*s,f*s+o);x.drawImage(c,0,0);}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
 const base64=(c,art)=>new Promise((ja,nein)=>c.toBlob(b=>{if(!b)return nein(new Error('Ebene'));const r=new FileReader();r.onload=()=>ja(String(r.result).split(',')[1]);r.onerror=nein;r.readAsDataURL(b);},art==='jpg'?'image/jpeg':'image/png',.94));
 window.Film={plan,vor,frei,marke,schriften,zeichne,base64,satz,malbar,seg};
 })();

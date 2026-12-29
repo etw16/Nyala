@@ -143,20 +143,25 @@ def einrichten():
     sh(f'am start -W -n {START}'); time.sleep(1); bild('start'); time.sleep(6); bild('startseite')
     if int(sh('getprop ro.build.version.sdk') or 0) < 33 and finde(r'System WebView', 8):
         ok('Zu altes WebView: Die App sagt, was zu tun ist', True); print(f'{gut} OK, 0 FEHL'); os._exit(0)
-    # Erster Start: Der Name führt ohne Zutun in die Ortsauswahl
-    ok('Erster Start: Ortsauswahl mit drei Möglichkeiten', finde(r'^Choose your setting$', 40) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and finde(r'^Get to know Nyala$', 4), texte()); time.sleep(1); bild('ortsauswahl')
-    tipp(r'^Get to know Nyala$'); ok('Tour: Seite 1', finde(r'This is about you', 10), texte()); bild('tour-1')
-    tipp(r'^Next$'); time.sleep(1); bild('tour-2'); tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Tour: letzte Seite', finde(r'^Done$', 8) and finde(r'Not for others', 5), texte()); bild('tour-4')
-    tipp(r'^Done$'); ok('Fertig führt zurück zur Ortsauswahl', finde(r'^Set up a challenge$', 8), texte())
-    tipp(r'^Get to know Nyala$'); finde(r'This is about you', 8); zurueck(); ok('Systemzurück schließt die Tour', finde(r'^Set up a challenge$', 8), texte())
+    # Erster Start: Name, dann ohne Zutun vier Seiten Einführung, dann die Ortsauswahl
+    ok('Erster Start: Die Einführung beginnt von selbst', finde(r'This is about you', 40) and finde(r'^Skip introduction$', 4) and not finde(r'^Set up a challenge$', 0), texte()); bild('tour-1')
+    tipp(r'^Next$'); time.sleep(1); bild('tour-2'); sh(f'am force-stop {A}'); starten(); ok('Beendet mitten in der Einführung: geht an derselben Stelle weiter', finde(r'Small steps', 30), texte())
+    tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose your place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-4')
+    tipp(r'^Choose your place$'); ok('Ortsauswahl', finde(r'^Choose your setting$', 10) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and not finde(r'^Get to know Nyala$', 0), texte()); time.sleep(1); bild('ortsauswahl')
+    zurueck(); ok('Zurück: letzte Seite der Einführung', finde(r'Not for others', 8), texte()); tipp(r'^Choose your place$'); finde(r'^Set up a challenge$', 8)
+    sh(f'am force-stop {A}'); starten(); time.sleep(4); ok('Nächster Start: keine zweite Einführung, keine alte Startseite', finde(r'^Set up a challenge$', 25) and not finde(r'This is about you|^Choose a place$', 0), texte())
     tipp(r'^Take a moment$'); ok('Mein Ort', finde(r'room for you here', 12) and finde(r'^Take a breather$', 4) and not finde(r'^History$', 1), texte()); time.sleep(1); bild('mein-ort')
     tipp(r'^Take a breather$'); ok('Auszeit: ein Tipp, dann zurück', tipp(r'^I.ll do it$', 10) and finde(r'room for you here', 8), texte())
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach dem Neustart weiter Mein Ort', finde(r'room for you here', 25), texte())
-    tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^Get to know Nyala$', 6) and not finde(r'^Goal and actions', 1) and not finde(r'^Your journey so far', 1), texte()); bild('mein-ort-mehr'); zurueck()
+    tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^About Nyala', 6) and finde(r'^Support Nyala$', 2) and not finde(r'^Goal and actions|^Get to know Nyala$|^Help', 1), texte()); bild('mein-ort-mehr'); zurueck()
     for m in (r'^Start a challenge$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); gruss = finde(r'I.ve got something for the road ahead', 4); bild('uebergabe'); print('   Gruß gesehen:', bool(gruss))
-    ok('Der Auftaktfilm beginnt von selbst', finde(r'^Pause$', 40) and not finde(r'^Watch film$', 1), texte()); ok('Schließen führt zu Heute', tipp(r'^Close$', 10)); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
+    tipp(r'^Next$'); time.sleep(1); bild('ziel'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); ok('Die Figur fragt nach der Erinnerung', finde(r'gentle reminder of your actions', 15), texte()); bild('erinnerungsfrage')
+    sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Frage, dieselbe Challenge', finde(r'gentle reminder of your actions', 25), texte())
+    ok('Nein, danke', tipp(r'^No, thanks$')); gruss = finde(r'film is being|^Later$', 6); bild('uebergabe'); print('   Übergabe gesehen:', bool(gruss)); lief = finde(r'^(Pause|Show controls)$', 60); time.sleep(4); bild('film-vollbild'); ok('Der Auftaktfilm beginnt von selbst', lief, texte())
+    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]; sh(f'input tap {m[0] // 2} {m[1] // 2}'); time.sleep(1); bild('film-bedienung')
+    if not tipp(r'^Close$', 8): zurueck()
+    ok('Schließen führt zu Heute', finde(r'^Today$', 10), texte()); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -167,7 +172,7 @@ def abhaken():
 
 
 def zurueckTaste():
-    tipp(r'^More$'); tipp(r'^Settings'); ok('Einstellungen offen', finde(r'Reminders', 6), texte())
+    tipp(r'^More$'); time.sleep(1); bild('mehr'); tipp(r'^Settings'); ok('Einstellungen offen', finde(r'Reminders', 6), texte())
     zurueck(); ok('Zurück schließt nur die Seite', finde(r'^More$', 5) and finde(r'^Settings', 3), texte())
     zurueck(); ok('Zurück führt zu Heute', finde(r'Workout.*this week', 6), texte())
     zurueck(); ok('Danach geht die App in den Hintergrund', A not in sh('dumpsys activity activities | grep -m1 topResumedActivity')); starten()
@@ -217,18 +222,22 @@ def sicherung():
     neuesHeute(); ok('Stand wie in der Datei', finde(r'No alcohol.*this week 1 of', 8), texte())
 
 
+def messtag():
+    """Auf „Körper“ zur Messtag-Seite. Beim ersten Mal steht ein Hinweis davor"""
+    neuesHeute(); tipp(r'^Body$'); r = tipp(r'^Open measurement day$', 8); time.sleep(1)
+    if finde(r'^Just for you', 2): bild('nur-fuer-dich'); tipp(r'^Next$')
+    return r
+
+
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); time.sleep(1); print('   Knopf', finde(r'^Choose photos and', 6)); tipp(r'^Choose photos and', 6); time.sleep(1); print('   zu sehen:', texte()); bild('messen')
-    if not finde(r'first photo', 3):
-        tipp(r'^Photo$', 6); print('   zu sehen:', texte()); bild('messen-an'); zurueck()
-    bild('koerper')
-    ok('Galerie direkt auf der Seite', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(4); bild('galerie'); o = sh('dumpsys activity activities | grep -m1 topResumedActivity')
-    ok('Galerie ohne Frage nach der Kamera', A not in o and 'permission' not in o.lower(), o); zurueck(); time.sleep(2); ok('Abbruch führt zu Körper zurück', finde(r'first photo', 8), texte())
-    tipp(r'first photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera')
+    neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Messwerte einstellen ist erreichbar', tipp(r'^Choose measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
+    tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
+    ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Photo', 8), texte()); bild('messtag')
+    tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera'); ok('Timer steht auf fünf Sekunden', finde(r'Timer 5 s', 4), texte())
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
     ok('Im Hintergrund ist die Kamera aus', bis(lambda: not aktiv())); starten(); time.sleep(3)
-    ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv())
+    ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv()); ok('Zurück im Messtag, noch nichts gespeichert', finde(r'No photo yet', 6), texte())
 
 
 def leisteDa():
@@ -248,23 +257,37 @@ def statusleiste():
 
 
 def fotowahl():
-    """Ein Bild über die Fotoauswahl von Android, ohne eine einzige Medienberechtigung"""
+    """Ein Bild über die Fotoauswahl von Android, ohne eine einzige Medienberechtigung. Ein altes Bild zählt am Messtag nicht"""
     from PIL import Image, ImageDraw
-    i = Image.new('RGB', (3000, 4000), (120, 110, 100)); ImageDraw.Draw(i).ellipse((1100, 500, 1900, 3600), fill=(200, 170, 140)); i.save('/tmp/probe.jpg', quality=90)
-    sh('mkdir -p /sdcard/Pictures'); adb('push', '/tmp/probe.jpg', '/sdcard/Pictures/probe.jpg'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
-    neuesHeute(); tipp(r'^Body$'); ok('Auswahl geöffnet', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(5); bild('fotoauswahl')
-    print('   Auswahl:', sh('dumpsys activity activities | grep -m1 topResumedActivity').strip(), texte()[:14])
-    n = finde(r'(Photo|Image|Media) taken|^Photo\b.*20\d\d|probe\.jpg', 12)
-    if n is None:
-        k = [kasten(x) for x in baum() if x.get('clickable') == 'true']; k = [x for x in k if 150 < x[2] - x[0] < 700 and 150 < x[3] - x[1] < 700]; n = k[0] if k else None
-    ok('Bild steht zur Wahl', n, texte()[:30])
-    if n is None: return zurueck()
-    sh(f'input tap {(n[0] + n[2]) // 2} {(n[1] + n[3]) // 2}'); time.sleep(3); tipp(r'^(Done|Add.*|Select)$', 2)
-    ok('Bild kommt in Nyala an', finde(r'^Save photo$|Without concrete wall|concrete', 25), texte()); time.sleep(6); bild('foto-gewaehlt')
+    i = Image.new('RGB', (3000, 4000), (120, 110, 100)); ImageDraw.Draw(i).ellipse((1100, 500, 1900, 3600), fill=(200, 170, 140)); i.save('/tmp/probe.jpg', quality=90); sh('mkdir -p /sdcard/Pictures')
+    def waehle(alt):
+        t = int(sh('date +%s')) - (9 * 86400 if alt else 60); os.utime('/tmp/probe.jpg', (t, t)); n = 'alt' if alt else 'neu'
+        sh('rm -f /sdcard/Pictures/probe*'); adb('push', '-a', '/tmp/probe.jpg', f'/sdcard/Pictures/probe-{n}.jpg'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5)
+        messtag(); tipp(r'^Photo', 8); time.sleep(2); ok(f'Auswahl geöffnet ({n})', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(5); bild(f'fotoauswahl-{n}')
+        o = sh('dumpsys activity activities | grep -m1 topResumedActivity').strip(); print('   Auswahl:', o, texte()[:14]); ok('Galerie ohne zusätzliche Berechtigung', A not in o and 'permission' not in o.lower(), o)
+        b = finde(r'(Photo|Image|Media) taken|^Photo\b.*20\d\d|probe', 12)
+        if b is None:
+            k = [kasten(x) for x in baum() if x.get('clickable') == 'true']; k = [x for x in k if 150 < x[2] - x[0] < 700 and 150 < x[3] - x[1] < 700]; b = k[0] if k else None
+        ok(f'Bild steht zur Wahl ({n})', b, texte()[:30])
+        if b is None: zurueck(); return False
+        sh(f'input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}'); time.sleep(3); tipp(r'^(Done|Add.*|Select)$', 2); return True
+    if waehle(True):
+        time.sleep(3); bild('foto-alt'); ok('Altes Bild wird abgelehnt', finde(r'isn.t from today|Is this photo from today', 15) and not finde(r'^Use it$', 0), texte()); print('   gemeldet:', texte()[:12])
+        for _ in range(3):
+            if finde(r'^Today$', 1): break
+            zurueck()
+    if not waehle(False): return
+    if finde(r'Is this photo from today', 3): print('   Android nennt kein Datum'); tipp(r'^Yes, it')
+    ok('Bild kommt in Nyala an', finde(r'Without concrete wall|concrete|^Use it$', 25), texte()); time.sleep(6); bild('foto-gewaehlt')
     r = sh(f'find /data/data/{A}/cache/fotowahl -type f 2>/dev/null'); ok('Zwischendatei ist wieder weg', not r.strip(), r)
     # Das Freistellen rechnet auf dem Gerät. Ohne Grafikkarte dauert es hier lange
     t = time.time(); ok('Hintergrund ausgetauscht', bis(lambda: not finde(r'Replacing the background', 0), 240), texte()); print('   Freistellen: %.0f s' % (time.time() - t)); bild('foto-wand')
-    ok('Foto gespeichert', tipp(r'^Save$', 20, rolle=True) and finde(r'second photo', 20), texte()); bild('koerper-foto')
+    ok('Foto liegt im Entwurf', tipp(r'^Use it$', 20, rolle=True) and finde(r'Taken today', 20), texte()); bild('messtag-foto')
+    n = finde(r'^Weight in kg|Weight in kg', 6); ok('Feld für das Gewicht', n, texte())
+    if n: sh(f'input tap {n[2] - 30} {(n[1] + n[3]) // 2}'); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
+    if not tipp(r'^Done$', 4): zurueck(); tipp(r'^Done$', 6)
+    ok('Alles zusammen gespeichert', finde(r'85.7 kg|85.7', 15) and finde(r'^Next measurement day', 6) and not finde(r'^Open measurement day$', 0), texte()); bild('koerper-foto')
+    sh(f'am force-stop {A}'); starten(); time.sleep(5); tipp(r'^Later$', 3); neuesHeute(); tipp(r'^Body$'); ok('Nach dem Neustart kein zweiter Messtag', finde(r'^Next measurement day', 10) and not finde(r'^Open measurement day$', 0), texte())
 
 
 def haptik():
@@ -281,10 +304,6 @@ def eingaben():
     tipp(r'^Add an action'); tipp(r'^Your own action'); tipp(r'What will you do', 5); time.sleep(1.5); ok('Tastatur offen', tastatur())
     sh('input text Violin'); time.sleep(1); bild('neues-vorhaben'); ok('Speichern neben der Tastatur erreichbar', tipp(r'^Save$', 6, rolle=False) or (zurueck(), tipp(r'^Save$', 4))[1], texte())
     time.sleep(1); ok('Vorhaben steht in der Liste', finde(r'Violin.*3 days a week', 6), texte()); neuesHeute()
-    # Gewicht mit offener Tastatur
-    tipp(r'^Body$'); tipp(r'Choose what to track|Choose measurements', 5); tipp(r'^Weight', 4); zurueck(); tipp(r'^Body$', 3); tipp(r'^Weight', 6); time.sleep(1); bild('gewicht')
-    a, b = finde(r'^Less$', 5), finde(r'^More$', 5); sh(f'input tap {(a[2] + b[0]) // 2} {(a[1] + a[3]) // 2}'); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
-    ok('Speichern beim Gewicht erreichbar', tipp(r'^Save$', 5) , texte()); time.sleep(1.5); ok('Gewicht gespeichert', finde(r'85.7 kg', 6), texte()); bild('koerper-gewicht'); neuesHeute()
 
 
 def bis(f, sek=15):
@@ -367,7 +386,7 @@ def zuruecksetzen():
     ok('Danach sofort beendet: Android hat keinen Text mehr', not re.search(r'Workout|alcohol|Violin|name="(?:plan|haken|zuletzt)"', a) or re.search(r'name="plan">\[\]<', a) and not re.search(r'Workout|alcohol|Violin', a), a[:500])
     ok('Kein Wecker, keine Nachricht', not wecker() and not nachrichten()); n = sh(f'find /data/data/{A}/cache/film /data/data/{A}/cache/teilen -type f 2>/dev/null'); ok('Keine Filmreste', not n.strip(), n)
     starten(); # Je nachdem, ob die Namenserklärung vor dem harten Beenden schon durch war, kommt danach die Ortsauswahl oder die Startseite
-    ok('Beginnt von vorn', finde(r'^Set up a challenge$|^Choose a place$', 45), texte())
+    ok('Beginnt von vorn', finde(r'This is about you|^Set up a challenge$', 45), texte())
 
 
 def geschuetzt():

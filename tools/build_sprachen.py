@@ -5,9 +5,9 @@ W=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0
 from sprachen import T,LOC
 from figuren import F
 from rueckblick import W as RB
-from film_texte import Z,OFFEN,GABE
+from film_texte import Z,OFFEN,GABE,ENDE
 for l in F:
-    for o in F[l]: F[l][o]['w']=RB[l][o]; F[l][o]['z']=Z[l][o]; F[l][o]['offen']=OFFEN[l][o]; F[l][o]['gabe']=GABE[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
+    for o in F[l]: F[l][o]['w']=RB[l][o]; F[l][o]['z']=Z[l][o]; F[l][o]['offen']=OFFEN[l][o]; F[l][o]['gabe']=GABE[l][o]; F[l][o]['ende']=ENDE[l][o]; assert set(RB[l][o])=={'full','partial','empty','pause'}
 import json
 s=open(os.path.join(W,'quelle/app.html'),encoding='utf8').read()
 a=s.index("<script>\n{\n'use strict'"); kopf,js=s[:a],s[a+9:s.index('</script>',a)]
@@ -16,8 +16,8 @@ lader="""<script src="nativ.js"></script>
 {let l;const L=['de','en','fr','es','it'];try{l=localStorage.getItem('nyala-sprache');}catch(e){}
 if(!L.includes(l))l=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2).toLowerCase()).find(x=>L.includes(x))||'en';
 document.documentElement.lang=l;
-// Ohne Animation und ohne Challenge steht gleich die Startseite da
-if(!window.LOGO&&!window.NYDA&&!window.DEMO){document.body.classList.add('nurlampe');document.getElementById('splash')?.remove();const m=document.getElementById('main');m.className='start dunkel1';m.innerHTML=window.LOGOH+'<button class="link sprachwahl" lang="'+l+'">'+{de:'Deutsch',en:'English',fr:'Français',es:'Español',it:'Italiano'}[l]+'</button>';m.querySelector('button').onclick=()=>{window.SPRW=1;};}
+// Ohne Animation und ohne Challenge steht das Logo ruhig da, bis Tour oder Ortsauswahl fertig sind
+if(!window.LOGO&&!window.NYDA&&!window.DEMO){document.body.classList.add('nurlampe');document.getElementById('splash')?.remove();const m=document.getElementById('main');m.className='start';m.innerHTML=window.LOGOH;}
 const s=document.createElement('script');s.src='app-'+l+'.js';document.body.append(s);}
 </script>
 </body>

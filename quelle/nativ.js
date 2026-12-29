@@ -58,7 +58,7 @@
     /* Die erste Seite steht */
     async bereit(){
       if(da)return;da=true;leise(ruf('bereit'));
-      try{const i=await ruf('info');window.NATIVE.vorlesen=!!i.vorlesen;if(i.finger)window.NATIVE.finger=()=>ruf('finger',{titel:'Nyala',pin:'PIN'}).then(r=>!!r.ok,()=>false);}catch(e){}
+      try{const i=await ruf('info');window.NATIVE.vorlesen=!!i.vorlesen;window.NATIVE.gesten=i.gesten!==false;if(i.finger)window.NATIVE.finger=()=>ruf('finger',{titel:'Nyala',pin:'PIN'}).then(r=>!!r.ok,()=>false);}catch(e){}
       await abholen();window.APP?.melden();if(window.NATIVE.vorlesen)window.APP?.neuzeichnen?.();
       C.addListener('Nyala','haken',abholen);
       C.addListener('Nyala','film',e=>{if(e?.weg)window.APP?.filmFort?.();else filmP?.(e?.p||0);});
