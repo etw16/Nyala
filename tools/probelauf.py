@@ -58,7 +58,12 @@ texte = lambda: [name(n) for n in baum() if name(n)]
 def finde(muster, warte=12, rolle=False):
     ende = time.time() + warte
     while True:
-        for n in baum():
+        b = baum(); fremd = next((name(n) for n in b if re.search(r"isn.t responding", name(n))), '')
+        if fremd and 'Nyala' not in fremd:
+            # Eine andere App des langsamen Rechners hängt. Mit Nyala hat das nichts zu tun
+            w = next((kasten(n) for n in b if name(n) == 'Wait'), None)
+            if w: print('   fremde Meldung weggetippt:', fremd); sh(f'input tap {(w[0] + w[2]) // 2} {(w[1] + w[3]) // 2}'); time.sleep(3); ende += 20; continue
+        for n in b:
             x0, y0, x1, y1 = kasten(n)
             if re.search(muster, name(n), re.I | re.S) and x1 - x0 > 4 and y1 - y0 > 4:
                 return [x0, y0, x1, y1]

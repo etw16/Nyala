@@ -4,9 +4,8 @@ Nyala ist eine Challenge-App für Android. Du nimmst dir für jede Woche bis zu 
 
 ## Die App bekommen
 
-1. Oben auf **Actions** gehen und den neuesten grünen Lauf von „Nyala bauen“ öffnen.
-2. Ganz unten unter **Artifacts** „Nyala-Test“ laden und entpacken.
-3. `Nyala-Test.apk` auf dem Smartphone öffnen und die Installation erlauben.
+1. Rechts auf **Releases** gehen und das neueste öffnen.
+2. `Nyala-Test-….apk` laden, auf dem Smartphone öffnen und die Installation erlauben.
 
 „Nyala Test“ steht neben der Fassung aus dem Play Store und teilt keine Daten mit ihr.
 
@@ -34,7 +33,7 @@ Der Schlüssel gehört nie in dieses Projekt. Es darf derselbe Upload-Schlüssel
 3. Unter **Settings → Secrets and variables → Actions** anlegen: `SCHLUESSEL_BASE64`, `SCHLUESSEL_PASSWORT`, `SCHLUESSEL_NAME` (hier `nyala`).
 4. **Actions → Nyala bauen → Run workflow**, Haken bei „Auch die Datei für den Play Store bauen“. Das Ergebnis heißt „Nyala-Play-Store“.
 
-Vor dem Bau, der wirklich öffentlich wird: in `quelle/app.html` die Adresse der Store-Seite in `STORE` eintragen und im Browser aufrufen. Solange `STORE` leer ist, bleibt „App-Link teilen“ gesperrt, und im Bild und Film zum Weitergeben fehlt „Im Google Play Store“.
+Sind alle Prüfungen grün, entsteht daraus automatisch ein Release mit der Store-Datei (`.aab`) und der Test-App. Die Adresse der Store-Seite setzt der Bau nur in der Store-Datei ein. In der Test-App bleibt „App-Link teilen“ deshalb gesperrt.
 
 ## Berechtigungen
 
@@ -43,8 +42,12 @@ Vor dem Bau, der wirklich öffentlich wird: in `quelle/app.html` die Adresse der
 | Kamera | Nur, solange die Aufnahmeansicht geöffnet ist |
 | Benachrichtigungen | Nur, wenn du Erinnerungen einschaltest |
 | Start nach Neustart | Damit Erinnerungen einen Neustart überstehen |
-| Vibration, Fingerabdruck | Abhaken und Schutz deiner Fotos |
+| Vibration, Biometrie | Haptisches Feedback und Schutz deiner Fotos |
 | Internet | Braucht die interne Anzeige der App. Eine Sperre in `www/index.html` verhindert, dass Nyala etwas lädt oder sendet |
+
+Fotos aus der Galerie kommen über die Fotoauswahl von Android. Dafür braucht Nyala keine Berechtigung.
+
+Datenschutzerklärung: `docs/datenschutz.html`, veröffentlicht über GitHub Pages.
 
 ## Lizenz
 
