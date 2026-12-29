@@ -183,8 +183,18 @@ print(adb('install', '-r', 'Nyala-Test.apk', t=300).decode().strip())
 adb('root'); time.sleep(3); adb('wait-for-device')
 sh('settings put global hide_error_dialogs 1'); sh('settings put global auto_time 0'); sh('svc wifi disable'); sh('svc data disable'); sh('date 122810002026.00'); adb('logcat', '-c')
 print('Android', sh('getprop ro.build.version.release').strip(), sh('getprop ro.product.cpu.abi').strip())
-sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(6); verbinde()
-bis("!!window.NATIVE?.film", 60)
+def anlauf():
+    print('    Start', sh(f'am start -W -n {A}/de.nyala.app.MainActivity').replace('\n', ' ')[:300], 'Last', sh('cat /proc/loadavg').strip(), flush=True); time.sleep(6); verbinde(); bis("!!window.NATIVE?.film", 60)
+
+
+try: anlauf()
+except Exception as e:
+    # Warum war die App weg? Ein Absturz ist immer ein Fehler. Beendet Android sie, weil der frisch gestartete Emulator überlastet ist, beginnt der Test noch einmal
+    l0 = adb('logcat', '-d', '-b', 'all').decode('utf8', 'replace')
+    print('    Verbindung weg:', repr(e)[:120], 'Last', sh('cat /proc/loadavg').strip(), 'pid', sh(f'pidof {A}').strip())
+    for x in [x for x in l0.split('\n') if re.search(r'FATAL|am_anr|am_kill|am_proc_died|am_crash|ANR in|Reason:|Fatal signal|Killing|has died|OutOfMemory|lowmemorykiller|CPU usage from|TOTAL:', x) and (A in x or re.search(r'Reason:|TOTAL|CPU usage|FATAL|Fatal', x))][:30]: print('     |', x[:260], flush=True)
+    ok('Start: kein Absturz der App', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + r'|Fatal signal[^\n]*nyala|am_crash[^\n]*' + re.escape(A), l0))
+    adb('logcat', '-c'); sh(f'am force-stop {A}'); time.sleep(20); anlauf()
 try:
     for ort in ORTE:
         for art, modus, soll in (('erinnerung', 'ich', 33), ('erinnerung', 'teil', 28), ('auftakt', 'ich', 22.5), ('auftakt', 'teil', 22)):
