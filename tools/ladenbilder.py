@@ -87,12 +87,16 @@ for l in sys.argv[1].split(','):
             r = js(RAND); sauber = False
             for _ in range(6):
                 if fremd(): continue
+                # Der Emulator verschiebt die App manchmal erst später. Deshalb vor jedem Bild neu messen, und oben darf kein leerer Streifen sein
+                F = flaeche()
+                if F[3] - F[1] != 1920: time.sleep(3); continue
                 # Auf „Heute“ wechseln sich Woche und Figur ab. Aufgenommen wird kurz nach dem Wechsel zur Woche
                 if n == '01-heute': bis("!!document.querySelector('.platz.figur')", 30); bis("!document.querySelector('.platz.figur')", 30); time.sleep(1.4)
                 i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p'))).convert('RGB').crop(F)
-                if not fremd(): sauber = True; break
+                streifen = len(i.crop((0, 0, 1080, 40)).getcolors(99999) or [0] * 99999) < 3
+                if not fremd() and not streifen: sauber = True; break
             i.save(f'{z}/{n}.png', optimize=True); gut = sauber and i.size == (1080, 1920) and not r and js("document.documentElement.lang") == l
-            print('OK  ' if gut else 'FEHL', l, n, i.size, r, '' if sauber else 'fremde Meldung im Bild', flush=True)
+            print('OK  ' if gut else 'FEHL', l, n, i.size, r, '' if sauber else 'fremde Meldung oder leerer Streifen im Bild', flush=True)
             if not gut: schlecht.append((l, n))
         except Exception as e:
             schlecht.append((l, n)); print('FEHL', l, n, repr(e)[:400], flush=True)
