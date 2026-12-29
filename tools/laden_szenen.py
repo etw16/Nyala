@@ -26,7 +26,7 @@ klick = lambda q: f"(()=>{{const e=document.querySelector({json.dumps(q)});if(!e
 rufe = lambda a, v='': f"(()=>{{const e=document.createElement('button');e.dataset.a={json.dumps(a)};e.dataset.v={json.dumps(v)};document.body.append(e);e.click();e.remove();return 1}})()"
 # Name, gespeicherter Stand, weitere Merker, Schritte, woran man die fertige Seite erkennt
 SZENEN = [
-    ('01-heute', stand('sporthalle'), {}, [], "!!document.querySelector('nav:not([hidden])')"),
+    ('01-heute', stand('sporthalle'), {}, [], "!!document.querySelector('.platz')"),
     ('02-ambiente', None, {'challenge-v1-licht': '1'}, [rufe('ambiente'), klick('.welten [data-v=wald]')], "!!document.querySelector('[data-a=ankommen]')"),
     ('03-mein-ort', None, {'challenge-v1-licht': '1', 'challenge-v1-ort': '{"ort":"wellness","lauf":null}'}, [], "!!document.querySelector('[data-a=losort]')"),
     ('04-verlauf', stand('berge'), {}, [klick('nav [data-v=verlauf]')], "!document.querySelector('#main .lage')"),
