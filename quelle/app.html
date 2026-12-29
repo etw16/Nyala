@@ -1150,7 +1150,7 @@ const dlg=$('#dlg'),stack=[];
 const direkt=()=>!!window.NATIVE?.vorlesen||matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Was in einer Ansicht Text und Bedienung ist. Große Bilder und Flächen mit eigenem Grund gehören zum Bild */
 function textTeile(w){const l=[],gross=e=>{const q=e.getBoundingClientRect();return q.width>innerWidth*.6&&q.height>innerHeight*.25;},grund=e=>['','::before','::after'].some(p=>{const c=getComputedStyle(e,p||null);return (!p||c.content!=='none'&&c.content!=='normal')&&(c.backgroundImage!=='none'||!/, 0\)$|^transparent$/.test(c.backgroundColor));}),
-  geh=e=>{for(const k of e.children){const q=k.getBoundingClientRect();if(!q.width||!q.height||q.bottom<=0||q.top>=innerHeight||getComputedStyle(k).visibility==='hidden')continue;
+  geh=e=>{for(const k of e.children){const q=k.getBoundingClientRect();if(k.children.length&&(!q.width||!q.height)&&getComputedStyle(k).display!=='none'&&!k.matches('.sr')){geh(k);continue;}if(!q.width||!q.height||q.bottom<=0||q.top>=innerHeight||getComputedStyle(k).visibility==='hidden')continue;
     if(k.matches('button,a,label,summary,input,select,textarea,p,h1,h2,h3,.logo')){l.push(k);continue;}
     if(k.matches('img,canvas,video,.szene')){if(!gross(k))l.push(k);continue;}
     if(!k.textContent.trim()&&!k.querySelector('img,svg,canvas,input'))continue;
