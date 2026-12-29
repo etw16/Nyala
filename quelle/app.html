@@ -2290,7 +2290,7 @@ async function splash(nochmal,name,ort){
   let el=$('#splash');const i=S.start&&info(),lauft=!!i&&!i.before&&!i.after,marke=!name&&!lauft,mein=imOrt(),erst=!S.start&&!mein&&!name,gleich=erst&&(!!ort||!!still&&!nochmal||S.anim===false),t=(S.start||mein)&&Theme.da?Theme.get(ambiente()):null,satz=lauft&&!name&&wozu();
   if(!t&&(S.start||mein||name)||still&&!nochmal&&!erst||!name&&!erst&&S.anim===false||direkt()&&!marke||lauft&&!name&&!nochmal&&auftDa()){if(el&&lauft&&!direkt()&&auftDa()){el.classList.add('weg');setTimeout(()=>el.remove(),420);}else el?.remove();if(!name)setTimeout(begruessen,!nochmal&&S.anim!==false?900:300);return;}
   if(!el){el=document.createElement('div');el.id='splash';document.body.append(el);}
-  el.innerHTML=`<div class="halle"></div><div class="buehne">${logo()}${satz?'<small class="zlab">Dein Ziel</small>':''}<p class="sagt">${gleich?'':name||marke?'Nyala ist Indonesisch und heißt Flamme oder Licht. Man sagt es auch von einer Lampe, die an ist.':satz?esc(satz):''}</p></div>${marke&&!gleich?'<button class="btn line weiter">Weiter</button>':''}`;
+  el.innerHTML=`<div class="halle"></div><div class="buehne">${logo()}${satz?'<small class="zlab">Dein Ziel</small>':''}<p class="sagt">${gleich?'':name||marke?'Nyala ist Indonesisch und heißt Flamme oder Licht.':satz?esc(satz):''}</p></div>${marke&&!gleich?'<button class="btn line weiter">Weiter</button>':''}`;
   const cl=el.classList,h=$('.halle',el),lg=$('.logo',el),sa=$('.sagt',el);let aus=false;cl.toggle('kurz',!name);cl.toggle('neutral',!t);
   if(marke){el.removeAttribute('aria-hidden');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',NAME);}else el.setAttribute('aria-hidden','true');
   document.body.classList.add('auftakt');const hinten=an=>{for(const e of [$('#main'),$('#nav')])e.inert=an;};if(marke)hinten(true);
@@ -2310,11 +2310,11 @@ async function splash(nochmal,name,ort){
   /* Ohne Bewegung und mit TalkBack steht die Erklärung einfach da, bis jemand „Weiter“ wählt */
   const fest=()=>{if(aus||!marke)return ende();cl.add('fest','an','name');l.forEach(m=>m.classList.add('on'));$('.weiter',el).focus();};el.ruhig=()=>{nr++;fest();};let nr=0;
   if(direkt())return fest();
-  /* Lesezeit ab dem Moment, in dem der Satz ganz da ist: mindestens dreieinhalb Sekunden, längere Sätze bis acht, bei großer Schrift etwas mehr. Ohne Ziel wartet niemand */
-  const lesen=sa.textContent?(marke?3500:Math.min(8000,Math.max(3500,1200+sa.textContent.length*55)))*(document.documentElement.classList.contains('gs')?1.25:1):0;
+  /* Lesezeit ab dem Moment, in dem der Satz ganz da ist: für die Bedeutung des Namens mindestens fünf Sekunden, für das eigene Ziel dreieinhalb bis acht, bei großer Schrift etwas mehr. Ohne Ziel wartet niemand */
+  const lesen=sa.textContent?(marke?Math.max(5000,1800+sa.textContent.length*70):Math.min(8000,Math.max(3500,1200+sa.textContent.length*55)))*(document.documentElement.classList.contains('gs')?1.25:1):0;
   const plan=[...(name?[[60,()=>{an(0);cl.add('faellt');}],[1500,()=>{cl.add('an');an(1);}],[330,()=>{an(2);cl.add('name');}],[200,()=>an(3)],[180,()=>an(4)],[180,()=>an(5)]]
       :[[60,()=>an(0)],[240,()=>{cl.add('an');an(1);}],[100,()=>an(2)],[90,()=>an(3)],[90,()=>an(4)],[90,()=>{an(5);cl.add('name');if(!name&&!erst)auftMerk();}]]),
-    [name?2400:lesen?lesen+540:380,()=>{if(erst)return zumOrt();const z=$('#main .logo');if(!z)return ende();const a=lg.getBoundingClientRect(),b=z.getBoundingClientRect();cl.add('heim');lg.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`;}],
+    [name?Math.max(4200,1000+sa.textContent.length*70):lesen?lesen+540:380,()=>{if(erst)return zumOrt();const z=$('#main .logo');if(!z)return ende();const a=lg.getBoundingClientRect(),b=z.getBoundingClientRect();cl.add('heim');lg.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`;}],
     [name?900:700,()=>{document.body.classList.remove('auftakt');}],[60,()=>{lg.style.transition='opacity .32s linear';lg.style.opacity=0;}],
     [name?380:330,()=>{if(aus)return;frei();el.remove();setTimeout(begruessen,name?450:250);}]];
   for(const [ms,f] of plan){await warte(ms);if(aus||nr)return;f();}
