@@ -238,7 +238,7 @@ try:
             for q in (.3, .15, .03): sh(f'input motionevent MOVE {x(q)} {H//2}')
             lass(x, .01); ok(f'{n}: Abgebrochen, alles bleibt', js(offen) and not js(schub) and not js("!!document.querySelector('.zug-alt,#vorschau,#alt')"), (js(offen), js(schub), js('__z.slice(-2)')))
             x = zug(rechts, .5); lass(x, .5); ok(f'{n}: Vollendet, genau eine Ebene zurück', not js(offen) and js(reiter).startswith('menu') and not js("!!document.querySelector('.zug-alt,#vorschau,#alt')"), (js(offen), js(reiter)))
-        tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); x = zug(False, .45); o = js("document.querySelector('#main').style.opacity"); bild('zurueck-reiter'); ok('Reiter: Vorschau auf Heute', o and float(o) < 1, o)
+        tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); x = zug(False, .45); bis("+document.querySelector('#main').style.opacity<.6&&document.querySelector('#main').style.opacity!==''", 10); o = js("document.querySelector('#main').style.opacity"); print('    Reiter', o, js('__z.slice(-6)')); bild('zurueck-reiter'); ok('Reiter: Vorschau auf Heute', o and float(o) < 1, o)
         lass(x, .5); ok('Reiter: Heute', js(reiter).startswith('heute') and not js("document.querySelector('#main').style.opacity"), js(reiter))
         # Wochen und Blatt mit echten Berührungen
         tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); f = js('devicePixelRatio'); q = js("(()=>{const r=document.querySelector('.eine').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()"); y = int((q[1] + q[3] / 2) * f)
