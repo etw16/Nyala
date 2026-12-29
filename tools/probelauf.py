@@ -143,10 +143,10 @@ def einrichten():
     sh(f'am start -W -n {START}'); time.sleep(1); bild('start'); time.sleep(6); bild('startseite')
     if int(sh('getprop ro.build.version.sdk') or 0) < 33 and finde(r'System WebView', 8):
         ok('Zu altes WebView: Die App sagt, was zu tun ist', True); print(f'{gut} OK, 0 FEHL'); os._exit(0)
-    # Erster Start: Name, dann ohne Zutun vier Seiten Einführung, dann die Ortsauswahl
+    # Erster Start: Name, dann ohne Zutun fünf Seiten Einführung, dann die Ortsauswahl
     ok('Erster Start: Die Einführung beginnt von selbst', finde(r'This is about you', 40) and finde(r'^Skip introduction$', 4) and not finde(r'^Set up a challenge$', 0), texte()); bild('tour-1')
     tipp(r'^Next$'); time.sleep(1); bild('tour-2'); sh(f'am force-stop {A}'); starten(); ok('Beendet mitten in der Einführung: geht an derselben Stelle weiter', finde(r'Small steps', 30), texte())
-    tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose your place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-4')
+    tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Vierte Seite: die Haltung', finde(r'An app that lets you go', 8), texte()); time.sleep(1); bild('tour-haltung'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose your place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-5')
     tipp(r'^Choose your place$'); ok('Ortsauswahl', finde(r'^Choose your setting$', 10) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and not finde(r'^Get to know Nyala$', 0), texte()); time.sleep(1); bild('ortsauswahl')
     zurueck(); ok('Zurück: letzte Seite der Einführung', finde(r'Not for others', 8), texte()); tipp(r'^Choose your place$'); finde(r'^Set up a challenge$', 8)
     sh(f'am force-stop {A}'); starten(); time.sleep(4); ok('Nächster Start: keine zweite Einführung, keine alte Startseite', finde(r'^Set up a challenge$', 25) and not finde(r'This is about you|^Choose a place$', 0), texte())
@@ -159,15 +159,18 @@ def einrichten():
     tipp(r'^Next$'); time.sleep(1); bild('ziel'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); ok('Die Figur fragt nach der Erinnerung', finde(r'gentle reminder of your actions', 15), texte()); bild('erinnerungsfrage')
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Frage, dieselbe Challenge', finde(r'gentle reminder of your actions', 25), texte())
     ok('Nein, danke', tipp(r'^No, thanks$')); gruss = finde(r'film is being|^Later$', 6); bild('uebergabe'); print('   Übergabe gesehen:', bool(gruss)); lief = finde(r'^(Pause|Show controls)$', 60); time.sleep(4); bild('film-vollbild'); ok('Der Auftaktfilm beginnt von selbst', lief, texte())
-    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]; sh(f'input tap {m[0] // 2} {m[1] // 2}'); time.sleep(1); bild('film-bedienung')
-    if not tipp(r'^Close$', 8): zurueck()
+    # Die Bedienung zeigt sich nur auf Berührung und geht nach drei Sekunden wieder weg. Darum beide Tipps in einem Zug
+    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]; x = finde(r'^Close$', 4)
+    if x: sh(f'input tap {m[0] // 2} {m[1] // 2}; sleep 0.6; input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(2)
+    else: zurueck()
     ok('Schließen führt zu Heute', finde(r'^Today$', 10), texte()); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
 def abhaken():
     ok('Abhaken', tipp(r'Workout.*this week 0 of') and finde(r'Workout.*this week 1 of', 6), texte())
-    sh(f'am force-stop {A}'); starten(); time.sleep(3); tipp(r'^Later$', 20)
+    sh(f'am force-stop {A}'); starten(); time.sleep(3)
+    ok('Kein Hinweis auf die Auszeit beim Einstieg', not finde(r'moment to breathe', 4), texte())
     ok('Häkchen nach hartem Beenden noch da', finde(r'Workout.*this week 1 of', 15), texte()); bild('nach-neustart')
 
 
@@ -179,7 +182,7 @@ def zurueckTaste():
 
 
 def erinnerungen():
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders'); tipp(r'^In the evening')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day'); tipp(r'^In the evening')
     ok('Android fragt nach der Erlaubnis', finde(r'Allow .*send you notifications', 10), texte()); bild('erlaubnis')
     tipp(r'^Allow$'); time.sleep(2); bild('erinnerungen'); zurueck(); zurueck(); time.sleep(2)
     ok('Wecker ist gestellt', wecker(), sh('dumpsys alarm | grep -i nyala | head -5'))
@@ -205,7 +208,7 @@ def erinnerungen():
 
 
 def sicherung():
-    neuesHeute(); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True); bild('daten')
+    neuesHeute(); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Back up, restore, reset', rolle=True); bild('daten')
     tipp(r'^(Back up|Export|Save).*file', 6) or tipp(r'file', 4); tipp(r'^Save backup file$', 8); time.sleep(2); bild('ablageort')
     ok('Android fragt nach dem Ort', tipp(r'^SAVE$', 15), texte()); time.sleep(4)
     f = sh('ls /sdcard/Download/').split()
@@ -215,7 +218,7 @@ def sicherung():
     try: d = json.loads(adb('exec-out', 'cat', '/sdcard/Download/' + j[0]))
     except ValueError as e: d = None; print(e)
     ok('Sicherung ist lesbar und vollständig', d and len(d['S']['goals']) == 2 and len(d['S']['log']) >= 2, d and d['S'].get('log'))
-    neuesHeute(); tipp(r'^No alcohol.*this week', 6); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True)
+    neuesHeute(); tipp(r'^No alcohol.*this week', 6); tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Back up, restore, reset', rolle=True)
     tipp(r'Replaces', 6); time.sleep(3); bild('auswahl')
     ok('Sicherung auswählbar', tipp(r'^nyala', 15), texte()); time.sleep(2); bild('ersetzen')
     ok('Nachfrage vor dem Ersetzen', tipp(r'^Replace data$', 10), texte()); ok('Sicherung wiederhergestellt', finde(r'Backup restored', 10), texte())
@@ -283,7 +286,11 @@ def fotowahl():
     # Das Freistellen rechnet auf dem Gerät. Ohne Grafikkarte dauert es hier lange
     t = time.time(); ok('Hintergrund ausgetauscht', bis(lambda: not finde(r'Replacing the background', 0), 240), texte()); print('   Freistellen: %.0f s' % (time.time() - t)); bild('foto-wand')
     ok('Foto liegt im Entwurf', tipp(r'^Use it$', 20, rolle=True) and finde(r'Taken today', 20), texte()); bild('messtag-foto')
-    n = finde(r'^Weight in kg|Weight in kg', 6); ok('Feld für das Gewicht', n, texte())
+    n = finde(r'Weight in kg', 4)
+    if n is None:
+        # Manche WebView-Fassungen nennen das leere Feld nicht. Es steht links neben der Einheit
+        n = finde(r'^kg$', 4); n = n and [n[0] - 190, n[1], n[0] - 20, n[3]]
+    ok('Feld für das Gewicht', n, texte())
     if n: sh(f'input tap {n[2] - 30} {(n[1] + n[3]) // 2}'); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
     if not tipp(r'^Done$', 4): zurueck(); tipp(r'^Done$', 6)
     ok('Alles zusammen gespeichert', finde(r'85.7 kg|85.7', 15) and finde(r'^Next measurement day', 6) and not finde(r'^Open measurement day$', 0), texte()); bild('koerper-foto')
@@ -347,7 +354,7 @@ def neustart():
 
 def verweigert():
     neuesHeute(); heim(); sh(f'pm revoke {A} android.permission.POST_NOTIFICATIONS'); time.sleep(1); starten(); time.sleep(3)
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders'); tipp(r'^In the evening'); tipp(r'^In the evening')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day'); tipp(r'^In the evening'); tipp(r'^In the evening')
     ok('Ablehnen möglich', tipp(r'^Don.t allow$', 10), texte()); time.sleep(1); bild('verweigert')
     ok('Hinweis statt stillem Einschalten', finde(r'turned off|switched off|not allowed|off for', 6), texte())
 
@@ -375,13 +382,13 @@ def zuruecksetzen():
     ablage = lambda: sh(f'cat /data/data/{A}/shared_prefs/nyala.xml')
     # Nach dem Neustart des Geräts braucht der Test wieder seine Rechte, sonst liest er nichts und alles sähe leer aus
     adb('root'); time.sleep(4); adb('wait-for-device'); heim(); sh(f'pm grant {A} android.permission.POST_NOTIFICATIONS'); starten(); neuesHeute()
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Reminders')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day')
     for _ in range(3):
         if wecker(): break
         tipp(r'^In the evening'); time.sleep(4)
     neuesHeute(); time.sleep(2); print('   vorher', len(ablage()), wecker()); ok('Vor dem Zurücksetzen ist ein Wecker gestellt', wecker())
     ok('Vor dem Zurücksetzen kennt Android den Plan', 'Workout' in ablage() or 'Violin' in ablage(), ablage()[:300])
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Data and backup', rolle=True); tipp(r'^Reset', 8, rolle=True); time.sleep(1); bild('zuruecksetzen')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Back up, restore, reset', rolle=True); tipp(r'^Reset', 8, rolle=True); time.sleep(1); bild('zuruecksetzen')
     ok('Zurücksetzen bestätigt', tipp(r'^Delete all app data', 8), texte()); time.sleep(2.5); sh(f'kill -9 $(pidof {A})'); time.sleep(2); a = ablage()
     ok('Danach sofort beendet: Android hat keinen Text mehr', not re.search(r'Workout|alcohol|Violin|name="(?:plan|haken|zuletzt)"', a) or re.search(r'name="plan">\[\]<', a) and not re.search(r'Workout|alcohol|Violin', a), a[:500])
     ok('Kein Wecker, keine Nachricht', not wecker() and not nachrichten()); n = sh(f'find /data/data/{A}/cache/film /data/data/{A}/cache/teilen -type f 2>/dev/null'); ok('Keine Filmreste', not n.strip(), n)

@@ -261,6 +261,8 @@ try:
         sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.7*f)} 350'); time.sleep(1.2); ok('Blatt: weggezogen ist zu', not js(offen) and js(reiter).startswith('verlauf'), g)
         aktion('view', 'heute'); time.sleep(1.5); x = zug(False, .5); lass(x, .5); time.sleep(1); ok('Heute: Android legt Nyala in den Hintergrund', not vorn())
         # Drei Tasten: Android hat keine Randgeste, das Wischen übernimmt Nyala auf den Unterseiten selbst
+        sh(f'am force-stop {A}'); time.sleep(1); anlauf()
+        ok('Nyala weiß, dass es vorn ist', js('document.hasFocus()') is True)
         ok('Mit Gesten hält sich Nyala zurück', js('NATIVE.gesten') is True, js('NATIVE.gesten'))
         sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); time.sleep(8); sh(f'am force-stop {A}'); anlauf(); lade(daten('wald', False), 'de'); ok('Drei Tasten erkannt', js('NATIVE.gesten') is False, js('NATIVE.gesten')); f = js('devicePixelRatio')
         def innen_zug(bis_, ms=300): sh(f'input swipe {int(36*f)} {H//2} {int(36*f+bis_*W)} {H//2} {ms}'); time.sleep(1.5)
