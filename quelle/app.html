@@ -46,13 +46,17 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 #bg.jetzt,#bg.jetzt img{transition:none!important}
 /* Seitenwechsel: Das Bild der Welt blendet ohne dunkle Lücke über, die Leiste bleibt stehen. Der alte Text geht zuerst, dann kommt der neue. So stehen nie zwei Texte übereinander.
    Die Namen gelten nur während des Wechsels, danach liegt alles wieder in denselben Ebenen wie vorher */
-.wechsel{view-transition-name:none}.wechsel #welt{view-transition-name:welt}.wechsel #main{view-transition-name:inhalt}.wechsel #nav{view-transition-name:leiste}.wechsel :is(.mehrbild,.ruhig,.kheld,.foto){view-transition-name:bild}
+.wechsel{view-transition-name:none}.wechsel #welt{view-transition-name:welt}.wechsel #main{view-transition-name:inhalt}.wechsel #nav{view-transition-name:leiste}
+/* Jedes Bild hat seinen eigenen Namen, damit keins in den Ausschnitt des anderen gezogen wird */
+.wechsel .mehrbild{view-transition-name:bild-mehr}.wechsel .ruhig{view-transition-name:bild-ruhig}.wechsel .kheld{view-transition-name:bild-leer}.wechsel .foto{view-transition-name:bild-foto}
 ::view-transition{pointer-events:none}::view-transition-group(*){animation:none}
-/* Das neue Bild wächst über dem alten auf, das erst danach geht. Es wird also nie dunkler als vorher oder nachher */
-::view-transition-old(welt),::view-transition-new(welt),::view-transition-old(bild),::view-transition-new(bild){mix-blend-mode:normal}
-::view-transition-new(welt),::view-transition-new(bild){animation:seite-an .16s linear both}::view-transition-old(welt),::view-transition-old(bild){animation:seite-aus .1s .12s linear both}
+/* Das neue Bild wächst über dem alten auf. Das alte bleibt so lange deckend, bis das neue fast ganz da ist */
+::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
+::view-transition-new(*){animation:seite-an .28s ease-in-out both}::view-transition-old(*){animation:seite-aus .16s .16s ease-in-out both}
+.wechsel:not(.zubild)::view-transition-old(welt){animation:none;opacity:1}
 ::view-transition-group(inhalt){z-index:1}::view-transition-group(leiste){z-index:2}
-::view-transition-old(inhalt){animation:seite-aus .08s linear both}::view-transition-new(inhalt){animation:seite-an .15s .08s cubic-bezier(.2,.7,.2,1) both}
+/* Erst geht der alte Text, dann kommt der neue. So stehen nie zwei übereinander */
+::view-transition-old(inhalt){animation:seite-aus .08s linear both}::view-transition-new(inhalt){animation:seite-an .15s .08s cubic-bezier(.2,.8,.2,1) both}
 ::view-transition-old(leiste){display:none}::view-transition-new(leiste){animation:none}
 @keyframes seite-aus{to{opacity:0}}@keyframes seite-an{from{opacity:0}}
 
@@ -329,8 +333,9 @@ main.koerper:has(.pin){padding:calc(var(--st) + 34px) 16px calc(var(--sb) + 92px
 /* Verlauf: Woche für Woche */
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .chronik{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:18px;padding:0 8px}
-.chronik::before{content:"";position:absolute;z-index:-1;inset:-120px -16px -96px;background:linear-gradient(rgba(8,12,13,.72),rgba(8,12,13,.88) 130px,rgba(8,12,13,.88) calc(100% - 110px),rgba(8,12,13,0))}
-.stand{flex:none;display:flex;align-items:center;gap:14px;padding-bottom:14px}.stand b{flex:none;white-space:nowrap;font:800 clamp(38px,12vw,48px)/1.04 var(--head);letter-spacing:-.03em;font-variant-numeric:lining-nums}.stand span{font-size:17px;line-height:1.35;font-weight:600}.stand small{display:block;font-size:15px;font-weight:500;color:#CFCBBE}
+/* --ve: wo der Kalender endet. Dahinter liegt genau ein ruhiger Verlauf, der vor dem Motiv ausläuft */
+#bg.vl::after{background:linear-gradient(rgba(8,12,13,.7),rgba(8,12,13,.66) calc(var(--ve,40%) - 90px),rgba(8,12,13,.34) calc(var(--ve,40%) + 10px),rgba(8,12,13,.1) calc(var(--ve,40%) + 70px),rgba(8,12,13,0) calc(var(--ve,40%) + 120px))}
+.stand{flex:none;display:flex;align-items:center;gap:14px;padding-bottom:14px}.stand b{flex:none;white-space:nowrap;font:800 clamp(44px,14.6vw,60px)/1 var(--head);letter-spacing:-.035em;font-variant-numeric:lining-nums}.stand span{font-size:17px;line-height:1.35;font-weight:600}.stand small{display:block;font-size:15px;font-weight:500;color:#CFCBBE}
 .wochen{min-height:0;overflow-y:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px}
 .woche{border-top:1px solid var(--line)}
 .wz{width:100%;min-height:62px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 4px 8px 0}
@@ -351,7 +356,7 @@ main.koerper:has(.pin){padding:calc(var(--st) + 34px) 16px calc(var(--sb) + 92px
 select.in{font-family:inherit;appearance:none;-webkit-appearance:none;padding-right:44px;background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4E7CC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/20px}select.in option{background:#151b1c;color:#F4E7CC}
 .szenig .dauer{height:52px;min-height:52px;margin:0;padding:0 30px 0 0;border:0;border-radius:0;background-color:transparent;font:800 32px/1.2 var(--head);letter-spacing:-.03em}.dtage{margin-top:2px!important;font-size:16px!important}.einr .frage{margin:0 0 10px;font:600 18px/1.35 Hanken,sans-serif;letter-spacing:0}.einr .inhalt{flex:1 1 0}.einr .inhalt>.frage:first-child{margin-top:clamp(18px,7dvh,64px)}.einr .strich{margin-top:20px;padding-top:22px;border-top:1px solid rgba(var(--warm-rgb),.2)}.einr .seg button{min-height:50px;font-size:16px}.einr .bisw{margin-top:10px}.einr .sopt{margin-top:22px;padding:18px 0;border-top:1px solid rgba(var(--warm-rgb),.2);font-size:18px;font-weight:600}.einr .sopt .wo{margin-top:3px;font-size:15.5px;font-weight:450;color:#D8D2C1}.sfrage{display:block;margin:4px 0 10px;font-size:17px;font-weight:550;line-height:1.35}.soptin .hint{margin-top:10px}.soptin .rufn .sfrage{margin-top:22px}.einr .szene::after{background:linear-gradient(rgba(5,8,9,.72),rgba(5,8,9,.58) 20%,rgba(5,8,9,.7) 60%,#050708)}
 .betrag{font-size:16px;line-height:1.4;color:#E2DCCB}.supp .betrag{margin-bottom:14px}
-dialog.sph{display:none;height:100dvh;max-height:none;padding:calc(var(--st) + 14px) 24px calc(var(--sb) + 8px);background:var(--bg);overflow:hidden auto}dialog.sph[open]{display:flex;flex-direction:column;animation:seite-an .32s both}.sph>*{flex:none}.sph .wkopf{position:relative;z-index:2}.glasb{position:relative;margin:4px -24px 0;width:calc(100% + 48px);flex:0 1 auto!important;aspect-ratio:4/3;min-height:150px;max-height:42dvh}.glasb img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}.glasb::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(12,17,18,0) 18%,rgba(12,17,18,0) 62%,var(--bg))}.glast{margin:10px 0 auto}.glast h2{font:800 clamp(28px,8vw,34px)/1.15 var(--head);letter-spacing:-.03em;text-wrap:balance}.glast p{margin-top:10px;font-size:17.5px;line-height:1.45;color:#E2DCCB}.glast .betrag{margin-top:16px;font-size:16px}.sph>.btn{margin-top:14px}.sph>.link{width:100%;min-height:48px;margin-top:6px;text-align:center;text-decoration:none;font-weight:600}.sph .zweil{margin-top:2px;padding-top:0;border-top:0}.gs .sph .zweil,.gs .zweil{grid-template-columns:1fr}@media(max-width:359px){.sph .zweil{grid-template-columns:1fr;gap:0}.sph .zweil .link{min-height:48px}}
+dialog.sph{display:none;height:100dvh;max-height:none;padding:calc(var(--st) + 14px) 24px calc(var(--sb) + 8px);background:var(--bg);overflow:hidden auto}dialog.sph[open]{display:flex;flex-direction:column}.sph>*{flex:none}.sph .wkopf{position:relative;z-index:2}.glasb{position:relative;margin:4px -24px 0;width:calc(100% + 48px);flex:0 1 auto!important;aspect-ratio:4/3;min-height:150px;max-height:42dvh}.glasb img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}.glasb::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(12,17,18,0) 18%,rgba(12,17,18,0) 62%,var(--bg))}.glast{margin:10px 0 auto}.glast h2{font:800 clamp(28px,8vw,34px)/1.15 var(--head);letter-spacing:-.03em;text-wrap:balance}.glast p{margin-top:10px;font-size:17.5px;line-height:1.45;color:#E2DCCB}.glast .betrag{margin-top:16px;font-size:16px}.sph>.btn{margin-top:14px}.sph>.link{width:100%;min-height:48px;margin-top:6px;text-align:center;text-decoration:none;font-weight:600}.sph .zweil{margin-top:2px;padding-top:0;border-top:0}.gs .sph .zweil,.gs .zweil{grid-template-columns:1fr}@media(max-width:359px){.sph .zweil{grid-template-columns:1fr;gap:0}.sph .zweil .link{min-height:48px}}
 .smotiv.m-glas{height:auto;aspect-ratio:4/3;max-height:46dvh}.smotiv.m-glas img{object-position:50% 60%;opacity:1}.smotiv.m-glas::after{background:linear-gradient(rgba(12,17,18,.35),rgba(12,17,18,0) 24%,rgba(12,17,18,0) 58%,var(--bg))}.supp .sst{margin-top:calc(min(75vw,330px,46dvh) - 84px)}
 .gs .szenig .dauer{height:auto;min-height:52px;padding:4px 26px 4px 0;font-size:20px;white-space:normal}.gs .kkopf{flex-wrap:nowrap}.gs .kkopf b{font-size:18px}.gs .kkopf>span{min-width:0;font-size:13.5px;text-align:right}.gs .messen .mz:not(.mst):not(button){flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}.gs .messen .mz:not(.mst):not(button) .wort{flex:1 0 100%}
 @media(max-height:600px){.welt2 .welten{margin-top:8px;gap:4px 8px}.welt2>.btn{margin-top:12px}.welt2 .ansage p{font-size:15px;line-height:1.35}}
@@ -374,7 +379,11 @@ dialog{border:0;padding:0;margin:0 auto;color:var(--warm);width:100%;max-width:4
 dialog:focus,dialog:focus-visible{outline:none}dialog::backdrop{background:rgba(4,7,8,.66)}
 dialog.sheet{margin-top:auto;border-radius:26px 26px 0 0;background:#151b1c;border-top:1px solid var(--line);padding:24px 20px calc(var(--sb) + 20px);max-height:90dvh;overflow-y:auto}
 dialog.full{height:100dvh;background:var(--bg);overflow-y:auto;padding:calc(var(--st) + 14px) 16px calc(var(--sb) + 28px)}
-dialog[open]{animation:auf .22s ease-out}@keyframes auf{from{transform:translateY(16px);opacity:0}}
+dialog[open]{animation:auf .22s cubic-bezier(.2,.8,.2,1)}@keyframes auf{from{transform:translateY(16px);opacity:0}}
+/* Vollseiten: Grund und Bild sind vom ersten Moment an ganz da, nur der Inhalt kommt weich dazu. Nichts scheint durch, nichts wird vorher dunkel */
+dialog.full[open],dialog.ablenk[open]{animation:none}dialog.full::backdrop,dialog.ablenk::backdrop{background:none}
+dialog.frisch>*:not(:has(img)):not([aria-hidden=true]):not(.gfilm):not(.fbox){animation:inhalt-an .2s cubic-bezier(.2,.8,.2,1)}@keyframes inhalt-an{from{opacity:.25}}
+dialog.wartet[open]{opacity:0!important;animation:none!important}
 dialog h2{font-size:21px;font-weight:650}
 .kopf{display:flex;align-items:center;gap:6px;margin:0 0 14px -10px}
 .sub{margin:28px 6px 10px;font-size:16px;font-weight:600;color:var(--text2)}
@@ -594,7 +603,7 @@ summary .i{flex:none;width:18px;height:18px;color:var(--text2);transition:transf
 .angebot{padding:0 8px 10px}.angebot h1{font-size:30px;line-height:1.15;white-space:normal}.angebot p{margin:12px 0 22px;font-size:18px;line-height:1.45;color:#E2DCCB}
 .wpkt button{min-height:48px}.wpkt [aria-pressed=true] i{outline:1.5px solid var(--warm);outline-offset:4px}.wpkt [aria-pressed=true] small{color:var(--warm);font-weight:700}
 .eine{border-top:1px solid var(--line);padding-top:16px}.ezeile{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.blatt{flex:none;display:flex;margin:-8px -8px 0 0}.blatt button{width:48px;height:48px;display:grid;place-items:center}.blatt button:disabled{opacity:.25}.blatt .i{width:20px;height:20px}.ekopf{margin-bottom:16px}.ekopf b{display:block;font:800 21px/1.2 var(--head);letter-spacing:-.02em}.ekopf span{display:block;min-height:22px;margin-top:3px;font-size:16px;color:#CFCBBE}
-.chronik{margin-top:0}.stand{padding-bottom:20px}.mehr{min-height:100%;display:flex;flex-direction:column}.mehr .space{min-height:170px}.seite>.lks{display:block;width:auto;margin:8px 0 0;padding-left:0;text-align:left}
+.chronik{margin-top:0}.stand{padding-bottom:18px}.mehr{min-height:100%;display:flex;flex-direction:column}.mehr .space{min-height:170px}.seite>.lks{display:block;width:auto;margin:8px 0 0;padding-left:0;text-align:left}
 @media(prefers-reduced-motion:reduce){.schalt,.schalt::after,summary .i{transition:none}}
 @media(max-width:379px){.two{grid-template-columns:1fr!important}.leise{gap:0 14px;flex-wrap:wrap}.leise button:last-child{margin-left:auto}}
 .kopf .nr4{flex:none;white-space:nowrap}
@@ -610,7 +619,7 @@ summary .i{flex:none;width:18px;height:18px;color:var(--text2);transition:transf
 @media(max-height:660px){.top.zwei{margin-top:2px}}
 /* Freiwillige Unterstützung */
 .zweil{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--hair);padding-top:8px}.zweil .link{min-height:52px;font-size:15px;text-align:center;text-decoration:none;font-weight:500;color:#D8D2C1}.sheet .btn+.hint{margin:-4px 0 0;text-align:center}
-@media(max-width:359px){.seite .oft button{width:38px}.seite .oft b{min-width:36px;font-size:15px}.seite .zw .wort{font-size:17px}.griff{width:38px}.stand{gap:10px}.stand b{font-size:36px}.m b{font-size:18px!important}.stimm .wucht{font-size:32px!important}}
+@media(max-width:359px){.seite .oft button{width:38px}.seite .oft b{min-width:36px;font-size:15px}.seite .zw .wort{font-size:17px}.griff{width:38px}.stand{gap:10px}.stand b{font-size:44px}.m b{font-size:18px!important}.stimm .wucht{font-size:32px!important}}
 @media(max-width:339px){.day{width:36px;height:36px}.wkopf>span:not(.logo){font-size:14px}.leise button{font-size:16px}.welten{grid-template-columns:repeat(3,minmax(0,1fr))}.seite .zw{flex-wrap:wrap}.sst{font-size:31px}.liste .row small{max-width:46%}.mz .wort{font-size:20px}.mst .fuenf{width:136px}.mst .fuenf i{width:17px;height:17px}.leise .i{width:18px;height:18px}.leise button{gap:7px}.neuf{font-size:14.5px;padding:0 12px 0 10px;gap:6px}.neuf .i{width:19px;height:19px}.foto .acts{right:8px}}
 
 /* Startanimation: die Lampe fällt herab und pendelt aus, geht an, der Name kommt ins Licht, dann wandert das Logo in die Kopfzeile */
@@ -680,8 +689,7 @@ summary small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:
 @media(min-width:360px){html:not(.gs) .filmw .sst{hyphens:manual}}
 /* Der Auftaktfilm als Geschenk */
 dialog.gabe{background:#060a0b}dialog.gabe[open]{animation:none}dialog.gneu::backdrop{background:none}
-dialog.gneu[open]{animation:gdeck .14s ease-out both}.gneu>*,.gneu::after{animation:seite-an .2s .14s ease-out both}@keyframes gdeck{from{background-color:rgba(6,10,11,0)}}
-@media(prefers-reduced-motion:reduce){dialog.gneu[open],.gneu>*,.gneu::after,.zeig .dunkel,.zs,.zeig .zm>.link,.zl .ring{animation:none!important}.zl .ring{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.zeig .dunkel,.zs,.zeig .zm>.link,.zl .ring{animation:none!important}.zl .ring{opacity:.45}}
 .gabe>.logo{flex:none;align-self:flex-start;margin-top:16px}.gbild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}.gabe:not(.gkino)::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 20%,rgba(5,8,9,0) 36%,rgba(5,8,9,.7) 58%,#060a0b 78%)}
 .gname{margin:0 0 4px;font-size:17.5px;font-weight:600;overflow-wrap:break-word;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gsatz{margin:0;font:800 clamp(25px,7.9vw,33px)/1.17 var(--head);letter-spacing:-.022em;text-wrap:pretty;overflow-wrap:break-word;text-shadow:0 2px 18px rgba(5,8,9,.7)}.gfigur{margin:16px 0 0;font-size:18px;color:#D5CBB7;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gabe .inhalt .err{margin-top:16px}.gabe .unten1{padding-top:18px}.gabe .unten1 .link{min-height:48px}.gbaut{min-height:54px;margin:0;display:grid;place-items:center;font-size:18px;font-weight:600;text-align:center}
 .gfilm{--gw:min(100vw - 28px,412px,calc((100dvh - var(--st) - var(--sb) - 196px)*.5625));position:absolute;top:calc(var(--st) + 50px);left:50%;width:var(--gw);height:calc(var(--gw)*16/9);margin-left:calc(var(--gw)/-2)}.gfilm canvas{display:block;width:100%;height:100%}.gflaeche{position:absolute;inset:0;width:100%}.gflaeche .i{position:absolute;right:12px;bottom:12px;width:26px;height:26px;opacity:0;filter:drop-shadow(0 1px 4px #000);transition:opacity .25s}.gfilm[data-z=ende] .gflaeche .i{opacity:.9}.gflaeche:focus-visible{outline-offset:-4px}
@@ -747,20 +755,26 @@ const Theme={
   get(id){return this.list.find(t=>t.id===id)||this.list.find(t=>t.id===this.def)||this.list[0];},
   menue(id,p){const t=this.get(id);return t&&(t.menue||t.images.find(i=>i.level===Math.max(60,this.level(p))).path);},
   level(p){return Math.floor(p*5+1e-9)*20;},
+  /* Was schon entpackt ist. Ein Wechsel beginnt erst, wenn sein Bild bereit ist, höchstens nach einer halben Sekunde. So lange bleibt die alte Ansicht stehen */
+  da_:new Set(),
+  hol(q){const m=new Image();m.decoding='sync';m.src=q;return m.decode().then(()=>{this.da_.add(q);return m;});},
+  bereit(id,p,view){const t=this.get(id);if(!t)return null;const q=[view==='heute'?t.images.find(i=>i.level===this.level(p)).path:view==='menu'?this.menue(id,p):t.verlauf].filter(x=>x&&!this.da_.has(x));return q.length?Promise.race([Promise.all(q.map(x=>this.hol(x).catch(()=>{}))),warte(500)]):null;},
   /* Bilder der Welt vorab laden, damit der Wechsel zwischen den Ansichten nicht flackert */
-  vor(id){const t=this.get(id);if(!t||this.vorId===t.id)return;this.vorId=t.id;this.vorrat=[t.verlauf,t.menue,...t.images.map(i=>i.path)].filter(Boolean).map(q=>{const m=new Image();m.src=q;m.decode?.().catch(()=>{});return m;});},
+  vor(id){const t=this.get(id);if(!t||this.vorId===t.id)return;this.vorId=t.id;this.da_.clear();this.vorrat=[t.verlauf,t.menue,...t.images.map(i=>i.path)].filter(Boolean).map(q=>{const m=new Image();m.src=q;m.decode().then(()=>this.vorId===t.id&&this.da_.add(q),()=>{});return m;});
+    /* Bilder der Vollseiten nur laden, entpackt werden sie erst beim Öffnen */
+    for(const q of [t.geschichte,t.wochenrueckblick,`themes/${t.id}/unterstuetzen.webp`])if(q){const m=new Image();m.src=q;this.vorrat.push(m);}},
   show(id,p,mode,sofort){
-    const el=$('#bg'),t=this.get(id);const eigen=mode==='verlauf'&&t?.verlauf;el.className=(!eigen&&mode==='verlauf'?'band':mode==='koerper'||mode==='menu'?'off':'')+(sofort?' jetzt':'');if(!t)return;el.style.setProperty('--hell',{0:.45,20:.54,40:.64,60:.8,80:.95,100:1.1}[this.level(p)]);
+    const el=$('#bg'),t=this.get(id);const eigen=mode==='verlauf'&&t?.verlauf;el.className=(eigen?'vl':mode==='verlauf'?'band':mode==='koerper'||mode==='menu'?'off':'')+(sofort?' jetzt':'');if(!t)return;el.style.setProperty('--hell',{0:.45,20:.54,40:.64,60:.8,80:.95,100:1.1}[this.level(p)]);
     document.documentElement.style.setProperty('--deck',t.deck?.[this.level(p)]??{0:.68,20:.69,40:.7,60:.78,80:.86,100:.87}[this.level(p)]);
     const lv=this.level(p),src=eigen||t.images.find(i=>i.level===lv).path,pos=eigen?'50% 100%':mode==='verlauf'?t.band:t.focus,ziel=el.lastElementChild;
     if(this.cur===src&&ziel?.dataset.src===src){ziel.style.objectPosition=pos;return;}
     /* Das alte Bild bleibt deckend stehen, das neue blendet darüber auf. Dazwischen wird es nie dunkler. Bei schnellen Wechseln gilt das letzte Ziel */
-    const n=new Image();n.alt='';n.dataset.src=src;n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);el.append(n);this.cur=src;
+    const n=new Image();n.alt='';if(sofort)n.decoding='sync';n.dataset.src=src;n.src=src;n.style.objectPosition=pos;n.classList.toggle('eigen',!!eigen);el.append(n);this.cur=src;
     const fertig=()=>{if(el.lastElementChild===n)[...el.children].forEach(x=>x!==n&&x.remove());},
       /* Lässt sich das Bild nicht laden, bleibt das alte */
       weg=()=>{n.remove();if(this.cur===src)this.cur=[...el.children].filter(x=>x.classList.contains('on')).at(-1)?.dataset.src;};
     if(sofort)n.classList.add('on');
-    n.decode().then(()=>{if(!n.isConnected||sofort)return fertig();if(this.cur!==src)return n.remove();n.getBoundingClientRect();n.classList.add('on');setTimeout(fertig,parseFloat(getComputedStyle(n).transitionDuration)*1000+80);},weg);
+    n.decode().then(()=>{n.dataset.da=1;if(!n.isConnected||sofort)return fertig();if(this.cur!==src)return [...el.children].some(x=>x!==n&&x.dataset.da)?n.remove():n.classList.add('on');/* Überholt, aber noch das einzige gültige Bild */n.getBoundingClientRect();n.classList.add('on');setTimeout(fertig,parseFloat(getComputedStyle(n).transitionDuration)*1000+80);},weg);
   }
 };
 
@@ -1089,6 +1103,8 @@ function spark(vals){const l=vals.slice(-40);if(l.length<2)return '<span></span>
 
 /* Wo hängt die Lampe im Logo? Danach richtet sich der Lichtkegel */
 function lampePos(el){const A=el.getBoundingClientRect(),l=$('.logo .korb',el)?.getBoundingClientRect();if(!l)return;el.style.setProperty('--x',l.left+l.width/2-A.left+'px');el.style.setProperty('--y',l.top+l.height/2-A.top+'px');}
+/* Der Schatten hinter dem Kalender richtet sich nach dessen Ende und bleibt beim Blättern stehen */
+function verlaufEnde(){const c=$('.chronik'),a=$('#app');if(!c)return;const e=c.getBoundingClientRect().bottom-a.getBoundingClientRect().top,m=a.clientHeight*.43;$('#bg').style.setProperty('--ve',Math.round(Math.min(e>m+40?e:m,a.clientHeight-90))+'px');}
 function render(){
   rueckMeld();schrift();const m=$('#main'),keep={};m.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=e.scrollTop);
   const k=focusKey(m),view=S.start?ui.view:'start';
@@ -1098,7 +1114,7 @@ function render(){
   const nav=$('#nav');nav.hidden=view==='start';nav.setAttribute('aria-label','Hauptnavigation');
   nav.innerHTML=[['heute','Heute','kal'],['verlauf','Verlauf','bal'],['koerper','Körper','per'],['menu','Mehr','men']].map(([id,l,i])=>`<button data-a="view" data-v="${id}" ${view===id?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   document.body.classList.toggle('nurlampe',view==='start');if(view==='start')lampePos(m);
-  leiste();worte($('#main'));if(view==='heute')passend();lwAn();light(view);leisteMeld();
+  leiste();worte($('#main'));if(view==='heute')passend();lwAn();if(view==='verlauf')verlaufEnde();light(view);leisteMeld();
   if(offen||nochTat)meldung();
   if(alt!==null){const z=zahlDa();if(z===null?$('.fertig'):z<alt)blinkt();}
 }
@@ -1140,18 +1156,19 @@ let kannZ=null;/* In den Bildansichten tritt die Statusleiste von Android zurüc
 let ohneL=null;const leisteMeld=()=>{const t=stack.filter(x=>!/^sheet/.test(x.cls)).at(-1),w=!!$('#splash')||!!$('#finale')||(t?/story|gabe|rueckb|ablenk|zeig|hallo|welt2|sph/.test(t.cls)||!!$('.fbox.gross',dlg):!S?.start||ui.view==='heute'||!!$('.kheld'));if(w!==ohneL){ohneL=w;window.NATIVE?.leiste?.(w);}};
 const rueckMeld=()=>{const k=stack.length>0||!!S?.start&&(ui.hin||ui.view)!=='heute';if(k!==kannZ){kannZ=k;window.NATIVE?.rueck?.(k);}};
 function pop(){if($('.fbox.gross',dlg))return filmGross(false);nochTat=null;const t=stack.pop();t?.end?.();if(stack.length){draw(true);const y=stack.at(-1).y;if(y){[...dlg.querySelectorAll('details')].forEach((d,i)=>d.open=!!y[2][i]);dlg.scrollTop=y[0];const e=$('.inhalt',dlg);if(e)e.scrollTop=y[1];}}else{dlg.close();if(tagNeu)setTimeout(neuerTag,600);}render();}
+function bildZuerst(){const l=[...dlg.querySelectorAll('img')].filter(b=>!b.complete&&/^themes\//.test(b.getAttribute('src')||'')&&b.loading!=='lazy');if(!l.length)return;dlg.classList.add('wartet');Promise.race([Promise.all(l.map(b=>b.decode().catch(()=>{}))),warte(350)]).then(()=>dlg.classList.remove('wartet'));}
 function closeAll(){nochTat=null;while(stack.length)stack.pop().end?.();if(dlg.open)dlg.close();render();}
 /* Das Bild der Szene bleibt beim Neuzeichnen stehen und blendet nur auf die neue Helligkeit um */
 const szene=(n,w='')=>`<div class="szene" data-n="${n}" data-w="${w}" aria-hidden="true"></div>`;
 /* Es gilt immer das zuletzt gewünschte Bild. Das alte bleibt deckend, bis das neue geladen und ganz eingeblendet ist. Lässt sich das neue nicht laden, bleibt das alte stehen */
 function szeneHell(el,n){const t=Theme.get(el?.dataset.w||ambiente());if(!t||!el)return;const raum=n==='raum',q=raum?{path:t.verlauf}:t.images[n];if(el.ziel===q.path)return;el.ziel=q.path;const nr=el.nr=(el.nr||0)+1,gilt=()=>el.nr===nr,alle=()=>[...el.children],oben=alle().at(-1);
   if(oben?.dataset.q===q.path)return;
-  const lade=nochmal=>{const m=new Image();m.alt='';m.dataset.q=q.path;m.src=q.path;m.style.objectPosition=raum?'50% 100%':t.focus;
+  const lade=nochmal=>{const m=new Image();m.alt='';m.decoding='sync';m.dataset.q=q.path;m.src=q.path;m.style.objectPosition=raum?'50% 100%':t.focus;
     const zeig=()=>{if(!gilt())return;const erst=!alle().length;if(erst)m.style.transition='none';el.append(m);m.getBoundingClientRect();m.classList.add('on');if(erst)requestAnimationFrame(()=>m.style.transition='');setTimeout(()=>{if(gilt())alle().forEach(x=>x!==m&&x.remove());},erst?0:700);};
     if(m.complete&&m.naturalWidth&&!alle().length)return zeig();
     m.decode().then(zeig,()=>{if(!gilt())return;if(nochmal)setTimeout(()=>gilt()&&lade(false),600);else el.ziel=oben?.dataset.q;});};
   lade(true);}
-function draw(neu){const t=stack.at(-1);if(!t)return;rueckMeld();const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls;dlg.innerHTML=t.fn();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);leisteMeld();if(offen||nochTat)meldung();}
+function draw(neu){const t=stack.at(-1);if(!t)return;rueckMeld();const zu0=!dlg.open;const alt=dlg.open&&$('.szene:not(.fest)',dlg),k=neu?null:focusKey(dlg),y=neu?0:dlg.scrollTop,yi=neu?0:$('.inhalt',dlg)?.scrollTop||0;dlg.className=t.cls+(neu?' frisch':'');dlg.innerHTML=t.fn();dlg.querySelectorAll('img').forEach(b=>b.decoding='sync');/* Fehlt das Bild einer neuen Vollseite noch, bleibt kurz die alte Ansicht stehen */if(zu0&&!/^sheet/.test(t.cls))bildZuerst();const sz=$('.szene:not(.fest)',dlg);if(sz){if(alt){alt.dataset.n=sz.dataset.n;alt.dataset.w=sz.dataset.w;sz.replaceWith(alt);}szeneHell(alt||sz,sz.dataset.n==='raum'?'raum':+sz.dataset.n);}if(!dlg.open)dlg.showModal();schrift();worte(dlg);zahlPasst();if((FI||WG)?.phase==='fertig')filmAn();if(FI?.phase==='film')gabeAn();dlg.scrollTop=y;if(yi)$('.inhalt',dlg).scrollTop=yi;if(neu){dlg.tabIndex=-1;dlg.focus();}else refocus(dlg,k);leisteMeld();if(offen||nochTat)meldung();}
 dlg.addEventListener('input',e=>{if(e.target.dataset.f==='eigen')X.wozutipp(e.target);const mz=e.target.closest('.mz');if(mz)$('.wort',mz).setAttribute('aria-pressed',!!e.target.value.trim());if(e.target.dataset.f==='v')zahlPasst();if(e.target.closest('.messen')){const b=$('[data-a=messok]',dlg);if(b)b.disabled=!(photos.some(p=>p.date===today())||[...dlg.querySelectorAll('.mz input')].some(x=>x.value.trim())||F.m_stimmung);}const zz=e.target.parentElement?.querySelector?.('.zz');if(zz)zz.textContent=zfrei(e.target.value.length);});
 /* Was zu ist, bleibt nicht unsichtbar stehen, auch keine Messwerte */
 /* Höchstens eine Antwort offen */
@@ -1223,7 +1240,9 @@ const weltWahl=(titelText,n,knopf)=>{const z=F.welt==='zufall',t=Theme.get(z?The
 
 const X={
   view(v){if(v===(ui.hin||ui.view))return;ui.hin=v;rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;};
-    if(tagNeu)setTimeout(neuerTag,900);if(document.startViewTransition&&!schutz&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=document.documentElement.classList;w.add('wechsel');const b=ui.blende=document.startViewTransition(los),aus=()=>{if(ui.blende===b){ui.blende=null;w.remove('wechsel');}};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();},
+    if(tagNeu)setTimeout(neuerTag,900);const blende=()=>{if(ui.hin!==v)return;if(document.startViewTransition&&!schutz&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=document.documentElement.classList;w.add('wechsel');w.toggle('zubild',v==='koerper'||v==='menu');const b=ui.blende=document.startViewTransition(los),aus=()=>{if(ui.blende===b){ui.blende=null;w.remove('wechsel');}};b.ready.catch(()=>{});b.finished.then(aus,aus);}else los();};
+    /* Heute und Mehr richten sich nach dem Wochenstand. Bei geschützten Fotos wird nie gewartet */
+    const i=info(),w0=week(i.after?S.end:i.before?S.start:i.t),b0=schutz?null:Theme.bereit(ambiente(),w0.pause?.4:w0.p,v);if(b0)b0.then(blende);else blende();},
   back(){zurueck();},verwerfen(){stack.pop();pop();},
   nochspeichern(){const t=nochTat;nochTat=null;if(t){t();return meldung();}if(save())refresh();},
   task(id,el){const d=el.dataset.d,m=monday(d),r=runDer(d),g=goalsOf(m,r).find(x=>x.id===id);if(!g||pausiert(d,r))return;const an=!val(g,d);
@@ -1420,7 +1439,7 @@ const X={
   wozuwahl(k){if(F.eigen.trim())F.merk=F.eigen;F.k=F.k===k?null:k;F.eigen=F.k===null?F.merk||'':'';draw();},
   wozutipp(e){F.eigen=e.value;const an=!!e.value.trim();e.closest('.kz.eig')?.classList.toggle('an',an);if(an&&F.k!==null){F.k=null;dlg.querySelectorAll('[data-a=wozuwahl]').forEach(b=>b.setAttribute(b.hasAttribute('aria-checked')?'aria-checked':'aria-pressed','false'));}const kn=F.plan&&$('[data-a=wozuok]',dlg);if(kn)kn.textContent=wozuKn();},
   wozuok(){let x=F.eigen.trim();const a=inW(F.n);if(x.toLowerCase().startsWith(a.toLowerCase()))x=x.slice(a.length).replace(/^[\s,…]+/,'');const ziel=x?{e:x}:F.k;if(F.plan)return X.starten(F.plan,ziel);if(sichere(X.wozuok,()=>S.wofuer=ziel))pop();},
-  welt(id){if(id==='zufall'&&F.welt==='zufall')F.zk++;F.welt=id;draw();},
+  welt(id){if(id==='zufall'&&F.welt==='zufall')F.zk++;F.welt=id;draw();const g=Theme.get(id)?.geschichte;if(g&&window.Image)new Image().src=g;},
   hallo(){push(()=>{const f=figur();return `${szene(1)}<div class="top wkopf">${logo()}</div><div class="ansage"><h2 class="wucht">Licht mach ich an, wenn du kommst.</h2><p>${f.n}</p></div><button class="btn" data-a="dabin">Ich bin da</button><button class="link" data-a="back">Anderen Ort wählen</button>`;},'full szenig hallo',()=>{F={welt:S.theme??Theme.def,zk:0,erst:1};});},
   dabin(){F={};X.setup();},
   weltok(){const erst=F.erst;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();F={};X.hallo();}else{render();pop();}},
