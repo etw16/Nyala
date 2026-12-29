@@ -9,6 +9,10 @@ on:
         description: 'Auch die Datei für den Play Store bauen (braucht die Secrets)'
         type: boolean
         default: false
+      bilder:
+        description: 'Nur die Screenshots für den Play Store aufnehmen'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -98,6 +102,8 @@ jobs:
           zaehl(){ for l in de en fr es it; do unzip -p "$1" "$2/app-$l.js"; echo; done | grep -c "const STORE='https://play.google.com/store/apps/details?id=" || true; }
           a=$(zaehl ../Nyala.aab base/assets/public); t=$(zaehl ../Nyala-Test.apk assets/public)
           echo "Store-Adresse: $a von 5 in der Store-Datei, $t von 5 in der Test-App"; test "$a" = 5 && test "$t" = 0
+          # Kein Zahlungslink in der Store-Datei
+          p=$(for l in de en fr es it; do unzip -p ../Nyala.aab base/assets/public/app-$l.js; echo; done | grep -c "paypal.me" || true); echo "Zahlungslink: $p von 5 in der Store-Datei"; test "$p" = 0
           sha256sum ../Nyala.aab
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.store }}
@@ -108,6 +114,7 @@ jobs:
 
   # Startet die App auf einem simulierten Smartphone, prüft auf Abstürze und legt Bilder ab
   probelauf:
+    if: ${{ !inputs.bilder }}
     needs: bau
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -148,6 +155,7 @@ jobs:
 
   # Startet die Store-Fassung einmal
   release:
+    if: ${{ !inputs.bilder }}
     needs: bau
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -175,6 +183,7 @@ jobs:
 
   # Baut in der App echte Filme und prüft die fertigen Dateien
   filme:
+    if: ${{ !inputs.bilder }}
     needs: bau
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -240,3 +249,46 @@ jobs:
           mv Nyala-Test.apk "Nyala-Test-$V.apk"; mv Nyala.aab "Nyala-$V.aab"
           gh release create "v$V" "Nyala-Test-$V.apk" "Nyala-$V.aab" --target "$GITHUB_SHA" --title "Nyala $V" \
             --notes "**Nyala-Test-$V.apk** zum Ausprobieren auf dem Smartphone. **Nyala-$V.aab** ist die Datei für den Play Store (Versionsnummer ${{ github.run_number }})."
+
+  # Nimmt die Screenshots für den Play Store auf und legt sie in einen Entwurf, den nur das Projekt sieht
+  ladenbilder:
+    if: ${{ inputs.bilder }}
+    needs: bau
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        sprache: [de, en, es, fr, it]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Nyala-Test }
+      - name: Emulator vorbereiten
+        run: |
+          pip install -q --break-system-packages pillow websocket-client || pip install -q pillow websocket-client
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          ram-size: 4096M
+          cores: 4
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
+          script: python3 tools/ladenbilder.py ${{ matrix.sprache }}
+      - name: In den Entwurf legen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd ladenbilder && zip -qr "../bilder-${{ matrix.sprache }}.zip" .)
+          sleep $(( ${{ strategy.job-index }} * 6 ))
+          gh release view store-bilder >/dev/null 2>&1 || gh release create store-bilder --draft --title "Screenshots für den Play Store" --notes "Entwurf"
+          gh release upload store-bilder "bilder-${{ matrix.sprache }}.zip" --clobber
