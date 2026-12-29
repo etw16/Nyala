@@ -10,6 +10,8 @@ def ok(was, b, mehr=''):
 def texte():
     for _ in range(20):
         sh('uiautomator dump /sdcard/r.xml'); x = sh('cat /sdcard/r.xml'); t = re.findall(r'(?:text|content-desc)="([^"]+)"', x)
+        # Hängt auf dem langsamen Rechner ein Teil von Android selbst, kommt eine Meldung davor. Sie wird weggetippt und Nyala nach vorn geholt
+        if any('responding' in q and 'Nyala' not in q for q in t): sh('input keyevent KEYCODE_BACK'); sh(f'am start -n {A}/{A}.MainActivity'); time.sleep(5); continue
         if any('Set up a challenge' in q or 'Before' in q for q in t): return t
         time.sleep(2)
     return t

@@ -366,7 +366,8 @@ def zuruecksetzen():
     ok('Zurücksetzen bestätigt', tipp(r'^Delete all app data', 8), texte()); time.sleep(2.5); sh(f'kill -9 $(pidof {A})'); time.sleep(2); a = ablage()
     ok('Danach sofort beendet: Android hat keinen Text mehr', not re.search(r'Workout|alcohol|Violin|name="(?:plan|haken|zuletzt)"', a) or re.search(r'name="plan">\[\]<', a) and not re.search(r'Workout|alcohol|Violin', a), a[:500])
     ok('Kein Wecker, keine Nachricht', not wecker() and not nachrichten()); n = sh(f'find /data/data/{A}/cache/film /data/data/{A}/cache/teilen -type f 2>/dev/null'); ok('Keine Filmreste', not n.strip(), n)
-    starten(); ok('Beginnt von vorn', finde(r'^Set up a challenge$', 45), texte())
+    starten(); # Je nachdem, ob die Namenserklärung vor dem harten Beenden schon durch war, kommt danach die Ortsauswahl oder die Startseite
+    ok('Beginnt von vorn', finde(r'^Set up a challenge$|^Choose a place$', 45), texte())
 
 
 def geschuetzt():
