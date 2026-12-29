@@ -89,6 +89,12 @@ def tipp(muster, warte=12, rolle=False, pause=1.2):
     if n is None:
         print('   nicht gefunden:', muster, '| zu sehen:', texte()[:30])
         return False
+    # Während eine Ansicht wechselt, meldet Android die Leiste kurz an falscher Stelle. Erst tippen, wenn sie zweimal gleich steht
+    for _ in range(4):
+        if muster not in (r'^More$', r'^Today$', r'^Body$'): break
+        time.sleep(.6); m = finde(muster, 3)
+        if m == n and n[1] > 1200: break
+        n = m or n
     x0, y0, x1, y1 = n
     print('   tipp', muster[:30], (x0 + x1) // 2, (y0 + y1) // 2)
     sh(f'input tap {(x0 + x1) // 2} {(y0 + y1) // 2}')
