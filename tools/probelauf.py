@@ -233,7 +233,7 @@ def messtag():
 
 
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Messwerte einstellen ist erreichbar', tipp(r'^Choose measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
+    neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Messwerte einstellen ist erreichbar', tipp(r'^Choose (photos and )?measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
     tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
     ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Photo', 8), texte()); bild('messtag')
     tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera'); ok('Timer steht auf fünf Sekunden', finde(r'Timer 5 s', 4), texte())
