@@ -677,7 +677,7 @@ dialog.tour{touch-action:pan-y pinch-zoom}.tour .ttext{transition:opacity .15s l
 /* Große Systemschrift: umbrechen statt überlaufen */
 .lage.knapp .gzahl{display:none}.lage.knapp h1 .sr{position:static;clip-path:none;clip:auto;width:auto;height:auto;margin:0;overflow:visible}.gzeit,.leise,.stand2{flex-wrap:wrap}
 /* Große Systemschrift (ab 125 %): Was sonst fest auf eine Bildschirmhöhe passt, scrollt. Bei normaler Schrift gilt nichts davon */
-.gs dialog.szenig{overflow-y:auto}.gs dialog.szenig>*,.gs .start>*{flex:none}.gs dialog.szenig>.szene,.gs dialog.szenig>.rbild{position:fixed}.gs .szenig .inhalt{flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none}.gs .szenig .ansage{max-height:none;overflow:visible}.gs .start{overflow-y:auto}
+.gs dialog.szenig{overflow-y:auto}.gs dialog.szenig>*,.gs .start>*{flex:none}.gs dialog.szenig>.szene,.gs dialog.szenig>.rbild,.gs dialog.szenig>.tbild{position:fixed}.gs .tbild{left:50%;right:auto;width:min(100%,440px);transform:translateX(-50%)}.gs .tbild::after{background:linear-gradient(rgba(5,8,9,.4),rgba(5,8,9,.12) 15%,rgba(5,8,9,.5) 38%,rgba(5,8,9,.8) 62%,rgba(5,8,9,.92))}.gs .tour .wkopf{margin-bottom:36px}.gs .ort>.top{flex-wrap:wrap}.gs .ort .platz.fest{margin-left:auto}.gs .szenig .inhalt{flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none}.gs .szenig .ansage{max-height:none;overflow:visible}.gs .start{overflow-y:auto}
 .gs nav{grid-template-columns:repeat(4,auto);justify-content:space-around;padding-left:0;padding-right:0}
 .gs .row:has(>small){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}.gs .row:has(>small)>small{grid-area:2/1;max-width:none;margin:0;text-align:left}.gs .row:has(>small)>.i{grid-area:1/2/3/3}
 .gs .vkopf{flex-wrap:wrap}.gs .vkopf .stand{flex:1 1 100%}.gs .stand2{grid-template-columns:1fr}.gs .stufen{display:flex;flex-wrap:wrap;gap:0 18px}.gs .welten{grid-template-columns:repeat(2,minmax(0,1fr))}.gs .welt>span:last-child{overflow-wrap:break-word;hyphens:auto}
@@ -1465,7 +1465,7 @@ const X={
       punkte=()=>TOUR.map((_,n)=>`<i${n===k?' class="an"':''}></i>`).join(''),knopf=()=>k<l-1?TOURK[0]:TOURK[1];
     for(let n=1;n<l;n++){const m=new Image();m.src=q(n);m.decode().catch(()=>{});}
     const geh=n=>{if(n<0||n>=l||n===k)return;k=n;const mein=++nr,box=$('.tbild',dlg),m=new Image();m.alt='';m.decoding='sync';m.src=q(n);
-      m.decode().catch(()=>{}).then(()=>{if(mein!==nr||!box?.isConnected)return;const still=direkt(),tx=$('.ttext',dlg),zk=$('.tzur',dlg),dahin=()=>{if(mein!==nr||!tx.isConnected)return;tx.innerHTML=text();tx.scrollTop=0;tx.style.opacity='';};
+      m.decode().catch(()=>{}).then(()=>{if(mein!==nr||!box?.isConnected)return;const still=direkt(),tx=$('.ttext',dlg),zk=$('.tzur',dlg),dahin=()=>{if(mein!==nr||!tx.isConnected)return;tx.innerHTML=text();tx.scrollTop=dlg.scrollTop=0;worte(dlg);tx.style.opacity='';};
         if(still)m.style.transition='none';box.append(m);m.getBoundingClientRect();m.classList.add('on');setTimeout(()=>{if(mein===nr)[...box.children].forEach(x=>x!==m&&x.remove());},still?0:460);
         if(still)dahin();else{tx.style.opacity=0;setTimeout(dahin,150);}
         $('.tpunkte',dlg).innerHTML=punkte();$('[data-a=tourw]',dlg).textContent=knopf();if(!k&&document.activeElement===zk)$('[data-a=tourw]',dlg).focus();zk.style.visibility=k?'':'hidden';});};
