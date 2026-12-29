@@ -242,14 +242,15 @@ try:
         lass(x, .5); ok('Reiter: Heute', js(reiter).startswith('heute') and not js("document.querySelector('#main').style.opacity"), js(reiter))
         # Wochen und Blatt mit echten Berührungen
         tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); f = js('devicePixelRatio'); q = js("(()=>{const r=document.querySelector('.eine').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()"); y = int((q[1] + q[3] / 2) * f)
-        oben = js("screen.height-innerHeight") if False else 0; k0 = js("document.querySelector('.ekopf b').textContent")
+        # Bei altem WebView rückt Capacitor die Seite unter das Kameraloch
+        m = re.search(r'type=statusBars frame=\[0,0\]\[\d+,(\d+)\]', sh('dumpsys window')); oben = int(m.group(1)) if m and H - js('innerHeight') * f > 20 else 0; y += oben; print('    Versatz', oben, H, js('innerHeight') * f); k0 = js("document.querySelector('.ekopf b').textContent")
         sh(f'input swipe {int(W*.3)} {y} {int(W*.8)} {y} 220'); time.sleep(1.2); k1 = js("document.querySelector('.ekopf b').textContent"); ok('Wisch nach rechts: Woche davor', k1 != k0 and js("document.querySelector('.wsel select').selectedIndex") >= 0, (k0, k1)); bild('woche')
         sh(f'input swipe {int(W*.8)} {y} {int(W*.3)} {y} 220'); time.sleep(1.2); ok('Wisch nach links: wieder zurück', js("document.querySelector('.ekopf b').textContent") == k0, js("document.querySelector('.ekopf b').textContent"))
-        js("[...document.querySelectorAll('.day:not(:disabled)')].at(-1).click();1"); time.sleep(1.2); g = js("(()=>{const r=document.querySelector('.zgriff').getBoundingClientRect(),d=document.querySelector('#dlg');return [r.top,d.offsetHeight,innerHeight]})()"); y0 = int((g[0] + 14) * f)
+        js("[...document.querySelectorAll('.day:not(:disabled)')].at(-1).click();1"); time.sleep(1.2); g = js("(()=>{const r=document.querySelector('.zgriff').getBoundingClientRect(),d=document.querySelector('#dlg');return [r.top,d.offsetHeight,innerHeight]})()"); y0 = int((g[0] + 14) * f) + oben
         sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.12*f)} 700'); time.sleep(1); ok('Blatt: kurz gezogen bleibt offen', js(offen), g)
         sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.7*f)} 350'); time.sleep(1.2); ok('Blatt: weggezogen ist zu', not js(offen) and js(reiter).startswith('verlauf'), g)
         aktion('view', 'heute'); time.sleep(1.5); x = zug(False, .5); lass(x, .5); time.sleep(1); ok('Heute: Android legt Nyala in den Hintergrund', not vorn())
-    if sys.argv[1] == 'weiter':
+    elif sys.argv[1] == 'weiter':
         # Nyala weitergeben: jeder Ort, jede Sprache, Bild, Film und Text. Eingetragen sind private Angaben, die nirgends auftauchen dürfen
         vorn = lambda: 'MainActivity' in sh('dumpsys activity activities | grep -m1 topResumedActivity')
         def zurueck():
