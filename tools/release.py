@@ -7,11 +7,15 @@ sh = lambda c: adb('shell', c)
 def ok(was, b, mehr=''):
     print('OK  ' if b else 'FEHL', was, '' if b else str(mehr)[:600], flush=True)
     if not b: schlecht.append(was)
+def weg(x):
+    print('     Meldung von Android selbst, wird weggetippt'); m = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+    if m: a, b, c, d = map(int, m.groups()); sh(f'input tap {(a + c) // 2} {(b + d) // 2}')
+    time.sleep(4); sh('am force-stop com.google.android.apps.nexuslauncher'); sh(f'am start -n {A}/{A}.MainActivity'); time.sleep(8)
 def texte():
     for _ in range(20):
         sh('uiautomator dump /sdcard/r.xml'); x = sh('cat /sdcard/r.xml'); t = re.findall(r'(?:text|content-desc)="([^"]+)"', x)
         # Hängt auf dem langsamen Rechner ein Teil von Android selbst, kommt eine Meldung davor. Sie wird weggetippt und Nyala nach vorn geholt
-        if any('responding' in q and 'Nyala' not in q for q in t): sh('input keyevent KEYCODE_BACK'); sh(f'am start -n {A}/{A}.MainActivity'); time.sleep(5); continue
+        if any('responding' in q and 'Nyala' not in q for q in t): weg(x); continue
         if any('Set up a challenge' in q or 'Before' in q for q in t): return t
         time.sleep(2)
     return t

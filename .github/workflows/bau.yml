@@ -167,6 +167,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-animations: false
+          ram-size: 4096M
+          cores: 4
           emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           script: python3 tools/release.py
 
