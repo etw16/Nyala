@@ -5,12 +5,15 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.WindowManager;
 import android.webkit.WebView;
+import androidx.activity.BackEventCompat;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
 
@@ -21,6 +24,29 @@ public class MainActivity extends BridgeActivity {
     private static final boolean SYSTEM_KANN = Build.VERSION.SDK_INT >= 31;
 
     private OnBackPressedCallback zurueck;
+
+    /** Wie weit die Zurück-Geste gerade ist, und ob schon eine Meldung an die Web-Seite unterwegs ist. Es zählt immer nur der letzte Stand */
+    private float zug = -1;
+    private boolean zugRechts = false;
+    private boolean zugUnterwegs = false;
+    private boolean zugNeu = false;
+
+    private void zugMelden(float p) {
+        zug = p;
+        zugNeu = true;
+        zugSenden();
+    }
+
+    private void zugSenden() {
+        WebView w = getBridge() == null ? null : getBridge().getWebView();
+        if (w == null || zugUnterwegs || !zugNeu) return;
+        zugUnterwegs = true;
+        zugNeu = false;
+        w.evaluateJavascript(String.format(Locale.ROOT, "window.APP&&APP.zug&&APP.zug(%.3f,%d)", zug, zugRechts ? 1 : 0), x -> {
+            zugUnterwegs = false;
+            zugSenden();
+        });
+    }
 
     /** Die Web-Seite sagt, ob es in ihr etwas zurückzugehen gibt. Sonst gehört die Geste ganz dem System */
     void rueck(boolean kann) {
@@ -64,10 +90,28 @@ public class MainActivity extends BridgeActivity {
         startbild.setKeepOnScreenCondition(() -> !seiteSteht && SystemClock.uptimeMillis() < bis);
 
         // Zurück: Zuerst entscheidet die App. Hat sie nichts mehr zu schließen, geht sie in den Hintergrund.
-        // Es zählt nur die vollendete Geste. Wird sie abgebrochen, erfährt die Web-Seite nichts davon
+        // Ab Android 14 meldet das System auch, wie weit der Finger ist. Die Web-Seite zeigt damit nur eine Vorschau.
+        // Zurück geht es erst bei der vollendeten Geste, und genau einmal
         zurueck = new OnBackPressedCallback(true) {
             @Override
+            public void handleOnBackStarted(@NonNull BackEventCompat e) {
+                zugRechts = e.getSwipeEdge() == BackEventCompat.EDGE_RIGHT;
+                zugMelden(0);
+            }
+
+            @Override
+            public void handleOnBackProgressed(@NonNull BackEventCompat e) {
+                zugMelden(e.getProgress());
+            }
+
+            @Override
+            public void handleOnBackCancelled() {
+                zugMelden(-1);
+            }
+
+            @Override
             public void handleOnBackPressed() {
+                zugNeu = false;
                 WebView w = getBridge() == null ? null : getBridge().getWebView();
                 if (w == null) {
                     moveTaskToBack(true);

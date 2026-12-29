@@ -4,7 +4,7 @@ import base64, io, json, os, re, subprocess, sys, time
 
 A = 'de.nyala.app.test'
 O = 'filme'
-ORTE = [] if sys.argv[1] in ('grenzen', 'weiter') else sys.argv[1].split(',')
+ORTE = [] if sys.argv[1] in ('grenzen', 'weiter', 'gesten') else sys.argv[1].split(',')
 os.makedirs(O, exist_ok=True)
 gut, schlecht = 0, []
 
@@ -219,6 +219,36 @@ try:
                 tipp('filmmod', 'teil'); tipp('filmbau'); bis("+(document.querySelector('.fbalken')?.getAttribute('aria-valuenow')||0)>30", 60); tipp('filmhalt'); time.sleep(4); n = sh(f'find /data/data/{A}/cache/film -type f 2>/dev/null'); ok('Abbrechen räumt auf', not n.strip() and js("!!document.querySelector('[data-a=filmbau]')"), n)
             if z and ort == ORTE[0] and modus == 'ich' and art == 'erinnerung':
                 tipp('filmteil'); time.sleep(1); bild('hinweis'); f = sh('dumpsys window windows | grep -i -c "SECURE"'); ok('Persönliche Vorschau ist in der App-Übersicht verborgen', int(f.strip() or 0) > 0, f)
+    if sys.argv[1] == 'gesten':
+        # Echte Berührungen und die echte Zurück-Geste von Android, langsam, abgebrochen und vollendet
+        sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural'); sh('settings put global enable_back_animation 1'); time.sleep(8)
+        W, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]); vorn = lambda: 'MainActivity' in sh('dumpsys activity activities | grep -m1 topResumedActivity')
+        lade(daten('wald', False), 'de'); offen = "document.querySelector('#dlg').open"; schub = "document.querySelector('#dlg').style.transform"; reiter = "document.querySelector('#main').className"
+        js("window.__z=[];const z0=APP.zug;APP.zug=(p,r)=>{__z.push([p,r]);z0(p,r)};1")
+        def zug(rechts, bis_, los=None):
+            x = lambda q: int(W - 2 - q * W) if rechts else int(2 + q * W)
+            sh(f'input motionevent DOWN {x(0)} {H//2}; ' + ' '.join(f'input motionevent MOVE {x(bis_*k/8)} {H//2};' for k in range(1, 9))); time.sleep(1)
+            return x
+        def lass(x, q): sh(f'input motionevent MOVE {x(q)} {H//2}; input motionevent UP {x(q)} {H//2}'); time.sleep(2)
+        for rechts in (False, True):
+            n = 'rechts' if rechts else 'links'
+            tipp('view', 'menu') or aktion('view', 'menu'); time.sleep(1.5); aktion('einst'); time.sleep(1.5); js('__z.length=0;1')
+            x = zug(rechts, .45); t = js(schub); print('    gemeldet', js('__z.slice(-3)'), js('__z.length'), t); bild(f'zurueck-{n}')
+            ok(f'{n}: Android meldet den Fortschritt, die Seite folgt', js('__z.some(q=>q[0]>0)') and t and ('-' in t) == rechts, (js('__z'), t))
+            for q in (.3, .15, .03): sh(f'input motionevent MOVE {x(q)} {H//2}')
+            lass(x, .01); ok(f'{n}: Abgebrochen, alles bleibt', js(offen) and not js(schub) and not js("!!document.querySelector('.zug-alt,#vorschau,#alt')"), (js(offen), js(schub), js('__z.slice(-2)')))
+            x = zug(rechts, .5); lass(x, .5); ok(f'{n}: Vollendet, genau eine Ebene zurück', not js(offen) and js(reiter).startswith('menu') and not js("!!document.querySelector('.zug-alt,#vorschau,#alt')"), (js(offen), js(reiter)))
+        tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); x = zug(False, .45); o = js("document.querySelector('#main').style.opacity"); bild('zurueck-reiter'); ok('Reiter: Vorschau auf Heute', o and float(o) < 1, o)
+        lass(x, .5); ok('Reiter: Heute', js(reiter).startswith('heute') and not js("document.querySelector('#main').style.opacity"), js(reiter))
+        # Wochen und Blatt mit echten Berührungen
+        tipp('view', 'verlauf') or aktion('view', 'verlauf'); time.sleep(1.5); f = js('devicePixelRatio'); q = js("(()=>{const r=document.querySelector('.eine').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()"); y = int((q[1] + q[3] / 2) * f)
+        oben = js("screen.height-innerHeight") if False else 0; k0 = js("document.querySelector('.ekopf b').textContent")
+        sh(f'input swipe {int(W*.3)} {y} {int(W*.8)} {y} 220'); time.sleep(1.2); k1 = js("document.querySelector('.ekopf b').textContent"); ok('Wisch nach rechts: Woche davor', k1 != k0 and js("document.querySelector('.wsel select').selectedIndex") >= 0, (k0, k1)); bild('woche')
+        sh(f'input swipe {int(W*.8)} {y} {int(W*.3)} {y} 220'); time.sleep(1.2); ok('Wisch nach links: wieder zurück', js("document.querySelector('.ekopf b').textContent") == k0, js("document.querySelector('.ekopf b').textContent"))
+        js("[...document.querySelectorAll('.day:not(:disabled)')].at(-1).click();1"); time.sleep(1.2); g = js("(()=>{const r=document.querySelector('.zgriff').getBoundingClientRect(),d=document.querySelector('#dlg');return [r.top,d.offsetHeight,innerHeight]})()"); y0 = int((g[0] + 14) * f)
+        sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.12*f)} 700'); time.sleep(1); ok('Blatt: kurz gezogen bleibt offen', js(offen), g)
+        sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.7*f)} 350'); time.sleep(1.2); ok('Blatt: weggezogen ist zu', not js(offen) and js(reiter).startswith('verlauf'), g)
+        aktion('view', 'heute'); time.sleep(1.5); x = zug(False, .5); lass(x, .5); time.sleep(1); ok('Heute: Android legt Nyala in den Hintergrund', not vorn())
     if sys.argv[1] == 'weiter':
         # Nyala weitergeben: jeder Ort, jede Sprache, Bild, Film und Text. Eingetragen sind private Angaben, die nirgends auftauchen dürfen
         vorn = lambda: 'MainActivity' in sh('dumpsys activity activities | grep -m1 topResumedActivity')

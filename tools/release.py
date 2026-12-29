@@ -13,7 +13,7 @@ def texte():
         if any('Choose a place' in q or 'Before' in q for q in t): return t
         time.sleep(2)
     return t
-print(adb('install', '-r', 'Nyala-Release-Probe.apk').strip()); adb('logcat', '-c')
+print(adb('install', '-r', 'Nyala-Release-Probe.apk').strip()); adb('logcat', '-c'); sh('settings put global hide_error_dialogs 1')
 i = sh(f'dumpsys package {A}'); print('    ', re.findall(r'versionName=\S+|versionCode=\d+ minSdk=\d+ targetSdk=\d+', i))
 ok('Kennung de.nyala.app, nicht die Test-App', f'Package [{A}]' in i, i[:300])
 ok('Kein Debug-Kennzeichen', not re.search(r'(?:pkgFlags|flags)=\[[^\]]*DEBUGGABLE', i))

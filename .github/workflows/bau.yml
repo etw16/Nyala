@@ -185,6 +185,8 @@ jobs:
           - { api: 36, teil: d, orte: 'berge' }
           - { api: 35, teil: e, orte: 'grenzen' }
           - { api: 36, teil: f, orte: 'weiter' }
+          - { api: 36, teil: g, orte: 'gesten' }
+          - { api: 35, teil: h, orte: 'gesten' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
