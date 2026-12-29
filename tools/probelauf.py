@@ -236,7 +236,10 @@ def kamera():
     neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Messwerte einstellen ist erreichbar', tipp(r'^Choose (photos and )?measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
     tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
     ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Photo', 8), texte()); bild('messtag')
-    tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12), texte()); time.sleep(5); bild('kamera'); ok('Timer steht auf fünf Sekunden', finde(r'Timer 5 s', 4), texte())
+    tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12, pause=2), texte())
+    # Erscheint die Frage gerade erst, geht der erste Tipp manchmal ins Leere
+    if finde(r'While using the app', 1): tipp(r'While using the app', 2)
+    time.sleep(5); bild('kamera'); ok('Timer steht auf fünf Sekunden', finde(r'Timer 5 s', 4), texte())
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
     ok('Im Hintergrund ist die Kamera aus', bis(lambda: not aktiv())); starten(); time.sleep(3)
