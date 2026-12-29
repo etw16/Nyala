@@ -143,8 +143,17 @@ def einrichten():
     sh(f'am start -W -n {START}'); time.sleep(1); bild('start'); time.sleep(6); bild('startseite')
     if int(sh('getprop ro.build.version.sdk') or 0) < 33 and finde(r'System WebView', 8):
         ok('Zu altes WebView: Die App sagt, was zu tun ist', True); print(f'{gut} OK, 0 FEHL'); os._exit(0)
-    ok('Startseite steht', finde(r'Choose a place', 25), texte())
-    for m in (r'Choose a place', r'^Continue$', r'I.m here', r'^Next$'): tipp(m, 15)
+    # Erster Start: Der Name führt ohne Zutun in die Ortsauswahl
+    ok('Erster Start: Ortsauswahl mit drei Möglichkeiten', finde(r'^Choose your setting$', 40) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and finde(r'^Get to know Nyala$', 4), texte()); time.sleep(1); bild('ortsauswahl')
+    tipp(r'^Get to know Nyala$'); ok('Tour: Seite 1', finde(r'This is about you', 10), texte()); bild('tour-1')
+    tipp(r'^Next$'); time.sleep(1); bild('tour-2'); tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Tour: letzte Seite', finde(r'^Done$', 8) and finde(r'Not for others', 5), texte()); bild('tour-4')
+    tipp(r'^Done$'); ok('Fertig führt zurück zur Ortsauswahl', finde(r'^Set up a challenge$', 8), texte())
+    tipp(r'^Get to know Nyala$'); finde(r'This is about you', 8); zurueck(); ok('Systemzurück schließt die Tour', finde(r'^Set up a challenge$', 8), texte())
+    tipp(r'^Take a moment$'); ok('Mein Ort', finde(r'room for you here', 12) and finde(r'^Take a breather$', 4) and not finde(r'^History$', 1), texte()); time.sleep(1); bild('mein-ort')
+    tipp(r'^Take a breather$'); ok('Auszeit: ein Tipp, dann zurück', tipp(r'^I.ll do it$', 10) and finde(r'room for you here', 8), texte())
+    sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach dem Neustart weiter Mein Ort', finde(r'room for you here', 25), texte())
+    tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^Get to know Nyala$', 6) and not finde(r'^Goal and actions', 1) and not finde(r'^Your journey so far', 1), texte()); bild('mein-ort-mehr'); zurueck()
+    for m in (r'^Start a challenge$', r'I.m here', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
     tipp(r'^Next$'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); gruss = finde(r'I.ve got something for the road ahead', 4); bild('uebergabe'); print('   Gruß gesehen:', bool(gruss))
     ok('Der Auftaktfilm beginnt von selbst', finde(r'^Pause$', 40) and not finde(r'^Watch film$', 1), texte()); ok('Schließen führt zu Heute', tipp(r'^Close$', 10)); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
@@ -357,7 +366,7 @@ def zuruecksetzen():
     ok('Zurücksetzen bestätigt', tipp(r'^Delete all app data', 8), texte()); time.sleep(2.5); sh(f'kill -9 $(pidof {A})'); time.sleep(2); a = ablage()
     ok('Danach sofort beendet: Android hat keinen Text mehr', not re.search(r'Workout|alcohol|Violin|name="(?:plan|haken|zuletzt)"', a) or re.search(r'name="plan">\[\]<', a) and not re.search(r'Workout|alcohol|Violin', a), a[:500])
     ok('Kein Wecker, keine Nachricht', not wecker() and not nachrichten()); n = sh(f'find /data/data/{A}/cache/film /data/data/{A}/cache/teilen -type f 2>/dev/null'); ok('Keine Filmreste', not n.strip(), n)
-    starten(); ok('Beginnt von vorn', finde(r'Choose a place', 30), texte())
+    starten(); ok('Beginnt von vorn', finde(r'^Set up a challenge$', 45), texte())
 
 
 def geschuetzt():

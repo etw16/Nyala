@@ -8,15 +8,15 @@ def ok(was, b, mehr=''):
     print('OK  ' if b else 'FEHL', was, '' if b else str(mehr)[:600], flush=True)
     if not b: schlecht.append(was)
 def texte():
-    for _ in range(15):
+    for _ in range(20):
         sh('uiautomator dump /sdcard/r.xml'); x = sh('cat /sdcard/r.xml'); t = re.findall(r'(?:text|content-desc)="([^"]+)"', x)
-        if any('Choose a place' in q or 'Before' in q for q in t): return t
+        if any('Set up a challenge' in q or 'Before' in q for q in t): return t
         time.sleep(2)
     return t
 print(adb('install', '-r', 'Nyala-Release-Probe.apk').strip()); adb('logcat', '-c'); sh('settings put global hide_error_dialogs 1')
 i = sh(f'dumpsys package {A}'); print('    ', re.findall(r'versionName=\S+|versionCode=\d+ minSdk=\d+ targetSdk=\d+', i))
 ok('Kennung de.nyala.app, nicht die Test-App', f'Package [{A}]' in i, i[:300])
 ok('Kein Debug-Kennzeichen', not re.search(r'(?:pkgFlags|flags)=\[[^\]]*DEBUGGABLE', i))
-sh(f'am start -W -n {A}/{A}.MainActivity'); time.sleep(8); t = texte(); ok('Startseite steht', any('Choose a place' in q for q in t), t)
+sh(f'am start -W -n {A}/{A}.MainActivity'); time.sleep(8); t = texte(); ok('Startseite steht', any('Set up a challenge' in q for q in t), t)
 l = adb('logcat', '-d'); ok('Kein Absturz', not re.search(r'FATAL EXCEPTION[\s\S]{0,300}' + re.escape(A) + r'\b(?!\.test)', l))
 print(f'{5 - len(schlecht)} OK, {len(schlecht)} FEHL', schlecht); sys.exit(bool(schlecht))

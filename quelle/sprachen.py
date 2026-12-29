@@ -72,7 +72,7 @@ T={
 '>Rückgängig<':('>Undo<', '>Annuler<', '>Deshacer<', '>Annulla<'),
 '<p>Jede Woche ein anderes</p>':('<p>A different one every week</p>', '<p>Une ambiance différente chaque semaine</p>', '<p>Un ambiente distinto cada semana</p>', '<p>Un ambiente diverso ogni settimana</p>'),
 "'Zufall'":("'Random'", "'Au hasard'", "'Al azar'", "'Casuale'"),
-"weltWahl('Wähl dein Ambiente',1,'Weiter')":("weltWahl('Choose your setting',1,'Continue')", "weltWahl('Choisis ton ambiance',1,'Continuer')", "weltWahl('Elige tu ambiente',1,'Continuar')", "weltWahl('Scegli il tuo ambiente',1,'Avanti')"),
+"weltWahl('Wähl dein Ambiente',1,":("weltWahl('Choose your setting',1,", "weltWahl('Choisis ton ambiance',1,", "weltWahl('Elige tu ambiente',1,", "weltWahl('Scegli il tuo ambiente',1,"),
 "weltWahl('Ambiente',0,'Übernehmen')":("weltWahl('Setting',0,'Apply')", "weltWahl('Ambiance',0,'Appliquer')", "weltWahl('Ambiente',0,'Aplicar')", "weltWahl('Ambiente',0,'Applica')"),
 "'Dein Körper'":("'Your body'", "'Ton corps'", "'Tu cuerpo'", "'Il tuo corpo'"),
 '"freiwillig"':('"optional"', '"facultatif"', '"opcional"', '"facoltativo"'),
@@ -158,8 +158,6 @@ T={
 '>Speichern<':('>Save<', '>Enregistrer<', '>Guardar<', '>Salva<'),
 '>Fertig<':('>Done<', '>Terminé<', '>Listo<', '>Fatto<'),
 '>Weiter<':('>Next<', '>Continuer<', '>Continuar<', '>Avanti<'),
-'Gut. Bis gleich.':('Good. See you in a bit.', 'Bien. À tout à l’heure.', 'Bien. Hasta ahora.', 'Bene. A tra poco.'),
-'Leg das Handy weg. In zehn Minuten sieht es oft schon anders aus.':('Put the phone away for a moment. This time is yours.', 'Pose le téléphone. Prends quelques minutes pour toi.', 'Deja el móvil un momento. Tómate ese tiempo para ti.', 'Se ti va, posa il telefono per dieci minuti.'),
 '>Mach ich<':('>I’ll do it<', '>J’y vais<', '>Voy<', '>Lo faccio<'),
 '>Etwas anderes<':('>Something else<', '>Une autre idée<', '>Otra idea<', '>Un’altra idea<'),
 'Deine Challenge':('Your challenge', 'Ton défi', 'Tu reto', 'La tua sfida'),
@@ -286,7 +284,7 @@ T={
 "S.foto?'Trag mindestens einen Wert ein oder nimm ein Foto auf.':'Trag mindestens einen Wert ein.'":("S.foto?'Add at least one entry or take a photo.':'Add at least one entry.'", "S.foto?'Note au moins une mesure ou ajoute une photo.':'Note au moins une mesure.'", "S.foto?'Registra al menos un dato o una foto.':'Registra al menos un dato.'", "S.foto?'Registra almeno un valore o una foto.':'Registra almeno un valore.'"),
 'Bitte einen gültigen Wert eingeben, zum Beispiel ${':('Please enter a valid number, for example ${', 'Saisis un nombre valide, par exemple ${', 'Introduce un valor válido, por ejemplo ${', 'Inserisci un numero valido, per esempio ${'),
 "'Bitte einen gültigen Wert eingeben.'":("'Please enter a valid number.'", "'Saisis un nombre valide.'", "'Introduce un valor válido.'", "'Inserisci un numero valido.'"),
-'<p>Je mehr du in der Woche schaffst, desto heller wird es hier. Montags beginnt es wieder im Dunkeln.</p>':('<p>The more you do in a week, the brighter it gets here. Every Monday starts in the dark again.</p>', '<p>Plus tu avances dans la semaine, plus il fait clair ici. Chaque lundi, on repart dans le noir.</p>', '<p>Cuanto más haces durante la semana, más se ilumina este lugar. Cada lunes se empieza otra vez a oscuras.</p>', '<p>Più cose fai durante la settimana, più questo luogo si illumina. Ogni lunedì si ricomincia al buio.</p>'),
+'<p>Mit deinen Vorhaben wird dein Ort nach und nach heller. Montags beginnt es wieder im Dunkeln.</p>':('<p>With your actions, your place grows brighter little by little. Every Monday starts in the dark again.</p>', '<p>Grâce à tes actions, ton lieu s’éclaire peu à peu. Chaque lundi, on repart dans le noir.</p>', '<p>Con tus propósitos, tu lugar se irá iluminando poco a poco. Cada lunes se empieza otra vez a oscuras.</p>', '<p>Con i tuoi propositi, il tuo luogo si illumina a poco a poco. Ogni lunedì si ricomincia al buio.</p>'),
 '>Möchtest du Fotos oder Messwerte festhalten?<':('>Would you like to keep photos or measurements?<', '>Veux-tu garder des photos ou des mesures ?<', '>¿Quieres registrar fotos o medidas?<', '>Vuoi registrare foto o misure?<'),
 '} (${diff(F.start,e)+1}\\u00a0Tage)`':('} (${diff(F.start,e)+1}\\u00a0days)`', '} (${diff(F.start,e)+1}\\u00a0jours)`', '} (${diff(F.start,e)+1}\\u00a0días)`', '} (${diff(F.start,e)+1}\\u00a0giorni)`'),
 "head('Deine Vorhaben',3)":("head('Your actions',3)", "head('Tes actions',3)", "head('Tus propósitos',3)", "head('I tuoi propositi',3)"),
@@ -667,8 +665,6 @@ T.update({
 '>Inhalt ändern<':('>Change content<', '>Modifier le contenu<', '>Cambiar el contenido<', '>Modifica il contenuto<')})
 
 # 5.5.1: Startanimation im Alltag wieder da
-T.update({
-"n===1?'1 Woche hast du schon geschafft.':`${n} Wochen hast du schon geschafft.`":("n===1?'1 week behind you.':`${n} weeks behind you.`", "n===1?'Déjà 1 semaine à ton rythme.':`Déjà ${n} semaines à ton rythme.`", "n===1?'Ya llevas 1 semana.':`Ya llevas ${n} semanas.`", "n===1?'È già passata 1 settimana.':`Sono già passate ${n} settimane.`")})
 T.update({"'Animation beim Öffnen'":("'Animation on opening'","'Animation à l’ouverture'","'Animación al abrir'","'Animazione all’apertura'")})
 
 # 5.6
@@ -702,3 +698,29 @@ T.update({
 T.update({
 "'Vorheriges Foto'":("'Previous photo'","'Photo précédente'","'Foto anterior'","'Foto precedente'"),
 "'Nächstes Foto'":("'Next photo'","'Photo suivante'","'Foto siguiente'","'Foto successiva'")})
+# 5.10 Nyala kennenlernen und „Mein Ort“, Wortlaut aus dem Auftrag vom 29.12.2026
+T.update({
+"'Es geht um dich.'":("'This is about you.'", "'C’est de toi qu’il s’agit.'", "'Se trata de ti.'", "'Si tratta di te.'"),
+'Nicht darum, besser als andere zu sein. Sondern darum, dir selbst etwas Gutes zu tun.':('Not about being better than anyone else. About doing something good for yourself.', 'Pas pour faire mieux que les autres, mais pour prendre soin de toi.', 'No se trata de ser mejor que nadie, sino de hacer algo bueno por ti.', 'Non per fare meglio degli altri, ma per fare qualcosa di buono per te.'),
+'Kleine Schritte verändern etwas.':('Small steps make a difference.', 'Les petits pas font la différence.', 'Los pequeños pasos marcan la diferencia.', 'I piccoli passi fanno la differenza.'),
+'Du entscheidest, was dir guttut. Mit jedem umgesetzten Vorhaben wird dein Ort ein Stück heller.':('You decide what feels right for you. Each action you take makes your place a little brighter.', 'Tu décides de ce qui te fait du bien. Chaque action accomplie éclaire un peu plus ton lieu.', 'Tú decides qué te hace bien. Con cada propósito que cumples, tu lugar se ilumina un poco más.', 'Decidi tu cosa ti fa bene. Ogni volta che realizzi un proposito, il tuo luogo si illumina un po’ di più.'),
+'Dein Weg gehört dir.':('Your journey is yours.', 'Ton chemin t’appartient.', 'Tu camino te pertenece.', 'Il tuo percorso è tuo.'),
+'Keine Ranglisten. Kein Vergleich. Fotos und Körperwerte sind freiwillig.':('No leaderboards. No comparisons. Photos and body measurements are optional.', 'Pas de classement. Pas de comparaison. Les photos et les mesures corporelles sont facultatives.', 'Sin clasificaciones. Sin comparaciones. Las fotos y las medidas corporales son opcionales.', 'Nessuna classifica. Nessun confronto. Foto e misurazioni corporee sono facoltative.'),
+'<span>Für dein Leben.</span> <span>Nicht für andere.</span>':('<span>For your life.</span> <span>Not for others.</span>', '<span>Pour ta vie.</span> <span>Pas pour les autres.</span>', '<span>Para tu vida.</span> <span>No para los demás.</span>', '<span>Per la tua vita.</span> <span>Non per gli altri.</span>'),
+'Nyala ist für die kurzen Momente da, die dir helfen, außerhalb der App etwas für dich zu verändern.':('Nyala is there for those brief moments that help you make a change for yourself beyond the app.', 'Nyala est là pour ces courts instants qui t’aident à changer quelque chose pour toi, en dehors de l’appli.', 'Nyala está para esos pequeños momentos que te ayudan a cambiar algo por ti, fuera de la app.', 'Nyala è lì per quei brevi momenti che ti aiutano a cambiare qualcosa per te, fuori dall’app.'),
+"['Weiter','Fertig']":("['Next','Done']", "['Suivant','Terminé']", "['Siguiente','Listo']", "['Avanti','Fatto']"),
+'Seite ${k+1} von ${l}':('Page ${k+1} of ${l}', 'Page ${k+1} sur ${l}', 'Página ${k+1} de ${l}', 'Pagina ${k+1} di ${l}'),
+'Nyala kennenlernen':('Get to know Nyala', 'Découvrir Nyala', 'Conoce Nyala', 'Scopri Nyala'),
+"'Challenge einrichten'":("'Set up a challenge'", "'Préparer un défi'", "'Configurar un reto'", "'Imposta una sfida'"),
+'>Erst einmal ankommen<':('>Take a moment<', '>Prendre un moment pour toi<', '>Tómate un momento<', '>Prenditi un momento<'),
+'<h1>Hier ist Platz für dich.</h1><p>Auch ohne einen Plan.</p>':('<h1>There’s room for you here.</h1><p>Even without a plan.</p>', '<h1>Il y a de la place pour toi, ici.</h1><p>Même sans programme.</p>', '<h1>Aquí hay un lugar para ti.</h1><p>Incluso sin un plan.</p>', '<h1>Qui c’è spazio per te.</h1><p>Anche senza un piano.</p>'),
+'>Kurz durchatmen<':('>Take a breather<', '>Souffler un instant<', '>Tomarme un respiro<', '>Prenditi una pausa<'),
+'>Challenge beginnen<':('>Start a challenge<', '>Commencer un défi<', '>Empezar un reto<', '>Inizia una sfida<'),
+'>Zu meinem Ort<':('>Go to my place<', '>Aller dans mon lieu<', '>Ir a mi lugar<', '>Vai al mio luogo<'),
+"'Bisheriger Weg'":("'Your journey so far'", "'Ton chemin jusqu’ici'", "'Tu camino hasta ahora'", "'Il tuo percorso finora'"),
+"zeile('wegv','Verlauf')":("zeile('wegv','History')", "zeile('wegv','Historique')", "zeile('wegv','Historial')", "zeile('wegv','Storico')"),
+"zeile('wegk','Körper')":("zeile('wegk','Body')", "zeile('wegk','Corps')", "zeile('wegk','Cuerpo')", "zeile('wegk','Corpo')"),
+"'Mein Auftaktfilm'":("'My opening film'", "'Mon film de départ'", "'Mi vídeo de inicio'", "'Il mio video d’inizio'"),
+'Kann ich Nyala auch ohne Challenge nutzen?':('Can I use Nyala without a challenge?', 'Puis-je utiliser Nyala sans défi ?', '¿Puedo usar Nyala sin empezar un reto?', 'Posso usare Nyala senza iniziare una sfida?'),
+'Ja. Wähle einen Ort und „Erst einmal ankommen“. Dort kannst du dir eine Auszeit nehmen und die Geschichte deiner Figur lesen – ohne Ziel, Zeitplan oder Verpflichtung. Eine Challenge kannst du jederzeit beginnen.':('Yes. Choose a place and “Take a moment”. You can take a breather and read your character’s story there, without a goal, schedule or commitment. You can start a challenge whenever you’re ready.', 'Oui. Choisis un lieu, puis « Prendre un moment pour toi ». Tu peux y souffler un instant et lire l’histoire de ton personnage, sans objectif, calendrier ni engagement. Tu peux commencer un défi quand tu le souhaites.', 'Sí. Elige un lugar y «Tómate un momento». Allí puedes tomarte un respiro y leer la historia de tu personaje, sin objetivos, plazos ni compromisos. Puedes empezar un reto cuando quieras.', 'Sì. Scegli un luogo e «Prenditi un momento». Lì puoi concederti una pausa e leggere la storia del tuo personaggio, senza obiettivi, scadenze o impegni. Puoi iniziare una sfida quando vuoi.'),
+})

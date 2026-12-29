@@ -16,15 +16,24 @@ lader="""<script src="nativ.js"></script>
 {let l;const L=['de','en','fr','es','it'];try{l=localStorage.getItem('nyala-sprache');}catch(e){}
 if(!L.includes(l))l=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2).toLowerCase()).find(x=>L.includes(x))||'en';
 document.documentElement.lang=l;
-// Erster Start: Logo und Sprachwahl sind schon im ersten Bild, bevor das Programm geladen ist
-let neu=false;try{neu=!JSON.parse(localStorage.getItem('challenge-v1'))?.start;}catch(e){}
-if(neu&&!window.DEMO){const m=document.getElementById('main');m.className='start dunkel1';document.body.classList.add('nurlampe');m.innerHTML='<span class="logo" role="img" aria-label="Nyala"><b>N</b><b>Y</b>__LAMPE__<b>L</b><b>A</b></span><button class="link sprachwahl" lang="'+l+'">'+{de:'Deutsch',en:'English',fr:'Français',es:'Español',it:'Italiano'}[l]+'</button>';m.querySelector('button').onclick=()=>{window.SPRW=1;};document.getElementById('splash')?.remove();}
+// Ohne Animation und ohne Challenge steht gleich die Startseite da
+if(!window.LOGO&&!window.NYDA&&!window.DEMO){document.body.classList.add('nurlampe');document.getElementById('splash')?.remove();const m=document.getElementById('main');m.className='start dunkel1';m.innerHTML=window.LOGOH+'<button class="link sprachwahl" lang="'+l+'">'+{de:'Deutsch',en:'English',fr:'Français',es:'Español',it:'Italiano'}[l]+'</button>';m.querySelector('button').onclick=()=>{window.SPRW=1;};}
 const s=document.createElement('script');s.src='app-'+l+'.js';document.body.append(s);}
 </script>
 </body>
 </html>
 """
-lader=lader.replace('__LAMPE__',re.search(r"const LAMPE='(.*?)';",js).group(1))
+LAMPE=re.search(r"const LAMPE='(.*?)';",js).group(1)
+# Das Logo steht im allerersten Bild, noch bevor das Programm geladen ist
+frueh='''<div id="splash" aria-hidden="true"></div>
+<script>
+{let q=null,start=null,ort=null;try{q=JSON.parse(localStorage.getItem('challenge-v1'));}catch(e){}try{start=sessionStorage.getItem('start');ort=sessionStorage.getItem('ort');}catch(e){}
+let o=null;try{o=localStorage.getItem('challenge-v1-ort');}catch(e){}window.NYDA=!!q?.start||!!o;window.LOGOH='<span class="logo" role="img" aria-label="Nyala"><b>N</b><b>Y</b>__LAMPE__<b>L</b><b>A</b></span>';
+window.LOGO=!window.DEMO&&(ort&&!NYDA||q?.anim!==false&&!start&&!(NYDA&&matchMedia('(prefers-reduced-motion:reduce)').matches));
+if(LOGO){const e=document.getElementById('splash');e.className=NYDA?'kurz':'kurz neutral';e.innerHTML='<div class="halle"></div><div class="buehne">'+LOGOH+'</div>';if(!NYDA)document.body.classList.add('nurlampe');}}
+</script>'''.replace('__LAMPE__',LAMPE)
+assert kopf.count('<div id="splash" aria-hidden="true"></div>')==1
+kopf=kopf.replace('<div id="splash" aria-hidden="true"></div>',frueh)
 open(os.path.join(W,'www/index.html'),'w',encoding='utf8').write(kopf.replace('<meta name="color-scheme"','<!-- Die App darf nichts laden, was nicht in ihr steckt, und nichts hinausschicken -->\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:; media-src \'self\' blob: mediastream:; connect-src \'self\' data: blob:; worker-src \'self\' blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">\n<meta name="color-scheme"',1)+lader)
 js=re.sub(r'(?m)^\s*/\*.*?\*/\s*\n|/\*.*?\*/','',js,flags=re.S)   # Kommentare brauchen die Fassungen nicht
 keys=sorted(T,key=len,reverse=True); rx=re.compile('|'.join(map(re.escape,keys))); fehler=0
