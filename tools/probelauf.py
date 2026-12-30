@@ -160,9 +160,12 @@ def einrichten():
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Frage, dieselbe Challenge', finde(r'gentle reminder of your actions', 25), texte())
     ok('Nein, danke', tipp(r'^No, thanks$')); gruss = finde(r'film is being|^Later$', 6); bild('uebergabe'); print('   Übergabe gesehen:', bool(gruss)); lief = finde(r'^(Pause|Show controls)$', 60); time.sleep(4); bild('film-vollbild'); ok('Der Auftaktfilm beginnt von selbst', lief, texte())
     # Die Bedienung zeigt sich nur auf Berührung und geht nach drei Sekunden wieder weg. Darum beide Tipps in einem Zug
-    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]; x = finde(r'^Close$', 4)
-    if x: sh(f'input tap {m[0] // 2} {m[1] // 2}; sleep 0.6; input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(2)
-    else: zurueck()
+    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
+    for _ in range(5):
+        x = finde(r'^Close$', 2)
+        if not x: break
+        if finde(r'^Watch again$', 0): tipp(r'^Close$', 1)
+        else: sh(f'input tap {m[0] // 2} {m[1] // 2}; sleep 0.6; input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(2)
     ok('Schließen führt zu Heute', finde(r'^Today$', 10), texte()); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
@@ -383,14 +386,15 @@ def schriftWechsel():
 
 def folge():
     """Eine Challenge für später planen, während die alte läuft. Am Starttag gibt es genau ein neues Geschenk und keine zweite Frage"""
-    heim(); uhr('123010002026.00'); starten(); time.sleep(8); neuesHeute()
+    # Nach dem Neustart des Geräts muss adb wieder root sein, sonst lässt sich die Uhr nicht stellen
+    adb('root'); time.sleep(4); adb('wait-for-device'); sh('settings put global auto_time 0'); heim(); uhr('123010002026.00'); starten(); time.sleep(8); neuesHeute()
     tipp(r'^More$'); tipp(r'^Challenge dates'); tipp(r'^Start a new challenge$', 8, rolle=True); time.sleep(1); tipp(r'^Start a new challenge$', 2); print('   zu sehen:', texte())
     tipp(r'^Start\b(?! challenge).*|\d+/\d+/20\d\d|.*[Dd]ate picker.*', 8); time.sleep(2); bild('folge-kalender'); print('   Kalender:', texte())
     if not finde(r'(^|\s)0?4 January 2027', 1): tipp(r'^Next month$', 6)
     ok('Starttag in der Zukunft gewählt', tipp(r'(^|\s)0?4 January 2027', 6) and tipp(r'^(Set|OK)$', 6), texte()); bild('folge')
     ok('Die alte Challenge läuft weiter', finde(r'goes on until', 6), texte()); tipp(r'^Start challenge$', 6); time.sleep(2)
     neuesHeute(); ok('Beim Planen kein Film', not finde(r'^(Later|Pause|Show controls)$', 5), texte())
-    heim(); sh(f'am force-stop {A}'); uhr('010409002027.00'); starten()
+    heim(); sh(f'am force-stop {A}'); uhr('010409002027.00'); ok('Uhr steht auf dem Starttag', sh('date +%F').strip() == '2027-01-04', sh('date')); starten()
     ok('Am Starttag beginnt der neue Auftaktfilm', finde(r'^(Later|Pause|Show controls)$', 60), texte()); bild('folge-geschenk'); ok('Keine zweite Erinnerungsfrage', not finde(r'gentle reminder', 1), texte())
     finde(r'^(Pause|Show controls)$', 60); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(12)
     ok('Nach dem Neustart keine Wiederholung', not finde(r'^(Later|Pause|Show controls)$', 4), texte()); neuesHeute(); ok('Heute zeigt die neue Challenge', finde(r'this week 0 of', 15), texte())
