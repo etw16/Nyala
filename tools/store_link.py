@@ -1,7 +1,7 @@
 # Trägt die Adresse im Play Store ein, nur in die fertigen Dateien der Store-Fassung.  python3 tools/store_link.py ORDNER
 # In der Quelle und in „Nyala Test“ bleibt STORE leer. Ohne Adresse ist „App-Link teilen“ gesperrt und die Store-Zeile fehlt.
 import sys,os
-SPENDE="spende:'https://www.paypal.com/donate?business=nyala%40mail.de&item_name=Nyala&currency_code=EUR&no_recurring=1'"
+SPENDE="spende:'https://www.paypal.com/donate?business=nyala%40mail.de&item_name=Nyala&amount=5.00&currency_code=EUR&no_recurring=1'"
 LINK='https://play.google.com/store/apps/details?id=de.nyala.app'
 for l in ('de','en','fr','es','it'):
     p=os.path.join(sys.argv[1],f'app-{l}.js'); s=open(p,encoding='utf8').read()
