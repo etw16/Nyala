@@ -10,21 +10,22 @@ const M=px=>`700 ${px}px Montserrat,"Noto Sans",sans-serif`,HK=px=>`400 ${px}px 
 /* Rolle: Schrift, Größe, kleinste Größe, Zeilenabstand, Abstand davor, höchstens so viele Zeilen */
 const SCH=(g,n)=>px=>`${g} ${px}px ${n},"Noto Sans",sans-serif`,M8=SCH(800,'Montserrat'),H5=SCH(500,'Hanken'),H6=SCH(600,'Hanken');
 const R={riese:[M,158,98,.98,2,1],zahl:[M,124,90,1.06,18,1],wert:[M,98,75,1.08,34,1],gross:[M,100,75,1.1,14,2],haupt:[M,85,60,1.2,24,3],kopf:[M,72,60,1.18,14,2],text:[HK,62,56,1.2,22,3],klein:[HK,60,54,1.2,14,2],zitat:[M,62,60,1.26,0,5],name:[HK,48,48,1.2,34,2],
-  /* Nur im Auftaktfilm: Der Inhalt des Menschen ist groß, die Einleitung leise. Letzter Wert: Farbe */
-  introHero:[M8,125,94,1.05,0,2],introSub:[H5,68,58,1.23,26,2],chapter:[H5,56,52,1.22,0,2,ZWEIT],goalTime:[H5,60,54,1.2,12,2,ZWEIT],goalHero:[M,96,68,1.12,38,4],action:[H6,82,62,1.16,19,2],actionMore:[HK,53,48,1.22,28,2,ZWEIT],shortQuote:[H5,82,68,1.22,0,5],signature:[HK,53,48,1.22,40,2,ZWEIT]};
+  /* Gemeinsam für Auftakt- und Erinnerungsfilm: Der Inhalt des Menschen ist groß, die Einleitung leise. Letzter Wert: Farbe */
+  introHero:[M8,125,94,1.05,0,2],introSub:[H5,68,58,1.23,26,3],chapter:[H5,56,52,1.22,0,2,ZWEIT],goalTime:[H5,60,54,1.2,12,2,ZWEIT],goalHero:[M,96,68,1.12,38,4],action:[H6,82,62,1.16,19,2],actionMore:[HK,53,48,1.22,28,2,ZWEIT],shortQuote:[H5,82,68,1.22,0,5],signature:[HK,53,48,1.22,40,2,ZWEIT],dataValue:[M,96,75,1.08,34,1],dataLabel:[H6,68,54,1.2,12,2],meta:[HK,53,48,1.22,14,2,ZWEIT]};
 /* Passt ein Text in seiner neuen Rolle nicht, gilt der bisherige Satz, bevor Inhalt wegfällt */
-const VORHER={introHero:'gross',introSub:'kopf',chapter:'kopf',goalTime:'klein',goalHero:'haupt',action:'klein',actionMore:'name',shortQuote:'zitat',signature:'name'},START={introHero:1050,goalHero:1000,action:1010},FREI=860;
+const VORHER={introHero:'gross',introSub:'text',chapter:'kopf',goalTime:'klein',goalHero:'haupt',action:'klein',actionMore:'name',shortQuote:'zitat',signature:'name',dataValue:'wert',dataLabel:'klein',meta:'name'},START={introHero:1050,goalHero:1000,action:1010,dataValue:1010},FREI=860;
 const seg=t=>window.Intl?.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];
 const ctx0=lw(8,8).getContext('2d');
 const breite=(t,f)=>{ctx0.font=f;return ctx0.measureText(t).width;};
 /* Zeilen nur zwischen Wörtern. Ein Wort, das allein zu breit ist, darf an einer Zeichengrenze brechen, aber nur wenn es sein muss */
-let fein=false;
+/* Wörter, die zum nächsten gehören: Artikel, Präpositionen, Bindewörter der fünf Sprachen */
+let fein=false;const KLEB=/(^|[\s«„“"])(für|der|die|das|den|dem|des|ein|eine|einen|im|in|am|an|um|zu|zum|zur|mit|von|und|ohne|the|a|to|of|for|on|my|with|and|la|le|les|un|une|de|à|au|et|mes|c’est|pour|el|los|las|una|en|con|y|mis|por|il|lo|gli|i|di|da|al|e|per|miei|è)$/i;
 function zeilen(t,f,max,hart){if(t.includes('\n')){const l=t.split('\n').map(x=>zeilen(x,f,max,hart));return l.some(x=>!x)?null:l.flat();}const z=[];let a='';t=t.replace(/(\d) (?=\S{1,3}(\s|$))/g,'$1\u00a0');
   for(const w of t.split(' ')){const p=a?a+' '+w:w;if(breite(p,f)<=max){a=p;continue;}if(a)z.push(a);a=w;
     if(breite(w,f)>max){if(!hart)return null;a='';for(const g of seg(w)){if(breite(a+g,f)>max){z.push(a);a='';}a+=g;}}}
   if(a)z.push(a);
   /* Zwei Zeilen werden ausgeglichen, damit kein Wort allein steht */
-  if(z.length===2&&!hart){const l=t.split(' ');let best=null;for(let i=1;i<l.length;i++){const p=l.slice(0,i).join(' '),q=l.slice(i).join(' '),m=Math.max(breite(p,f),breite(q,f)),k=m+(fein&&/(^|\s)[\p{L}’']{1,3}$/u.test(p)?200:0);if(m<=max&&(!best||k<best[0]))best=[k,p,q];}if(best)return best.slice(1);}
+  if(z.length===2&&!hart){const l=t.split(' ');let best=null;for(let i=1;i<l.length;i++){const p=l.slice(0,i).join(' '),q=l.slice(i).join(' '),m=Math.max(breite(p,f),breite(q,f)),k=m+(fein&&KLEB.test(p)?200:0);if(m<=max&&(!best||k<best[0]))best=[k,p,q];}if(best)return best.slice(1);}
   return z;}
 /* Mehr als zwei Zeilen gleichmäßig verteilen, damit am Ende kein Wort allein steht */
 function ruhig(t,f,z){if(z.length<3||t.includes('\n'))return z;let l=0,o=BREIT;while(o-l>4){const m=(l+o)/2,q=zeilen(t,f(1),m,false);if(q&&q.length===z.length)o=m;else l=m;}return zeilen(t,f(1),o,false);}
@@ -38,10 +39,15 @@ function satzFein(t,rolle,ab){const [f,g,k,,,n]=R[rolle],los=ab||g,alle=[];if(ro
   /* Die Dauer bleibt möglichst in einer Zeile. Ein Zitat nutzt höchstens so viele Zeilen wie nötig, zwei sind immer recht */
   const min=alle.at(-1).z.length,wahl=rolle==='introHero'?alle.find(x=>x.z.length===min):rolle==='shortQuote'?alle.find(x=>x.z.length<=Math.max(2,min)):rolle==='goalHero'&&alle.find(x=>x.z.length===1&&x.px>=.88*g)||alle[0];
   return {z:ruhig(t,()=>f(wahl.px),wahl.z),px:wahl.px,rolle};}
-/* Vorhaben einer Szene stehen alle in derselben Größe. Wird es eng, werden sie gemeinsam kleiner */
-function gemeinsam(teile){const v=teile.filter(p=>p.r==='action');if(!v.length)return;const [,g,k,ab,vor]=R.action,hoch=l=>l.reduce((h,x)=>h+x.z.length*x.px*ab+vor,120+(teile.some(p=>p.r==='actionMore')?95:0));
-  for(let px=g;px>=k;px--){const l=v.map(p=>satzNeu(p.t,'action',px));if(l.some(x=>!x||x.px!==px))continue;if(UNTEN-hoch(l)>=FREI||px===k){v.forEach((p,i)=>p.satz=l[i]);return;}}
-  v.forEach(p=>p.r='klein');const px=Math.min(...v.map(p=>satzAlt(p.t,'klein')?.px||54));v.forEach(p=>{const z=zeilen(p.t,HK(px),BREIT,false);p.satz=z&&z.length<=2?{z,px}:satzAlt(p.t,'klein');});}
+/* Zeilenhöhe und Abstand eines gesetzten Teils */
+const regel=(p,s)=>[R[s?.rolle||VORHER[p.r]||p.r],p.vor??R[p.r][4]];
+/* Vorhaben, Zahlen und ihre Bezeichnungen stehen in einer Szene je in derselben Größe. Wird es eng, werden sie gemeinsam kleiner */
+function gemeinsam(teile){const G=new Map(),von=r=>teile.filter(p=>p.r===r),setze=()=>{for(const [r,px] of G)for(const p of von(r))p.satz=satzNeu(p.t,r,px);},
+    hoch=()=>teile.reduce((h,p,i)=>{const s=p.satz||satz(p.t,p.r),[x,vor]=regel(p,s);return h+(i?vor:0)+(s?s.z.length*s.px*x[3]:0);},0);
+  for(const r of ['action','dataValue','dataLabel']){const v=von(r),[,g,k]=R[r];if(!v.length)continue;let px=g;while(px>=k&&!v.every(p=>satzNeu(p.t,r,px)?.px===px))px--;if(px>=k){G.set(r,px);continue;}
+    /* Bisheriger Satz, auch der für alle gleich groß */
+    const a=VORHER[r],q=Math.min(...v.map(p=>satzAlt(p.t,a)?.px||R[a][2]));for(const p of v){const z=zeilen(p.t,R[a][0](q),BREIT,false);p.satz=z&&z.length<=R[a][5]?{z,px:q}:satzAlt(p.t,a);}}
+  setze();while(G.size&&hoch()>UNTEN-FREI&&[...G].some(([r,px])=>px>R[r][2])){for(const [r,px] of G)G.set(r,Math.max(R[r][2],px-1));setze();}}
 function satzAlt(t,rolle){const [f,g,k,,,n]=R[rolle];
   /* Beim Zitat lieber zwei Punkt kleiner als eine Zeile mehr */
   if(rolle==='zitat'){const l=[g,k].map(px=>({z:zeilen(t,f(px),BREIT,false),px})).filter(x=>x.z);return l.length?l.reduce((a,b)=>b.z.length<a.z.length?b:a):null;}
@@ -98,18 +104,23 @@ async function plan(d){
   else for(let i=0;i<n;i++)orte.push(fuege(ort(await bildLaden(d.bilder[i]),d.fokus,O.b),'jpg'));
   await luft();
   /* Ein Textblock wächst von OBEN nach unten. Ist er zu hoch, rückt er nach oben */
-  const block=(teile,von,bis,oben=OBEN,mitte=false)=>{if(auf)gemeinsam(teile);let y=0;const l=[];for(const [i,p] of teile.entries()){const s=p.satz||satz(p.t,p.r),[f,,,ab]=R[s?.rolle||VORHER[p.r]||p.r],vor=R[p.r][4],farbe=R[p.r][6]||(p.r==='name'?ZWEIT:WARM);if(!s){pruef.fehlt=(pruef.fehlt||0)+1;continue;}if(i)y+=p.vor??vor;for(const z of s.z){l.push({z,px:s.px,f:f(s.px),y,farbe,p});y+=s.px*ab;}}
+  const block=(teile,von,bis,oben=OBEN,mitte=false)=>{gemeinsam(teile);let y=0;const l=[];for(const [i,p] of teile.entries()){const s=p.satz||satz(p.t,p.r),[[f,,,ab],vor]=regel(p,s),farbe=R[p.r][6]||(p.r==='name'?ZWEIT:WARM);if(!s){pruef.fehlt=(pruef.fehlt||0)+1;continue;}if(i)y+=vor;
+      /* Der Einstieg steht immer gleich hoch. Ein Name oder eine Überschrift davor rückt darüber */
+      if(p.r==='introHero')oben-=y;for(const z of s.z){l.push({z,px:s.px,f:f(s.px),y,farbe,p});y+=s.px*ab;}}
     const y0=Math.min(oben,UNTEN-y),gr=new Map();for(const q of l){if(!gr.has(q.p))gr.set(q.p,[]);gr.get(q.p).push(q);}
-    for(const [p,z] of gr){const o=z[0].y,hh=z.at(-1).y-o+z.at(-1).px*1.5,c=lw(BREIT+60,hh+20),x=c.getContext('2d');x.textBaseline='alphabetic';x.shadowColor='rgba(5,8,9,.55)';x.shadowBlur=18;let rechts=0;
-      for(const q of z){x.font=q.f;x.fillStyle=q.farbe;x.direction=rtl(q.z)?'rtl':'ltr';x.textAlign='left';x.fillText(q.z,20,10+q.y-o+q.px*.95);rechts=Math.max(rechts,X0+breite(q.z,q.f));}
+    for(const [p,z] of gr){const o=z[0].y,hh=z.at(-1).y-o+z.at(-1).px*1.5,c=lw(BREIT+60,hh+20),x=c.getContext('2d');x.textBaseline='alphabetic';let rechts=0;
+      for(const q of z){x.font=q.f;x.fillStyle=q.farbe;x.direction=rtl(q.z)?'rtl':'ltr';x.textAlign='left';
+        /* Der weiche Schatten. In der Erinnerung wird der Raum hell, dort liegt er dichter */
+        const gy=10+q.y-o+q.px*.95;if(!auf){x.shadowOffsetX=4000;for(const [a,b] of [[.9,34],[.8,20],[.55,12]]){x.shadowColor=`rgba(5,8,9,${a})`;x.shadowBlur=b;x.fillText(q.z,20-4000,gy);}x.shadowOffsetX=0;}
+        x.shadowColor='rgba(5,8,9,.55)';x.shadowBlur=18;x.fillText(q.z,20,gy);rechts=Math.max(rechts,X0+breite(q.z,q.f));}
       pruef.push({t:p.t,x0:X0,x1:rechts,y0:y0+o,y1:y0+z.at(-1).y+z.at(-1).px*1.2,px:z[0].px,rolle:p.r,n:z.length,von:von+(p.ab||0),bis});T.push({b:fuege(c,'png'),x:X0-20,y:y0+o-10,w:c.width,h:c.height,von:von+(p.ab||0),bis});}};
   let t=0;for(const [i,s] of d.szenen.entries()){/* Ein Ziel über vier Zeilen bekommt dieselbe Zugabe wie eine weitere Zeile im Zitat */
-    const mehr=auf&&s.teile.some(p=>p.r==='goalHero'&&satz(p.t,p.r)?.z.length>3)?.9:0,von=t+(i?s.luecke??.45:.65),bis=von+s.dauer+mehr;
+    const mehr=s.teile.some(p=>p.r==='goalHero'&&satz(p.t,p.r)?.z.length>3)?.9:0,von=t+(i?s.luecke??.45:.65),bis=von+s.dauer+mehr;
     if(s.foto){const m=await createImageBitmap(s.foto),w=594,h=792,c=lw(w,h),x=c.getContext('2d'),q=Math.max(w/m.width,h/m.height);x.beginPath();x.roundRect(0,0,w,h,20);x.clip();x.imageSmoothingQuality='high';x.drawImage(m,(w-m.width*q)/2,(h-m.height*q)*.12,m.width*q,m.height*q);m.close?.();
       T.push({b:fuege(c,'png'),x:X0,y:700,w,h,von,bis});block(s.teile,von,bis,1524);}
-    else block(s.teile,von,bis,auf?START[s.teile.map(p=>p.r).find(x=>START[x])]:undefined);t=bis;await luft();}
-  const za=satz(d.zitat,'zitat')||{z:[d.zitat],px:60},zl=auf&&satz(d.zitat,'shortQuote')||za,zv=t+Z[0],zd=Z[1]+Math.max(0,za.z.length-2,zl.z.length-2)*.9,zb=zv+zd;
-  if(auf)block([{t:d.zitat,r:'shortQuote',satz:zl},{t:d.figur,r:'signature',ab:.65}],zv,zb,1008-(zl.z.length-2)*zl.px*1.22);else block([{t:d.zitat,r:'zitat',satz:zl},{t:d.figur,r:'name',ab:.65}],zv,zb,1000-(zl.z.length-2)*78+8);
+    else block(s.teile,von,bis,START[s.teile.map(p=>p.r).find(x=>START[x])]);t=bis;await luft();}
+  const za=satz(d.zitat,'zitat')||{z:[d.zitat],px:60},zl=satz(d.zitat,'shortQuote')||za,zv=t+Z[0],zd=Z[1]+Math.max(0,za.z.length-2,zl.z.length-2)*.9,zb=zv+zd;
+  block([{t:d.zitat,r:'shortQuote',satz:zl},{t:d.figur,r:'signature',ab:.65}],zv,zb,1008-(zl.z.length-2)*78);
   const los=zb-.15,ende=los+Z[2],raum=auf?O.a:O.e,L=auf?await fest(d.ort,'logo',logo):logo(),lf=auf?await fest(d.ort,'licht',()=>faecher(1)):faecher(1),worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(lf,'png');
   /* Der Claim: beide Zeilen gleich groß. Passt eine Sprache nicht, werden beide gleich kleiner */
   let cp=78;while(Math.max(...d.claim.map(c=>breite(c,M(cp))))>864)cp-=2;

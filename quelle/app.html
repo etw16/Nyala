@@ -1918,29 +1918,29 @@ const filmDauer=r=>{const t=diff(r.start,r.end)+1,n=info(r).wn;return t<7?(t===1
 const passt=(t,rolle)=>!!t&&Film.malbar(t)&&!!Film.satz(t,rolle);
 /* Zum Teilen: bekommt nur Dauer und Art, sonst nichts. Eigene Angaben können hier nicht hineingeraten */
 const filmNeutral=(auftakt,D)=>auftakt?[{dauer:3.15,teile:[{t:D+'.',r:'introHero'},{t:'Für mich.',r:'introSub',ab:.5}]},{dauer:3.55,luecke:.3,teile:[{t:'Wofür ich losgehe.',r:'chapter'},{t:'Für das, was mir wichtig ist.',r:'goalHero',ab:.4}]},{dauer:4.4,luecke:.35,teile:[{t:'Schritt für Schritt.',r:'goalHero'},{t:'In meinem eigenen Tempo.',r:'introSub',ab:.6}]}]
-  :[{dauer:4.55,teile:[{t:'Meine Zeit gehört mir.',r:'kopf'},{t:`${D} mit Nyala.`,r:'klein',ab:.6}]},{dauer:5,luecke:.7,teile:[{t:'Ich öffne Nyala,\num loszugehen.',r:'haupt'}]},{dauer:5.3,luecke:1.2,teile:[{t:'Nicht, um zu bleiben.',r:'kopf'}]}];
+  :[{dauer:4.55,teile:[{t:'Meine Zeit gehört mir.',r:'goalHero'},{t:`${D} mit Nyala.`,r:'introSub',ab:.6}]},{dauer:5,luecke:.7,teile:[{t:'Ich öffne Nyala,\num loszugehen.',r:'goalHero'}]},{dauer:5.3,luecke:1.2,teile:[{t:'Nicht, um zu bleiben.',r:'goalHero'}]}];
 /* Das Ziel: Überschrift, „In 12 Wochen …“ und der eigene Text. In der Erinnerung ist es der Blick zurück auf das, was man sich am Anfang vorgenommen hat, nie die Behauptung, es sei erreicht */
 function filmZiel(f,titel){const w=f.r.wofuer,t=typeof w==='number'?WOZU[w]||'':filmText(w?.e);if(!t)return null;
-  const A=f.auftakt,H=A?'goalHero':'haupt',K=A?'goalTime':'klein';if(!passt(t,H)){f.hin='Dein vollständiges Ziel bleibt in Nyala.';return 0;}
-  const n=info(f.r).wn,a=zielForm(f.r),z={t,r:H,ab:a==='satz'||a==='zeit'?.3:.6};
-  return {was:'ziel',dauer:5.3,luecke:.4,teile:[{t:titel,r:A?'chapter':'klein'},...(a==='satz'?[z,{t:inWo(n)+'.',r:K,vor:18,ab:.8}]:a==='zeit'?[z]:[{t:inWo(n)+' …',r:K,...(A?{}:{vor:4}),ab:.2},z])]};}
+  if(!passt(t,'goalHero')){f.hin='Dein vollständiges Ziel bleibt in Nyala.';return 0;}
+  const n=info(f.r).wn,a=zielForm(f.r),z={t,r:'goalHero',ab:a==='satz'||a==='zeit'?.3:.6};
+  return {was:'ziel',dauer:5.3,luecke:.4,teile:[{t:titel,r:'chapter'},...(a==='satz'?[z,{t:inWo(n)+'.',r:'goalTime',vor:18,ab:.8}]:a==='zeit'?[z]:[{t:inWo(n)+' …',r:'goalTime',ab:.2},z])]};}
 const nochN=n=>n===1?'+ 1 weiteres Vorhaben':`+ ${n} weitere Vorhaben`;
 function filmEigen(f){const D=filmDauer(f.r),l=[],nichtAlles='Für den Film wurde nicht alles übernommen.';
   if(f.auftakt){l.push({dauer:3.15,teile:[{t:D+'.',r:'introHero'},{t:'Für mich.',r:'introSub',ab:.5}]});
     if(f.an.has('ziel')){const z=filmZiel(f,'Mein Ziel.');if(z)l.push({...z,dauer:4.1,luecke:.3});else if(z===0)l.push({dauer:3.55,luecke:.3,teile:[{t:'Mein Ziel.',r:'chapter'},{t:'Mein Ziel bleibt bei mir.',r:'goalHero',ab:.4}]});}
     if(f.an.has('vorh')){const g=f.goals.map(x=>filmText(gn(x))).filter(Boolean),p=g.filter(t=>passt(t,'action')),z=g.length<=3&&p.length===g.length?p:p.slice(0,2);
       if(z.length)l.push({was:'vorh',dauer:4.4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'chapter'},...z.map((t,i)=>({t,r:'action',ab:.35*(i+1)})),...(g.length>z.length?[{t:nochN(g.length-z.length),r:'actionMore',ab:.35*(z.length+1)}]:[])]});
-      else if(g.length){l.push({dauer:4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'chapter'},{t:String(g.length),r:'riese',vor:19,ab:.4}]});f.hin??=nichtAlles;}}
+      else if(g.length){l.push({dauer:4,luecke:.35,teile:[{t:'Meine Vorhaben.',r:'chapter'},{t:String(g.length),r:'introHero',vor:19,ab:.4}]});f.hin??=nichtAlles;}}
     return l.length>1?l:filmNeutral(true,D);}
   const B=bilanz(f.r),nam=f.an.has('name')?ruf():'';
-  l.push({was:nam&&passt(nam,'name')?'name':'',dauer:5,teile:[...(nam&&passt(nam,'name')?[{t:`Für ${nam}`,r:'name'}]:[]),{t:D+'.',r:'gross',vor:6},{t:'Das, was zählt,\npassiert nicht in der App.',r:'text',ab:.6}]});if(nam&&!passt(nam,'name'))f.hin??=nichtAlles;
-  l.push({was:B.gez?'weg':'',dauer:4.8,luecke:.35,teile:!B.gez?[{t:'Deine Zeit.',r:'gross'},...(nurRuhe(B)?[]:[{t:ohneHaken(B),r:'klein',ab:.4}])]:B.voll?[{t:B.voll===1?'1 Woche':`${B.voll} Wochen`,r:'zahl'},{t:'ganz hell.',r:'klein',ab:.4}]:[{t:'Dein Weg.',r:'gross'},{t:B.et===1?'1 Lichtstufe erreicht.':`${B.et} Lichtstufen erreicht.`,r:'klein',ab:.4}]});
+  l.push({was:nam&&passt(nam,'meta')?'name':'',dauer:5,teile:[...(nam&&passt(nam,'meta')?[{t:`Für ${nam}`,r:'meta'}]:[]),{t:D+'.',r:'introHero',vor:6},{t:'Das, was zählt,\npassiert nicht in der App.',r:'introSub',ab:.6}]});if(nam&&!passt(nam,'meta'))f.hin??=nichtAlles;
+  l.push({was:B.gez?'weg':'',dauer:4.8,luecke:.35,teile:!B.gez?[{t:'Deine Zeit.',r:'introHero'},...(nurRuhe(B)?[]:[{t:ohneHaken(B),r:'introSub',ab:.4}])]:B.voll?[{t:B.voll===1?'1 Woche':`${B.voll} Wochen`,r:'introHero'},{t:'ganz hell.',r:'introSub',ab:.4}]:[{t:'Dein Weg.',r:'introHero'},{t:B.et===1?'1 Lichtstufe erreicht.':`${B.et} Lichtstufen erreicht.`,r:'introSub',ab:.4}]});
   /* Reihenfolge wie in der App, nie nach Leistung. Zählt das Vorhaben nur bis zum Wochenplan, steht das dabei */
-  if(f.an.has('vorh')&&B.gez&&B.ziele.length){const nm=q=>{const t=filmText(gn(q.g)),a=q.g.ab&&B.ziele.filter(x=>gn(x.g)===gn(q.g)).length>1?abT(q.g.ab,1):'';return t&&a?`${t}, ${filmText(a)}`:t;},da=B.ziele.filter(q=>q.n>0),p=da.filter(q=>passt(nm(q),'klein')),z=B.ziele.length<=3&&p.length===B.ziele.length?p:p.slice(0,2),rest=B.ziele.length-z.length;
-    if(z.length)l.push({was:'vorh',dauer:5.6,luecke:.4,teile:[...(z.some(q=>q.t>q.n)?[{t:'Angerechnete Tage.',r:'name'}]:[]),...z.flatMap((q,i)=>[{t:q.n===1?'1 Tag':`${q.n} Tage`,r:'wert',ab:.7*i},{t:nm(q),r:'klein',ab:.7*i}]),...(rest?[{t:nochN(rest),r:'name',ab:.7*z.length}]:[])]});
-    else{l.push({dauer:4.4,luecke:.4,teile:[{t:'Deine Vorhaben.',r:'kopf'},{t:String(B.ziele.length),r:'riese',ab:.4}]});f.hin??=nichtAlles;}}
-  if(f.an.has('werte')){const k=[B.gw,...B.koerper.filter(x=>x!==B.gw)].filter(Boolean),z=k.slice(0,2);if(z.length)l.push({was:'werte',dauer:4.6,luecke:.4,teile:z.flatMap((x,i)=>[{t:`${num(x.z)} ${x.m.unit}`,r:'wert',ab:.7*i},{t:x.m.name,r:'klein',ab:.7*i},{t:x.sch?`Durchschnitt aus sieben Tagen bis ${dJahr(x.bis)}`:dJahr(x.bis),r:'name',vor:4,ab:.7*i}])});}
-  if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({was:'fotos',dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'name'}]});
+  if(f.an.has('vorh')&&B.gez&&B.ziele.length){const nm=q=>{const t=filmText(gn(q.g)),a=q.g.ab&&B.ziele.filter(x=>gn(x.g)===gn(q.g)).length>1?abT(q.g.ab,1):'';return t&&a?`${t}, ${filmText(a)}`:t;},da=B.ziele.filter(q=>q.n>0),p=da.filter(q=>passt(nm(q),'dataLabel')),z=B.ziele.length<=3&&p.length===B.ziele.length?p:p.slice(0,2),rest=B.ziele.length-z.length;
+    if(z.length)l.push({was:'vorh',dauer:5.6,luecke:.4,teile:[...(z.some(q=>q.t>q.n)?[{t:'Angerechnete Tage.',r:'meta'}]:[]),...z.flatMap((q,i)=>[{t:q.n===1?'1 Tag':`${q.n} Tage`,r:'dataValue',ab:.7*i},{t:nm(q),r:'dataLabel',ab:.7*i}]),...(rest?[{t:nochN(rest),r:'actionMore',ab:.7*z.length}]:[])]});
+    else{l.push({dauer:4.4,luecke:.4,teile:[{t:'Deine Vorhaben.',r:'chapter'},{t:String(B.ziele.length),r:'introHero',vor:19,ab:.4}]});f.hin??=nichtAlles;}}
+  if(f.an.has('werte')){const k=[B.gw,...B.koerper.filter(x=>x!==B.gw)].filter(Boolean),z=k.slice(0,2);if(z.length)l.push({was:'werte',dauer:4.6,luecke:.4,teile:z.flatMap((x,i)=>[{t:`${num(x.z)} ${x.m.unit}`,r:'dataValue',ab:.7*i},{t:x.m.name,r:'dataLabel',ab:.7*i},{t:x.sch?`Durchschnitt aus sieben Tagen bis ${dJahr(x.bis)}`:dJahr(x.bis),r:'meta',vor:8,ab:.7*i}])});}
+  if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({was:'fotos',dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'meta'}]});
   if(f.an.has('ziel')){const z=filmZiel(f,'Dein Ziel am Anfang.');if(z)l.push(z);}
   return l;}
 const filmDaten=f=>{const T=Theme.get(f.ort),g=FIG[T.id];return {art:f.auftakt?'auftakt':f.modus==='teil'?'teilen':'erinnerung',ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,szenen:f.modus==='teil'?filmNeutral(f.auftakt,filmDauer(f.r)):filmEigen(f),zitat:g.z,figur:ohneShy(g.n),claim:['Für dein Leben.','Nicht für andere.']};};

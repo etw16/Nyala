@@ -259,7 +259,11 @@ try:
         js("[...document.querySelectorAll('.day:not(:disabled)')].at(-1).click();1"); time.sleep(1.2); g = js("(()=>{const r=document.querySelector('.zgriff').getBoundingClientRect(),d=document.querySelector('#dlg');return [r.top,d.offsetHeight,innerHeight]})()"); y0 = int((g[0] + 14) * f) + oben
         sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.12*f)} 700'); time.sleep(1); ok('Blatt: kurz gezogen bleibt offen', js(offen), g)
         sh(f'input swipe {W//2} {y0} {W//2} {int(y0+g[1]*.7*f)} 350'); time.sleep(1.2); ok('Blatt: weggezogen ist zu', not js(offen) and js(reiter).startswith('verlauf'), g)
-        aktion('view', 'heute'); time.sleep(1.5); x = zug(False, .5); lass(x, .5); time.sleep(1); ok('Heute: Android legt Nyala in den Hintergrund', not vorn())
+        aktion('view', 'heute'); time.sleep(1.5); x = zug(False, .5); lass(x, .5)
+        for _ in range(12):
+            time.sleep(1)
+            if not vorn(): break
+        ok('Heute: Android legt Nyala in den Hintergrund', not vorn())
         # Drei Tasten: Android hat keine Randgeste, das Wischen übernimmt Nyala auf den Unterseiten selbst
         sh(f'am force-stop {A}'); time.sleep(1); anlauf()
         ok('Nyala weiß, dass es vorn ist', js('document.hasFocus()') is True)
