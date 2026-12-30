@@ -146,15 +146,15 @@ def einrichten():
     # Erster Start: Name, dann ohne Zutun fünf Seiten Einführung, dann die Ortsauswahl
     ok('Erster Start: Die Einführung beginnt von selbst', finde(r'This is about you', 40) and finde(r'^Skip introduction$', 4) and not finde(r'^Set up a challenge$', 0), texte()); bild('tour-1')
     tipp(r'^Next$'); time.sleep(1); bild('tour-2'); sh(f'am force-stop {A}'); starten(); ok('Beendet mitten in der Einführung: geht an derselben Stelle weiter', finde(r'Small steps', 30), texte())
-    tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Vierte Seite: die Haltung', finde(r'An app that lets you go', 8), texte()); time.sleep(1); bild('tour-haltung'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose your place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-5')
-    tipp(r'^Choose your place$'); ok('Ortsauswahl', finde(r'^Choose your setting$', 10) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and not finde(r'^Get to know Nyala$', 0), texte()); time.sleep(1); bild('ortsauswahl')
-    zurueck(); ok('Zurück: letzte Seite der Einführung', finde(r'Not for others', 8), texte()); tipp(r'^Choose your place$'); finde(r'^Set up a challenge$', 8)
+    tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Vierte Seite: die Haltung', finde(r'An app that lets you go', 8), texte()); time.sleep(1); bild('tour-haltung'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose a place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-5')
+    tipp(r'^Choose a place$'); ok('Ortsauswahl', finde(r'^Choose your place$', 10) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and not finde(r'^Get to know Nyala$', 0), texte()); time.sleep(1); bild('ortsauswahl')
+    zurueck(); ok('Zurück: letzte Seite der Einführung', finde(r'Not for others', 8), texte()); tipp(r'^Choose a place$'); finde(r'^Set up a challenge$', 8)
     sh(f'am force-stop {A}'); starten(); time.sleep(4); ok('Nächster Start: keine zweite Einführung, keine alte Startseite', finde(r'^Set up a challenge$', 25) and not finde(r'This is about you|^Choose a place$', 0), texte())
     tipp(r'^Take a moment$'); ok('Mein Ort', finde(r'room for you here', 12) and finde(r'^Take a breather$', 4) and not finde(r'^History$', 1), texte()); time.sleep(1); bild('mein-ort')
     tipp(r'^Take a breather$'); ok('Auszeit: ein Tipp, dann zurück', tipp(r'^I.ll do it$', 10) and finde(r'room for you here', 8), texte())
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach dem Neustart weiter Mein Ort', finde(r'room for you here', 25), texte())
     tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^About Nyala', 6) and finde(r'^Support Nyala$', 2) and not finde(r'^Goal and actions|^Get to know Nyala$|^Help', 1), texte()); bild('mein-ort-mehr'); zurueck()
-    for m in (r'^Start a challenge$', r'I.m here', r'^Next$'): tipp(m, 15)
+    for m in (r'^Start a challenge$', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
     tipp(r'^Next$'); time.sleep(1); bild('ziel'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); ok('Die Figur fragt nach der Erinnerung', finde(r'gentle reminder of your actions', 15), texte()); bild('erinnerungsfrage')
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Frage, dieselbe Challenge', finde(r'gentle reminder of your actions', 25), texte())
@@ -182,7 +182,7 @@ def zurueckTaste():
 
 
 def erinnerungen():
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day'); tipp(r'^In the evening')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Adjust reminders'); tipp(r'^In the evening')
     ok('Android fragt nach der Erlaubnis', finde(r'Allow .*send you notifications', 10), texte()); bild('erlaubnis')
     tipp(r'^Allow$'); time.sleep(2); bild('erinnerungen'); zurueck(); zurueck(); time.sleep(2)
     ok('Wecker ist gestellt', wecker(), sh('dumpsys alarm | grep -i nyala | head -5'))
@@ -233,7 +233,7 @@ def messtag():
 
 
 def kamera():
-    neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Messwerte einstellen ist erreichbar', tipp(r'^Choose (photos and )?measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
+    neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Fotos und Messwerte ist erreichbar', tipp(r'^Photos and measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
     tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
     ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Photo', 8), texte()); bild('messtag')
     tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12, pause=2), texte())
@@ -357,7 +357,7 @@ def neustart():
 
 def verweigert():
     neuesHeute(); heim(); sh(f'pm revoke {A} android.permission.POST_NOTIFICATIONS'); time.sleep(1); starten(); time.sleep(3)
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day'); tipp(r'^In the evening'); tipp(r'^In the evening')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Adjust reminders'); tipp(r'^In the evening'); tipp(r'^In the evening')
     ok('Ablehnen möglich', tipp(r'^Don.t allow$', 10), texte()); time.sleep(1); bild('verweigert')
     ok('Hinweis statt stillem Einschalten', finde(r'turned off|switched off|not allowed|off for', 6), texte())
 
@@ -381,11 +381,26 @@ def schriftWechsel():
     starten(); ok('Nach dem Wechsel der Schriftgröße steht alles noch da', finde(r'Workout.*this week', 25), texte())
 
 
+def folge():
+    """Eine Challenge für später planen, während die alte läuft. Am Starttag gibt es genau ein neues Geschenk und keine zweite Frage"""
+    heim(); uhr('123010002026.00'); starten(); time.sleep(8); neuesHeute()
+    tipp(r'^More$'); tipp(r'^Challenge dates'); tipp(r'^Start a new challenge$', 8, rolle=True); time.sleep(1); tipp(r'^Start a new challenge$', 2); print('   zu sehen:', texte())
+    tipp(r'^Start\b(?! challenge).*|\d+/\d+/20\d\d|.*[Dd]ate picker.*', 8); time.sleep(2); bild('folge-kalender'); print('   Kalender:', texte())
+    if not finde(r'^0?4 January 2027', 1): tipp(r'^Next month$', 6)
+    ok('Starttag in der Zukunft gewählt', tipp(r'^0?4 January 2027', 6) and tipp(r'^(Set|OK)$', 6), texte()); bild('folge')
+    ok('Die alte Challenge läuft weiter', finde(r'goes on until', 6), texte()); tipp(r'^Start challenge$', 6); time.sleep(2)
+    neuesHeute(); ok('Beim Planen kein Film', not finde(r'^(Later|Pause|Show controls)$', 5), texte())
+    heim(); sh(f'am force-stop {A}'); uhr('010409002027.00'); starten()
+    ok('Am Starttag beginnt der neue Auftaktfilm', finde(r'^(Later|Pause|Show controls)$', 60), texte()); bild('folge-geschenk'); ok('Keine zweite Erinnerungsfrage', not finde(r'gentle reminder', 1), texte())
+    finde(r'^(Pause|Show controls)$', 60); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(12)
+    ok('Nach dem Neustart keine Wiederholung', not finde(r'^(Later|Pause|Show controls)$', 4), texte()); neuesHeute(); ok('Heute zeigt die neue Challenge', finde(r'this week 0 of', 15), texte())
+
+
 def zuruecksetzen():
     ablage = lambda: sh(f'cat /data/data/{A}/shared_prefs/nyala.xml')
     # Nach dem Neustart des Geräts braucht der Test wieder seine Rechte, sonst liest er nichts und alles sähe leer aus
     adb('root'); time.sleep(4); adb('wait-for-device'); heim(); sh(f'pm grant {A} android.permission.POST_NOTIFICATIONS'); starten(); neuesHeute()
-    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Evenings and measurement day')
+    tipp(r'^More$'); tipp(r'^Settings'); tipp(r'^Adjust reminders')
     for _ in range(3):
         if wecker(): break
         tipp(r'^In the evening'); time.sleep(4)
@@ -420,6 +435,7 @@ for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zur
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
 teil('Verweigerte Erlaubnis', verweigert)
+teil('Folge-Challenge', folge)
 teil('Zurücksetzen', zuruecksetzen)
 log += adb('logcat', '-d', t=120)
 open(f'{O}/protokoll.txt', 'w').write(log)
