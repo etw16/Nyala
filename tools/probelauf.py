@@ -197,7 +197,7 @@ def erinnerungen():
         if n: break
         time.sleep(8)
     ok('Erinnerung kommt bei beendeter App', n, (sh('date'), wecker()))
-    if not n: return
+    if not n: starten(); time.sleep(3); return
     ok('Zwei Knöpfe zum Abhaken', 'Workout' in n[0] and 'No alcohol' in n[0], n[0][:900])
     ok('Auf dem Sperrbildschirm ohne Namen', re.search(r'vis=PRIVATE', n[0]) and 'publicVersion' in n[0], n[0][:900])
     sh('cmd statusbar expand-notifications'); time.sleep(3); bild('nachricht')

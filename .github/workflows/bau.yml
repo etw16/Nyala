@@ -102,8 +102,8 @@ jobs:
           zaehl(){ for l in de en fr es it; do unzip -p "$1" "$2/app-$l.js"; echo; done | grep -c "const STORE='https://play.google.com/store/apps/details?id=" || true; }
           a=$(zaehl ../Nyala.aab base/assets/public); t=$(zaehl ../Nyala-Test.apk assets/public)
           echo "Store-Adresse: $a von 5 in der Store-Datei, $t von 5 in der Test-App"; test "$a" = 5 && test "$t" = 0
-          # Kein Zahlungslink in der Store-Datei
-          p=$(for l in de en fr es it; do unzip -p ../Nyala.aab base/assets/public/app-$l.js; echo; done | grep -cE "paypal\.(me|com)/" || true); echo "Zahlungslink: $p von 5 in der Store-Datei"; test "$p" = 0
+          # Der Zahlungslink steht auf Wunsch von Maximilian auch in der Store-Datei
+          p=$(for l in de en fr es it; do unzip -p ../Nyala.aab base/assets/public/app-$l.js; echo; done | grep -cE "paypal\.(me|com)/" || true); echo "Zahlungslink: $p von 5 in der Store-Datei"; test "$p" = 5
           sha256sum ../Nyala.aab
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.store }}

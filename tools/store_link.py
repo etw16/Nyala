@@ -6,7 +6,7 @@ LINK='https://play.google.com/store/apps/details?id=de.nyala.app'
 for l in ('de','en','fr','es','it'):
     p=os.path.join(sys.argv[1],f'app-{l}.js'); s=open(p,encoding='utf8').read()
     if s.count("const STORE='';")!=1: sys.exit(f'{p}: Stelle für die Store-Adresse nicht genau einmal gefunden')
-    # Bis Google zustimmt, hat die Store-Fassung keinen Zahlungslink. Mit leerer Adresse fehlen „Nyala unterstützen“, der Hinweis und der PayPal-Absatz
+    # Maximilian hat am 30.12.2026 entschieden: Der PayPal-Link gehört auch in die Store-Fassung. Rückweg: SPENDE durch "spende:''" ersetzen
     if s.count(SPENDE)!=1: sys.exit(f'{p}: Stelle für den Zahlungslink nicht genau einmal gefunden')
-    open(p,'w',encoding='utf8').write(s.replace("const STORE='';",f"const STORE='{LINK}';").replace(SPENDE,"spende:''"))
-print('Store-Adresse in fünf Sprachen eingetragen, Zahlungslink entfernt')
+    open(p,'w',encoding='utf8').write(s.replace("const STORE='';",f"const STORE='{LINK}';"))
+print('Store-Adresse in fünf Sprachen eingetragen, Zahlungslink geprüft')
