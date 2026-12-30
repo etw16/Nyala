@@ -872,3 +872,6 @@ T.update({
 '>Fotos und Messwerte<':('>Photos and measurements<', '>Photos et mesures<', '>Fotos y medidas<', '>Foto e misure<'),
 "'erinnern','Erinnerungen anpassen'":("'erinnern','Adjust reminders'", "'erinnern','Modifier les rappels'", "'erinnern','Ajustar recordatorios'", "'erinnern','Modifica promemoria'"),
 })
+# ---------- Meisterstück
+T.pop('<h1>Hier ist Platz für dich.</h1><p>Fotos und Messwerte sind freiwillig. Wenn du sie irgendwann möchtest, findest du sie hier.</p>',None)
+T['<h1>Hier ist Platz für dich.</h1><p>Deine Fotos und Messwerte sind nur für dich. Du entscheidest, ob du sie festhältst.</p>']=('<h1>There’s room for you here.</h1><p>Your photos and measurements are just for you. You decide whether to record them.</p>', '<h1>Ici, il y a de la place pour toi.</h1><p>Tes photos et tes mesures n’appartiennent qu’à toi. C’est toi qui décides de les enregistrer.</p>', '<h1>Aquí hay sitio para ti.</h1><p>Tus fotos y medidas son solo para ti. Tú decides si quieres registrarlas.</p>', '<h1>Qui c’è spazio per te.</h1><p>Le tue foto e le tue misurazioni sono solo per te. Sei tu a decidere se registrarle.</p>')
