@@ -80,7 +80,7 @@ for l in sys.argv[1].split(','):
                 try:
                     js(lade(l, s, m)); time.sleep(3); bis(FERTIG); js('NATIVE.geheim?NATIVE.geheim(false).then(()=>1):1'); time.sleep(1)
                     for x in t: js(x); time.sleep(1.5)
-                    bis(f); js(BILDER); time.sleep(1.5); js('NATIVE.geheim?NATIVE.geheim(false).then(()=>1):1'); time.sleep(.6); break
+                    bis(f); js("document.documentElement.style.setProperty('--st','0px');dispatchEvent(new Event('resize'));1"); js(BILDER); time.sleep(1.5); js('NATIVE.geheim?NATIVE.geheim(false).then(()=>1):1'); time.sleep(.6); break
                 except Exception:
                     if versuch == 2: raise
                     print('   noch einmal', l, n)
@@ -93,7 +93,7 @@ for l in sys.argv[1].split(','):
                 # Auf „Heute“ wechseln sich Woche und Figur ab. Aufgenommen wird kurz nach dem Wechsel zur Woche
                 if n == '01-heute': bis("!!document.querySelector('.platz.figur')", 30); bis("!document.querySelector('.platz.figur')", 30); time.sleep(1.4)
                 i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p'))).convert('RGB').crop(F)
-                streifen = len(i.crop((0, 0, 1080, 40)).getcolors(99999) or [0] * 99999) < 3
+                streifen = len(i.crop((0, 0, 1080, 40)).getcolors(99999) or [0] * 99999) < 3 and n != '05-koerper'   # „Körper“ hat selbst eine ruhige dunkle Kopfzeile
                 if not fremd() and not streifen: sauber = True; break
             i.save(f'{z}/{n}.png', optimize=True); gut = sauber and i.size == (1080, 1920) and not r and js("document.documentElement.lang") == l
             print('OK  ' if gut else 'FEHL', l, n, i.size, r, '' if sauber else 'fremde Meldung oder leerer Streifen im Bild', flush=True)
