@@ -144,13 +144,13 @@ def einrichten():
     if int(sh('getprop ro.build.version.sdk') or 0) < 33 and finde(r'System WebView', 8):
         ok('Zu altes WebView: Die App sagt, was zu tun ist', True); print(f'{gut} OK, 0 FEHL'); os._exit(0)
     # Erster Start: Name, dann ohne Zutun fünf Seiten Einführung, dann die Ortsauswahl
-    ok('Erster Start: Die Einführung beginnt von selbst', finde(r'This is about you', 40) and finde(r'^Skip introduction$', 4) and not finde(r'^Set up a challenge$', 0), texte()); bild('tour-1')
+    ok('Erster Start: Die Einführung beginnt von selbst', finde(r'This is about you', 40) and not finde(r'^Skip introduction$', 1) and not finde(r'^Set up a challenge$', 0), texte()); bild('tour-1')
     tipp(r'^Next$'); time.sleep(1); bild('tour-2'); sh(f'am force-stop {A}'); starten(); ok('Beendet mitten in der Einführung: geht an derselben Stelle weiter', finde(r'Small steps', 30), texte())
     tipp(r'^Next$'); time.sleep(1); bild('tour-3'); tipp(r'^Next$'); ok('Vierte Seite: die Haltung', finde(r'An app that lets you go', 8), texte()); time.sleep(1); bild('tour-haltung'); tipp(r'^Next$'); ok('Letzte Seite führt zum Ort', finde(r'^Choose a place$', 8) and finde(r'Not for others', 5), texte()); bild('tour-5')
     tipp(r'^Choose a place$'); ok('Ortsauswahl', finde(r'^Choose your place$', 10) and finde(r'^Set up a challenge$', 8) and finde(r'^Take a moment$', 4) and not finde(r'^Get to know Nyala$', 0), texte()); time.sleep(1); bild('ortsauswahl')
     zurueck(); ok('Zurück: letzte Seite der Einführung', finde(r'Not for others', 8), texte()); tipp(r'^Choose a place$'); finde(r'^Set up a challenge$', 8)
     sh(f'am force-stop {A}'); starten(); time.sleep(4); ok('Nächster Start: keine zweite Einführung, keine alte Startseite', finde(r'^Set up a challenge$', 25) and not finde(r'This is about you|^Choose a place$', 0), texte())
-    tipp(r'^Take a moment$'); ok('Mein Ort', finde(r'room for you here', 12) and finde(r'^Take a breather$', 4) and not finde(r'^History$', 1), texte()); time.sleep(1); bild('mein-ort')
+    tipp(r'^Take a moment$'); ok('Mein Ort', finde(r'room for you here', 12) and finde(r'^Take a breather$', 4) and finde(r'^Body$', 3) and not finde(r'^History$', 1), texte()); time.sleep(1); bild('mein-ort')
     tipp(r'^Take a breather$'); ok('Auszeit: ein Tipp, dann zurück', tipp(r'^I.ll do it$', 10) and finde(r'room for you here', 8), texte())
     sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach dem Neustart weiter Mein Ort', finde(r'room for you here', 25), texte())
     tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^About Nyala', 6) and finde(r'^Support Nyala$', 2) and not finde(r'^Goal and actions|^Get to know Nyala$|^Help', 1), texte()); bild('mein-ort-mehr'); zurueck()
@@ -238,15 +238,15 @@ def messtag():
 def kamera():
     neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Fotos und Messwerte ist erreichbar', tipp(r'^Photos and measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
     tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
-    ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Photo', 8), texte()); bild('messtag')
-    tipp(r'^Photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12, pause=2), texte())
+    ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Take a photo', 8), texte()); bild('messtag')
+    tipp(r'^Take a photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12, pause=2), texte())
     # Erscheint die Frage gerade erst, geht der erste Tipp manchmal ins Leere
     if finde(r'While using the app', 1): tipp(r'While using the app', 2)
     time.sleep(5); bild('kamera'); ok('Timer steht auf fünf Sekunden', finde(r'Timer 5 s', 4), texte())
     aktiv = lambda: re.search(r'Client Package Name: ' + re.escape(A), sh('dumpsys media.camera')) is not None
     ok('Kamera läuft', aktiv(), sh('dumpsys media.camera | head -30')); heim(); time.sleep(2)
     ok('Im Hintergrund ist die Kamera aus', bis(lambda: not aktiv())); starten(); time.sleep(3)
-    ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv()); ok('Zurück im Messtag, noch nichts gespeichert', finde(r'No photo yet', 6), texte())
+    ok('Beim Zurückkehren läuft sie wieder', aktiv()); zurueck(); time.sleep(2); ok('Nach Zurück ist sie aus', not aktiv()); ok('Zurück im Messtag, noch nichts gespeichert', finde(r'^Take a photo', 6), texte())
 
 
 def leisteDa():
@@ -272,7 +272,7 @@ def fotowahl():
     def waehle(alt):
         t = int(sh('date +%s')) - (9 * 86400 if alt else 60); os.utime('/tmp/probe.jpg', (t, t)); n = 'alt' if alt else 'neu'
         sh('rm -f /sdcard/Pictures/probe*'); adb('push', '-a', '/tmp/probe.jpg', f'/sdcard/Pictures/probe-{n}.jpg'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5)
-        messtag(); tipp(r'^Photo', 8); time.sleep(2); ok(f'Auswahl geöffnet ({n})', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(5); bild(f'fotoauswahl-{n}')
+        messtag(); tipp(r'^(Take a|Change) photo', 8); time.sleep(2); ok(f'Auswahl geöffnet ({n})', tipp(r'^Choose from gallery$', 8), texte()); time.sleep(5); bild(f'fotoauswahl-{n}')
         o = sh('dumpsys activity activities | grep -m1 topResumedActivity').strip(); print('   Auswahl:', o, texte()[:14]); ok('Galerie ohne zusätzliche Berechtigung', A not in o and 'permission' not in o.lower(), o)
         b = finde(r'(Photo|Image|Media) taken|^Photo\b.*20\d\d|probe', 12)
         if b is None:
@@ -291,7 +291,7 @@ def fotowahl():
     r = sh(f'find /data/data/{A}/cache/fotowahl -type f 2>/dev/null'); ok('Zwischendatei ist wieder weg', not r.strip(), r)
     # Das Freistellen rechnet auf dem Gerät. Ohne Grafikkarte dauert es hier lange
     t = time.time(); ok('Hintergrund ausgetauscht', bis(lambda: not finde(r'Replacing the background', 0), 240), texte()); print('   Freistellen: %.0f s' % (time.time() - t)); bild('foto-wand')
-    ok('Foto liegt im Entwurf', tipp(r'^Use it$', 20, rolle=True) and finde(r'Taken today', 20), texte()); bild('messtag-foto')
+    ok('Foto liegt im Entwurf', tipp(r'^Use it$', 20, rolle=True) and finde(r'^Change photo', 20), texte()); bild('messtag-foto')
     n = finde(r'Weight in kg', 4)
     if n is None:
         # Manche WebView-Fassungen nennen das leere Feld nicht. Es steht links neben der Einheit
@@ -299,7 +299,15 @@ def fotowahl():
     ok('Feld für das Gewicht', n, texte())
     if n: sh(f'input tap {n[2] - 30} {(n[1] + n[3]) // 2}'); time.sleep(1.5); ok('Zahlentastatur offen', tastatur()); sh('input text 85.7'); time.sleep(1); bild('gewicht-tastatur')
     if not tipp(r'^Done$', 4): zurueck(); tipp(r'^Done$', 6)
-    ok('Alles zusammen gespeichert', finde(r'85.7 kg|85.7', 15) and finde(r'^Next measurement day', 6) and not finde(r'^Open measurement day$', 0), texte()); bild('koerper-foto')
+    ok('Alles zusammen gespeichert, am Messtag noch zu berichtigen', finde(r'^Edit measurements', 10) and finde(r'85.7 kg|85.7', 15) and finde(r'^Next measurement day', 6) and not finde(r'^Open measurement day$', 0), texte()); bild('koerper-foto')
+    # Berichtigen: dasselbe Datum, neuer Wert, kein zweiter Eintrag
+    tipp(r'^Edit measurements', 6, rolle=True); time.sleep(1.5); n = finde(r'Weight in kg', 4)
+    if n is None: n = finde(r'^kg$', 4); n = n and [n[0] - 190, n[1], n[0] - 20, n[3]]
+    ok('Berichtigen öffnet das Formular', n and finde(r'^Change photo', 6) and not finde(r'^Not today$', 0), texte()); bild('berichtigen')
+    if n:
+        sh(f'input tap {n[2] - 30} {(n[1] + n[3]) // 2}'); time.sleep(1); sh('input keyevent --longpress $(printf "67 %.0s" $(seq 8))'); time.sleep(.5); sh('input text 85.2'); time.sleep(1)
+        if not tipp(r'^Done$', 4): zurueck(); tipp(r'^Done$', 6)
+        ok('Berichtigter Wert steht da', finde(r'85.2', 12) and not finde(r'85.7', 0), texte())
     sh(f'am force-stop {A}'); starten(); time.sleep(5); tipp(r'^Later$', 3); neuesHeute(); tipp(r'^Body$'); ok('Nach dem Neustart kein zweiter Messtag', finde(r'^Next measurement day', 10) and not finde(r'^Open measurement day$', 0), texte())
 
 
@@ -371,7 +379,7 @@ def grosseSchrift():
     bild('schrift-100'); sh('settings put system font_scale 2.0'); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(5); finde(r'^More$', 15); bild('schrift-200')
     k = sorted(nav()); print('   Leiste', k, [(name(n), kasten(n)) for n in baum()][-14:]); ok('Vier Reiter, nichts überlagert', len({tuple(x) for x in k}) >= 4 and all(a[2] <= b[0] + 6 or a[:1] == b[:1] or b[2] <= a[2] for a, b in zip(k, k[1:])), k)
     ok('Vorhaben erreichbar', finde(r'Workout.*this week', 8), texte())
-    tipp(r'^More$'); time.sleep(1); bild('mehr-200'); tipp(r'^About Nyala', rolle=True); bild('ueber-200'); tipp(r'^Story', 5); time.sleep(1); bild('geschichte-200')
+    tipp(r'^More$'); time.sleep(1); bild('mehr-200'); tipp(r'^Place\b', rolle=True); time.sleep(1); bild('ort-200'); tipp(r'Caretaker', 5, rolle=True); time.sleep(1); bild('geschichte-200')
     ok('Geschichte offen', finde(r'The Caretaker', 6), texte()); sh('settings put system font_scale 1.0')
 
 

@@ -35,7 +35,7 @@ if(LOGO){const e=document.getElementById('splash');e.className=NYDA?'kurz':'kurz
 assert kopf.count('<div id="splash" aria-hidden="true"></div>')==1
 kopf=kopf.replace('<div id="splash" aria-hidden="true"></div>',frueh)
 open(os.path.join(W,'www/index.html'),'w',encoding='utf8').write(kopf.replace('<meta name="color-scheme"','<!-- Die App darf nichts laden, was nicht in ihr steckt, und nichts hinausschicken -->\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'wasm-unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; font-src \'self\' data:; media-src \'self\' blob: mediastream:; connect-src \'self\' data: blob:; worker-src \'self\' blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">\n<meta name="color-scheme"',1)+lader)
-js=re.sub(r'(?m)^\s*/\*.*?\*/\s*\n|/\*.*?\*/','',js,flags=re.S)   # Kommentare brauchen die Fassungen nicht
+js=re.sub(r'(?m)^\s*/\*(?:(?!\*/).)*\*/\s*\n|/\*.*?\*/','',js,flags=re.S)   # Kommentare brauchen die Fassungen nicht
 keys=sorted(T,key=len,reverse=True); rx=re.compile('|'.join(map(re.escape,keys))); fehler=0
 for k in keys:
     if not js.count(k): print('Nicht mehr im Text:',k[:90]); fehler=1
