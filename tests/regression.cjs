@@ -9,7 +9,7 @@ function load(lang){
  const c={manifest,console,Intl,Date:Clock,JSON,Math,URL,Blob,TextEncoder,Uint8Array,atob,createImageBitmap:async()=>({close(){}}),localStorage:ls,document:{querySelector:s=>['#dlg','#pick','#load','#app'].includes(s)?stub:null,addEventListener(){},createElement:()=>stub},window:{PREVIEW:false},addEventListener(){},setTimeout(){return 0},clearTimeout(){},setInterval(){return 0},clearInterval(){},matchMedia:()=>({matches:false}),navigator:{}};
  let src=fs.readFileSync(path+'app-'+lang+'.js','utf8');let end=src.lastIndexOf('(async()=>{');a.ok(end>0);
  src=src.slice(0,end)+`Theme.list=manifest.themes;Theme.def=manifest.defaultTheme;
- render=()=>{}; draw=()=>{}; refresh=()=>{}; closeAll=()=>{}; vollesLicht=()=>{}; lichtPuls=()=>{};
+ render=()=>{}; draw=()=>{}; refresh=()=>{}; closeAll=()=>{}; lichtPuls=()=>{};
  globalThis.T={load:s=>{S=norm(s);return S},get:()=>S,photos:p=>{photos=p},getPhotos:()=>photos,setFree:v=>frei=v,week,info,bisEnde,dayState,gross,goalsOf,bilanz,parse,num,today,add,monday,diff,wk,etappe,ambiente,freeze,rueckArt,newRun:neuerLauf,save,wochenHaken,sinnWechsel,neuerSinn,sofort,pruefen,planen,stand,views:V,X,Theme,shown,vorher,mtNext,mtFirst,mtDue,mtTermin,korrOk,korrT,korrTage,messwas:X.messwas,idee,ABLENK,lichtStand,uebernehmen,lids,loeschen,DB,fotosLaden,fotoFehl:()=>fotoFehl,APP:window.APP,setF:f=>F=f,offen:()=>offen,gesperrt:()=>gesperrt,KEY}; }`;
  vm.createContext(c);vm.runInContext(src,c,{filename:lang});
  let t=c.T;Object.assign(t,{clock:d=>now=d,LS:ls,fail:v=>fail=v,removeFail:v=>removeFail=v});return t;

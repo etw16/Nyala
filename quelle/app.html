@@ -159,7 +159,7 @@ dialog.szenig[open]{display:flex;flex-direction:column;overflow:hidden;isolation
 .szenig .mz{flex:none}.szenig>.btn{flex:none;margin-top:26px}.szenig>.link,.zeig .link{flex:none;width:100%;margin-top:4px;text-align:center;text-decoration:none;font-weight:600}
 .stand2{flex:none;display:grid;grid-template-columns:1fr auto;gap:10px 12px;margin-top:24px;font-size:17px;font-weight:600}.stand2 i{grid-column:1/-1;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--warm) var(--w),rgba(var(--warm-rgb),.28) var(--w))}.stand2 span:nth-of-type(2){color:#DAD5C6;font-weight:500}
 .szenig>.round{position:absolute;right:16px;top:calc(var(--st) + 16px);background:rgba(var(--tint),.7)}
-.glanz{position:absolute;inset:0;z-index:9;pointer-events:none;background:radial-gradient(ellipse 95% 62% at 50% 34%,rgba(255,227,174,.62),rgba(255,217,143,.2) 52%,rgba(255,217,143,0) 78%);mix-blend-mode:screen;animation:glanz 2.2s ease-out both}@keyframes glanz{0%{opacity:0}26%{opacity:1}100%{opacity:0}}@media(prefers-reduced-motion:reduce){.glanz{display:none}}
+
 .wkopf{flex:none;margin:16px -8px 0}.wkopf>span:not(.logo){font-weight:500;white-space:nowrap}.wkopf>span:not(.logo):nth-last-child(2){margin-left:auto}.wkopf .round{margin:-12px -4px -12px 0}.nwoche.geht .ansage,.nwoche.geht .btn,.nwoche.geht .link,.nwoche.geht .wkopf>span:not(.logo),.nwoche.geht .wkopf .round{opacity:0;transition:opacity .45s}.ansage p.rueck1{margin:0 0 10px;font-size:17px;font-weight:600;color:#DAD5C6}
 .wlink{min-height:48px;padding:0 0 0 14px!important}
 .wpkt{display:grid;grid-template-columns:repeat(var(--sp),1fr);gap:4px 2px;padding:2px 0 16px}.wpkt button{display:grid;justify-items:center;gap:5px;padding:7px 0 3px;min-width:0}.wpkt i{width:13px;height:13px;border-radius:50%;background:rgba(var(--warm-rgb),var(--h))}.wpkt small{font-size:13px;line-height:1;color:var(--text2);font-variant-numeric:tabular-nums}
@@ -1069,7 +1069,7 @@ function legen(neu){for(const x of neu||[])wunsch.set(x.d+'|'+x.id,x);if(gesperr
 const leerN=()=>({m:new Map(),hell:null,mo:null,et:0,p:0});let noch=leerN();
 /* Je Speicherung höchstens ein Signal: volle Woche vor neuer Lichtstufe vor Häkchen. Zurückgenommenes bleibt neutral.
    Verglichen wird die laufende Woche vor dem ersten ungespeicherten Häkchen mit dem, was jetzt wirklich gespeichert ist */
-function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell,mo=monday(today()),st=noch.mo===mo&&[...noch.m].some(([k,v])=>v&&k.slice(0,10)>=mo)&&(e=>e>noch.et&&e<5)(etappe(week(today(),lauf())));const mehr=!h&&noch.mo===mo&&lichtStand()>noch.p+1e-9;noch=leerN();tick(!an?'undo':h?'voll':st?'licht':'tipp');if(h&&!stack.length)vollesLicht();else if(mehr)lichtPuls();}
+function gesichert(){if(!noch.m.size)return;const an=[...noch.m.values()].some(Boolean),h=noch.hell,mo=monday(today()),st=noch.mo===mo&&[...noch.m].some(([k,v])=>v&&k.slice(0,10)>=mo)&&(e=>e>noch.et&&e<5)(etappe(week(today(),lauf())));/* Über eine Lichtstufe hinweg blendet nur der Raum über, auch bei 100. Den kleinen Impuls gibt es allein dazwischen */const jetzt=lichtStand(),mehr=noch.mo===mo&&jetzt>noch.p+1e-9,stufe=Theme.level(jetzt)!==Theme.level(noch.p);noch=leerN();tick(!an?'undo':h?'voll':st?'licht':'tipp');if(stufe)$('.lpuls')?.remove();else if(mehr)lichtPuls();}
 const wochen=(a,b)=>Math.round(diff(monday(a),monday(b))/7)+1;
 /* Zwölf Wochen sind genau 84 Tage ab dem ersten Tag. Nur vor dieser Regel angelegte Challenges enden weiter an einem Sonntag */
 const bisEnde=(start,n,regel=2)=>regel===2?add(start,7*n-1):add(monday(start),7*n-1);
@@ -1324,8 +1324,6 @@ const HAPT={tipp:11,undo:7,lampe:8,licht:[11,55,15],voll:[14,45,17,45,26],abschl
 const tick=(art='tipp')=>{if(S.haptik===false)return;try{window.NATIVE?.impuls?NATIVE.impuls(art):navigator.vibrate?.(HAPT[art]);}catch(e){}};
 /* Nur nach dem Speichern und nur, wenn das Häkchen im Wochenplan zählt. Beim nächsten beginnt er neu */
 function lichtPuls(){if(direkt()||stack.length||ui.view!=='heute'||document.hidden)return;$('.lpuls')?.remove();const e=document.createElement('div');e.className='lpuls';e.setAttribute('aria-hidden','true');$('#app').append(e);const a=e.animate({opacity:[0,1,0]},{duration:400,easing:'ease-in-out'});a.onfinish=a.oncancel=()=>e.remove();}
-/* Die fünfte Etappe leuchtet je Woche nur ein einziges Mal besonders auf */
-function vollesLicht(){const e=document.createElement('div');e.className='glanz';e.setAttribute('aria-hidden','true');$('#app').append(e);setTimeout(()=>e.remove(),2300);}
 addEventListener('resize',()=>{if(S?.start&&ui.view==='heute'&&!imOrt()){if(LW.eng){LW.eng=false;render();}else passend();}});
 /* So hell ist es gerade. „Heute“ und die Startanimation fragen dieselbe Stelle */
 /* „Mein Ort“ steht immer im selben Dämmerlicht, ohne Woche und ohne Zählung. Stufe 60, weil Wellness, Strand, Laufbahn und Berge bei 40 fast schwarz sind */
