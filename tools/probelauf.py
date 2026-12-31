@@ -170,8 +170,19 @@ def einrichten():
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
+def raumhell():
+    """Mittlere Helligkeit des Raumbilds unter dem Kopf und über den Vorhaben"""
+    from PIL import Image, ImageStat
+    r = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+    i = Image.open(io.BytesIO(r)).convert('L'); w, h = i.size
+    return round(ImageStat.Stat(i.crop((0, int(h * .2), w, int(h * .42)))).mean[0], 2)
+
+
 def abhaken():
-    ok('Abhaken', tipp(r'Workout.*this week 0 of') and finde(r'Workout.*this week 1 of', 6), texte())
+    time.sleep(2); vor = raumhell()
+    ok('Abhaken', tipp(r'Workout.*this week 0 of') and finde(r'Workout.*this week 1 of', 6), texte()); time.sleep(1); an = raumhell(); bild('ein-licht')
+    ok('Das erste Licht ist zu sehen', an > vor + .3, (vor, an)); tipp(r'Workout.*this week 1 of'); finde(r'Workout.*this week 0 of', 6); time.sleep(1); aus = raumhell(); ok('Zurückgenommen: wieder so dunkel wie vorher', abs(aus - vor) < .4, (vor, an, aus))
+    tipp(r'Workout.*this week 0 of'); ok('Wieder abgehakt', finde(r'Workout.*this week 1 of', 6), texte()); print('   Raum', vor, an, aus)
     sh(f'am force-stop {A}'); starten(); time.sleep(3)
     ok('Kein Hinweis auf die Auszeit beim Einstieg', not finde(r'moment to breathe', 4), texte())
     ok('Häkchen nach hartem Beenden noch da', finde(r'Workout.*this week 1 of', 15), texte()); bild('nach-neustart')
@@ -408,6 +419,16 @@ def folge():
     ok('Nach dem Neustart keine Wiederholung', not finde(r'^(Later|Pause|Show controls)$', 4), texte()); neuesHeute(); ok('Heute zeigt die neue Challenge', finde(r'this week 0 of', 15), texte())
 
 
+def rueckblicke():
+    """Der Wochenrückblick an allen sieben Orten, wie er wirklich erscheint: Ort wählen, eine Woche weiter, öffnen"""
+    if int(sh('getprop ro.build.version.sdk') or 0) < 36: return
+    for k, (ort, tag) in enumerate((('Sports hall', '0111'), ('Spa', '0118'), ('Forest', '0125'), ('Running track', '0201'), ('Beach', '0208'), ('Rooftop', '0215'), ('Mountains', '0222'))):
+        neuesHeute(); tipp(r'^More$'); tipp(r'^Place\b', rolle=True); time.sleep(1)
+        if not k: print('   Orte:', texte())
+        ok('Ort gewählt: ' + ort, tipp('^' + ort, 6) and tipp(r'^Apply$', 6), texte()); time.sleep(1); heim(); sh(f'am force-stop {A}'); uhr(tag + '09002027.00'); starten()
+        ok('Rückblick: ' + ort, finde(r'^On to a new week$', 30), texte()); time.sleep(1); bild('rueckblick-' + ort.lower().replace(' ', '-')); tipp(r'^On to a new week$')
+
+
 def zuruecksetzen():
     ablage = lambda: sh(f'cat /data/data/{A}/shared_prefs/nyala.xml')
     # Nach dem Neustart des Geräts braucht der Test wieder seine Rechte, sonst liest er nichts und alles sähe leer aus
@@ -448,6 +469,7 @@ log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)
 teil('Verweigerte Erlaubnis', verweigert)
 teil('Folge-Challenge', folge)
+teil('Rückblicke', rueckblicke)
 teil('Zurücksetzen', zuruecksetzen)
 log += adb('logcat', '-d', t=120)
 open(f'{O}/protokoll.txt', 'w').write(log)

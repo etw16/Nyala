@@ -638,7 +638,6 @@ T.update({
 "'Pause':`${n} von 5 Lichtstufen`":("'Break':`${n} of 5 light stages`", "'Pause':`Niveau de lumière ${n} sur 5`", "'Pausa':`${n} de 5 niveles de luz`", "'Pausa':`Livello di luce ${n} su 5`"),
 '<b>Woche wählen<':('<b>Choose week<', '<b>Choisir la semaine<', '<b>Elegir semana<', '<b>Scegli la settimana<'),
 '>Aktuelle Woche<':('>Current week<', '>Semaine actuelle<', '>Semana actual<', '>Settimana attuale<'),
-"'noch nicht gespeichert'":("'not saved yet'", "'pas encore enregistré'", "'aún sin guardar'", "'non ancora salvato'"),
 '`, Foto ${':('`, photo ${', '`, photo ${', '`, foto ${', '`, foto ${'),
 'Foto vom ${fotoTag(p)}':('Photo from ${fotoTag(p)}', 'Photo du ${fotoTag(p)}', 'Foto del ${fotoTag(p)}', 'Foto del ${fotoTag(p)}'),
 'Rechtes Foto vom ${':('Right photo, ${', 'Photo de droite, ${', 'Foto de la derecha, ${', 'Foto a destra, ${'),
