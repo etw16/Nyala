@@ -2360,15 +2360,19 @@ const warte=ms=>new Promise(r=>setTimeout(r,ms));
 function finaleZu(){const e=$('#finale');if(!e)return false;if(!e.classList.contains('weg')){e.classList.add('weg');setTimeout(()=>e.remove(),450);render();}return true;}
 /* Einmal je Challenge, nach ihrem tatsächlichen Ende */
 const finaleDran=()=>!!S.start&&!imOrt()&&info().after&&S.finale!==S.end;
+let schlussBald=false;
 async function finale(){
-  if($('#finale'))return;const st=lichtStand(),b0=bau;bau=true;if(info().after&&S.finale!==S.end){const alt=S.finale;S.finale=S.end;if(save())tick('abschluss');else S.finale=alt;}const t=Theme.get(ambiente()),f=figur(),anf=t.images.find(i=>i.level===Theme.level(st))||t.images[0];
+  if($('#finale')||schlussBald)return;schlussBald=true;
+  /* Der Abschluss beginnt mit genau dem Licht, das auf „Heute“ gerade zu sehen ist, und erst, wenn es bereitliegt */
+  const st=lichtStand(),t=Theme.get(ambiente()),raum=Theme.stapel(t,st,lichtRuhe());await Promise.race([raum.erst.catch(()=>{}),warte(1500)]);schlussBald=false;
+  const b0=bau;bau=true;if(info().after&&S.finale!==S.end){const alt=S.finale;S.finale=S.end;if(save())tick('abschluss');else S.finale=alt;}const f=figur();
   const el=document.createElement('div');el.id='finale';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Deine Zeit. Dein Weg.');
-  el.innerHTML=`<div class="fbild"><img src="${anf.path}" alt="" style="object-position:${t.focus}"><img class="moti" src="${t.wochenrueckblick}" alt=""></div>${logo()}<div class="ftext"><p class="fklein">Deine Zeit. Dein Weg.</p>${ruf()?`<p class="gname" dir="auto">${`Für ${rufHtml()}`}</p>`:''}<h2>${f.ende}</h2><p class="gfigur">${ohneShy(f.n)}</p><button class="btn" data-f1="bericht">Deinen Bericht ansehen</button><button class="btn line" data-f1="zuort">Zu meinem Ort</button><button class="link" data-f1="neufrage">Neue Challenge starten</button></div>`;
-  bau=b0;document.body.append(el);leisteMeld();worte(el);el.richten=()=>motivZone(el,$('.ftext',el),t);el.richten();const b=[...el.querySelectorAll('.fbild img')];let ende=false;for(const e of [$('#main'),$('#nav')])e.inert=true;
-  const fertig=()=>{if(ende)return;ende=true;b.forEach(x=>x.classList.add('on'));el.classList.add('da');el.tabIndex=-1;el.focus({preventScroll:true});};
+  el.innerHTML=`<div class="fbild"><img class="moti" src="${t.wochenrueckblick}" alt=""></div>${logo()}<div class="ftext"><p class="fklein">Deine Zeit. Dein Weg.</p>${ruf()?`<p class="gname" dir="auto">${`Für ${rufHtml()}`}</p>`:''}<h2>${f.ende}</h2><p class="gfigur">${ohneShy(f.n)}</p><button class="btn" data-f1="bericht">Deinen Bericht ansehen</button><button class="btn line" data-f1="zuort">Zu meinem Ort</button><button class="link" data-f1="neufrage">Neue Challenge starten</button></div>`;
+  $('.fbild',el).prepend(raum);bau=b0;document.body.append(el);leisteMeld();worte(el);el.richten=()=>motivZone(el,$('.ftext',el),t);el.richten();const motiv=$('.moti',el);let ende=false;for(const e of [$('#main'),$('#nav')])e.inert=true;
+  const fertig=()=>{if(ende)return;ende=true;motiv.classList.add('on');el.classList.add('da');el.tabIndex=-1;el.focus({preventScroll:true});};
   el.querySelectorAll('[data-f1]').forEach(k=>k.onclick=e=>{e.stopPropagation();if(el.classList.contains('weg'))return;for(const e of [$('#main'),$('#nav')])e.inert=false;finaleZu();X[k.dataset.f1]();});el.onclick=fertig;
   new MutationObserver((_,o)=>{if(!el.isConnected){o.disconnect();for(const e of [$('#main'),$('#nav')])e.inert=false;}}).observe(document.body,{childList:true});
-  b[0].classList.add('on');if(direkt())return fertig();await Promise.race([Promise.all(b.map(m=>m.decode().catch(()=>{}))),warte(1500)]);await warte(700);if(ende)return;b[1].classList.add('on');await warte(1100);fertig();
+  if(direkt())return fertig();await Promise.race([motiv.decode().catch(()=>{}),warte(1500)]);await warte(700);if(ende)return;motiv.classList.add('on');await warte(1100);fertig();
 }
 /* Merkt sich nur, dass Nyala schon einmal offen war. Getrennt von allen persönlichen Daten */
 const LICHT=KEY+'-licht';
