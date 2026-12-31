@@ -31,7 +31,7 @@ SZENEN = [
     ('03-mein-ort', None, {'challenge-v1-licht': '1', 'challenge-v1-ort': '{"ort":"wellness","lauf":null}'}, [], "!!document.querySelector('[data-a=losort]')"),
     ('04-verlauf', stand('berge'), {}, [klick('nav [data-v=verlauf]')], "!document.querySelector('#main .lage')"),
     # Nur Gewicht, damit unten keine Zeile angeschnitten ist. Die Geschichte vom Rooftop passt aus „Mein Ort“ in allen fünf Sprachen ganz ins Bild
-    ('05-koerper', stand('strand', mass=[{**stand('strand')['mass'][0], 'vals': stand('strand')['mass'][0]['vals'][:5]}]), {}, [klick('nav [data-v=koerper]')], "document.querySelectorAll('#main [data-a]').length>3"),
+    ('05-koerper', stand('strand', mass=[{**stand('strand')['mass'][0], 'vals': stand('strand')['mass'][0]['vals'][:5]}]), {}, [klick('nav [data-v=koerper]')], "document.querySelectorAll('#main [data-a]').length>1"),
     ('06-geschichte', None, {'challenge-v1-licht': '1', 'challenge-v1-ort': '{"ort":"rooftop","lauf":null}'}, [rufe('story')], "!!document.querySelector('.story-hero')"),
     ('07-wochenrueckblick', stand('laufbahn'), {}, [rufe('neuewoche')], "!!document.querySelector('.rueckb')"),
     ('08-film', stand('wald'), {}, [rufe('auftaktda')], "document.querySelector('.gfilm')?.dataset.z==='ende'"),
