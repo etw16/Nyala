@@ -14,15 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { art: kurz, nr: 1, skript: tools/netzdiag.py }
-          - { art: kurz, nr: 2, skript: tools/netzdiag.py }
-          - { art: kurz, nr: 3, skript: tools/netzdiag.py }
-          - { art: kurz, nr: 4, skript: tools/netzdiag.py }
-          - { art: kurz, nr: 5, skript: tools/netzdiag.py }
-          - { art: voll, nr: 1, skript: tools/probelauf.py }
-          - { art: voll, nr: 2, skript: tools/probelauf.py }
-          - { art: voll, nr: 3, skript: tools/probelauf.py }
-          - { art: voll, nr: 4, skript: tools/probelauf.py }
+          - { art: an, nr: 1, skript: tools/netzdiag.py an }
+          - { art: an, nr: 2, skript: tools/netzdiag.py an }
+          - { art: an, nr: 3, skript: tools/netzdiag.py an }
+          - { art: aus, nr: 1, skript: tools/netzdiag.py aus }
+          - { art: aus, nr: 2, skript: tools/netzdiag.py aus }
+          - { art: aus, nr: 3, skript: tools/netzdiag.py aus }
     steps:
       - uses: actions/checkout@v4
       - name: Vorbereiten

@@ -45,8 +45,17 @@ def bericht(was, k, vor):
     for z in [z for z in l if re.search(r'etw16|nyala|10209|setThreadStatsUid|DownloadManager', z, re.I) and re.search(r'http|download|stats|network|traffic|update|gms|vending|webview|finsky|fetch|uid', z, re.I)][-40:]: print('      ', z[:260])
     return nach
 if __name__ == '__main__':
-    print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip()); A = re.search(r"package:(\S*nyala\S*)", sh('pm list packages nyala'))[1]
-    sh('svc wifi disable; svc data disable; settings put global auto_time 0; date 122810002026.00'); time.sleep(3)
-    k = int(re.search(r'uid:(\d+)', sh(f'cmd package list packages -U {A}'))[1]); print(A, k); an(k); vor = zahl()
-    sh('svc wifi enable; svc data enable'); time.sleep(150); vor = bericht('Nyala nie geöffnet, Netz an', k, vor)
-    sh(f'monkey -p {A} -c android.intent.category.LAUNCHER 1'); time.sleep(150); bericht('Nyala offen, Netz an', k, vor)
+    import sys
+    aus = sys.argv[1] == 'aus'
+    print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip()); A = 'de.nyala.app.test'
+    k = int(re.search(r'uid:(\d+)', sh(f'cmd package list packages -U {A}'))[1]); an(k)
+    sh('svc wifi enable; svc data enable'); time.sleep(120)
+    print('   Schriften bei Google vorher:', sh('ls -laR /data/data/com.google.android.gms/files/fonts').replace('\n', ' | ')[:900])
+    sh('rm -rf /data/data/com.google.android.gms/files/fonts/*; am force-stop com.google.android.gms'); time.sleep(40)
+    if aus: print('   ', sh(f'pm disable {A}/androidx.startup.InitializationProvider').strip())
+    sh('logcat -c'); vor = zahl(); sh(f'am start -W -n {A}/de.nyala.app.MainActivity'); time.sleep(100)
+    nach = zahl(); print('ERGEBNIS Anforderung', sys.argv[1], {x[1:]: [a - b for a, b in zip(v, vor.get(x, [0, 0]))] for x, v in nach.items() if x[0] == k} or '0 Bytes')
+    print('   Nyala läuft als', sh(f'pidof {A}').strip(), '| Google:', sh('ps -A -o PID,NAME | grep gms').replace('\n', ' | '))
+    for z in sh('logcat -d', 90).split('\n'):
+        if 'tagSocket' in z and 'statsUid' in z or re.search(r'FontsProvider|FontProvider|Noto|FontDisk|FontsContract|EmojiCompat|ServeFont', z): print('      ', z[:300])
+    print('   Schriften bei Google nachher:', sh('ls -laR /data/data/com.google.android.gms/files/fonts').replace('\n', ' | ')[:900])
