@@ -248,7 +248,7 @@ def messtag():
 
 def kamera():
     neuesHeute(); tipp(r'^Body$'); time.sleep(1); bild('koerper-leer'); ok('Fotos und Messwerte ist erreichbar', tipp(r'^Photos and measurements$', 8), texte()); time.sleep(1); tipp(r'^Photo$', 6); tipp(r'^Weight', 6); bild('messwerte'); print('   zu sehen:', texte())
-    tipp(r'^(Choose a measurement day|Measurement day)', 6, rolle=True); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
+    ok('Dein Messtag steht in einer Zeile', tipp(r'^(Every Sunday|No measurement day set yet)', 6, rolle=True), texte()); time.sleep(1); t = time.strptime(sh('date +%Y-%m-%d').strip(), '%Y-%m-%d'); tag = time.strftime('%A', t); print('   heute', tag); tipp(f'^{tag}$', 6); time.sleep(1); bild('messtag-wahl'); tipp(r'^Done$', 5)
     ok('Messtag öffnet sich mit dem Hinweis', messtag() and finde(r'^Take a photo', 8), texte()); bild('messtag')
     tipp(r'^Take a photo', 8); ok('Android fragt nach der Kamera', tipp(r'While using the app', 12, pause=2), texte())
     # Erscheint die Frage gerade erst, geht der erste Tipp manchmal ins Leere
