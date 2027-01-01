@@ -1,176 +1,40 @@
 name: Nyala bauen
-
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
-      store:
-        description: 'Auch die Datei für den Play Store bauen (braucht die Secrets)'
-        type: boolean
-        default: false
-      bilder:
-        description: 'Nur die Screenshots für den Play Store aufnehmen'
-        type: boolean
-        default: false
-
+      store: { type: boolean, default: false }
+      bilder: { type: boolean, default: false }
 permissions:
   contents: read
-
 jobs:
-  bau:
+  diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      BAU_NUMMER: ${{ github.run_number }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-      - name: Fünf Sprachen bauen und in das Android-Projekt übernehmen
-        run: |
-          npm ci
-          npm run android
-      - name: Wochenlogik, Sicherung und Erinnerungen in allen fünf Sprachen prüfen
-        run: node tests/regression.cjs www
-      - name: Test-App bauen
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Nyala-Test.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Nyala-Test
-          path: Nyala-Test.apk
-          if-no-files-found: error
-      # Dieselbe Fassung wie für den Store, nur zum Prüfen mit dem öffentlichen Probe-Schlüssel signiert
-      - name: Googles Prüfung des Quelltexts (Lint) für die Store-Fassung
-        working-directory: android
-        run: |
-          ./gradlew --no-daemon :app:lintRelease || { cat app/build/reports/lint-results-release.txt; exit 1; }
-          cat app/build/reports/lint-results-release.txt || ls app/build/reports
-      - name: Store-Fassung zur Probe bauen
-        working-directory: android
-        run: |
-          ./gradlew --no-daemon assembleRelease
-          W=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $W/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/r.apk
-          $W/apksigner sign --ks app/probe.keystore --ks-pass pass:nyala-probe --ks-key-alias probe --key-pass pass:nyala-probe --out ../Nyala-Release-Probe.apk /tmp/r.apk
-          $W/aapt2 dump badging ../Nyala-Release-Probe.apk | grep -E "^package|sdkVersion|debuggable|uses-permission"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Nyala-Release-Probe
-          path: Nyala-Release-Probe.apk
-          if-no-files-found: error
-      # Zeigt, dass die Store-Datei gebaut werden kann. Hochladen lässt sie sich erst mit dem eigenen Schlüssel
-      - name: Store-Datei ohne Unterschrift bauen
-        working-directory: android
-        run: |
-          ./gradlew --no-daemon bundleRelease
-          cp app/build/outputs/bundle/release/app-release.aab ../Nyala-ohne-Unterschrift.aab
-          ls -l ../*.aab ../*.apk && sha256sum ../*.aab ../*.apk
-          echo "Maschinencode in der Store-Datei: $(unzip -l ../Nyala-ohne-Unterschrift.aab | grep -c '\.so$' || true)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Nyala-Store-ohne-Unterschrift
-          path: Nyala-ohne-Unterschrift.aab
-          if-no-files-found: error
-      - name: Datei für den Play Store bauen
-        if: ${{ inputs.store }}
-        working-directory: android
-        env:
-          SCHLUESSEL_BASE64: ${{ secrets.SCHLUESSEL_BASE64 }}
-          SCHLUESSEL_PASSWORT: ${{ secrets.SCHLUESSEL_PASSWORT }}
-          SCHLUESSEL_NAME: ${{ secrets.SCHLUESSEL_NAME }}
-        run: |
-          test -n "$SCHLUESSEL_BASE64" || { echo "Das Secret SCHLUESSEL_BASE64 fehlt"; exit 1; }
-          export SCHLUESSEL_DATEI="$RUNNER_TEMP/store.jks"
-          echo "$SCHLUESSEL_BASE64" | base64 -d > "$SCHLUESSEL_DATEI"
-          python3 ../tools/store_link.py app/src/main/assets/public
-          ./gradlew --no-daemon bundleRelease
-          rm -f "$SCHLUESSEL_DATEI"
-          cp app/build/outputs/bundle/release/app-release.aab ../Nyala.aab
-          # Die Adresse steht genau in der Store-Datei, nirgends sonst
-          zaehl(){ for l in de en fr es it; do unzip -p "$1" "$2/app-$l.js"; echo; done | grep -c "const STORE='https://play.google.com/store/apps/details?id=" || true; }
-          a=$(zaehl ../Nyala.aab base/assets/public); t=$(zaehl ../Nyala-Test.apk assets/public)
-          echo "Store-Adresse: $a von 5 in der Store-Datei, $t von 5 in der Test-App"; test "$a" = 5 && test "$t" = 0
-          # Der Zahlungslink steht auf Wunsch von Maximilian auch in der Store-Datei
-          p=$(for l in de en fr es it; do unzip -p ../Nyala.aab base/assets/public/app-$l.js; echo; done | grep -cE "paypal\.(me|com)/" || true); echo "Zahlungslink: $p von 5 in der Store-Datei"; test "$p" = 5
-          sha256sum ../Nyala.aab
-      - uses: actions/upload-artifact@v4
-        if: ${{ inputs.store }}
-        with:
-          name: Nyala-Play-Store
-          path: Nyala.aab
-          if-no-files-found: error
-
-  # Startet die App auf einem simulierten Smartphone, prüft auf Abstürze und legt Bilder ab
-  probelauf:
-    if: ${{ !inputs.bilder }}
-    needs: bau
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, gpu: swangle }
-          - { api: 35, gpu: swangle }
-          - { api: 36, gpu: swangle }
+          - { art: kurz, nr: 1, skript: tools/netzdiag.py }
+          - { art: kurz, nr: 2, skript: tools/netzdiag.py }
+          - { art: kurz, nr: 3, skript: tools/netzdiag.py }
+          - { art: kurz, nr: 4, skript: tools/netzdiag.py }
+          - { art: kurz, nr: 5, skript: tools/netzdiag.py }
+          - { art: voll, nr: 1, skript: tools/probelauf.py }
+          - { art: voll, nr: 2, skript: tools/probelauf.py }
+          - { art: voll, nr: 3, skript: tools/probelauf.py }
+          - { art: voll, nr: 4, skript: tools/probelauf.py }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: Nyala-Test
-      - name: Schnellen Emulator erlauben
+      - name: Vorbereiten
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          gh release download v5.13.1 -p 'Nyala-Test-*.apk' -O Nyala-Test.apk
           pip install -q --break-system-packages pillow || pip install -q pillow
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: false
-          ram-size: 4096M
-          cores: 4
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
-          script: python3 tools/probelauf.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Probelauf-${{ matrix.api }}-${{ matrix.gpu }}
-          path: probelauf/
-
-  # Startet die Store-Fassung einmal
-  release:
-    if: ${{ !inputs.bilder }}
-    needs: bau
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: Nyala-Release-Probe
-      - name: Schnellen Emulator erlauben
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
           api-level: 35
           target: google_apis
           arch: x86_64
@@ -178,117 +42,5 @@ jobs:
           disable-animations: false
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
-          script: python3 tools/release.py
-
-  # Baut in der App echte Filme und prüft die fertigen Dateien
-  filme:
-    if: ${{ !inputs.bilder }}
-    needs: bau
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: 35, teil: a, orte: 'sporthalle,wellness' }
-          - { api: 36, teil: b, orte: 'wald,laufbahn' }
-          - { api: 35, teil: c, orte: 'strand,rooftop' }
-          - { api: 36, teil: d, orte: 'berge' }
-          - { api: 35, teil: e, orte: 'grenzen' }
-          - { api: 36, teil: f, orte: 'weiter' }
-          - { api: 36, teil: g, orte: 'gesten' }
-          - { api: 35, teil: h, orte: 'gesten' }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: Nyala-Test
-      - name: Emulator und Prüfwerkzeuge vorbereiten
-        run: |
-          pip install -q --break-system-packages pillow websocket-client || pip install -q pillow websocket-client
-          which ffprobe || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: false
-          ram-size: 4096M
-          cores: 4
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
-          script: python3 tools/filme.py ${{ matrix.orte }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Filme-${{ matrix.teil }}
-          path: filme/
-
-  # Legt nach einem vollständig grünen Store-Bau das Release an
-  veroeffentlichen:
-    if: ${{ inputs.store }}
-    needs: [bau, probelauf, release, filme]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: Nyala-Test }
-      - uses: actions/download-artifact@v4
-        with: { name: Nyala-Play-Store }
-      - name: Release anlegen
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          V=$(node -p "require('./package.json').version")
-          mv Nyala-Test.apk "Nyala-Test-$V.apk"; mv Nyala.aab "Nyala-$V.aab"
-          gh release create "v$V" "Nyala-Test-$V.apk" "Nyala-$V.aab" --target "$GITHUB_SHA" --title "Nyala $V" \
-            --notes "**Nyala-Test-$V.apk** zum Ausprobieren auf dem Smartphone. **Nyala-$V.aab** ist die Datei für den Play Store (Versionsnummer ${{ github.run_number }})."
-
-  # Nimmt die Screenshots für den Play Store auf und legt sie in einen Entwurf, den nur das Projekt sieht
-  ladenbilder:
-    if: ${{ inputs.bilder }}
-    needs: bau
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        sprache: [de, en, es, fr, it]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: Nyala-Test }
-      - name: Emulator vorbereiten
-        run: |
-          pip install -q --break-system-packages pillow websocket-client || pip install -q pillow websocket-client
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: false
-          ram-size: 4096M
-          cores: 4
-          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
-          script: python3 tools/ladenbilder.py ${{ matrix.sprache }}
-      - name: In den Entwurf legen
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          (cd ladenbilder && zip -qr "../bilder-${{ matrix.sprache }}.zip" .)
-          sleep $(( ${{ strategy.job-index }} * 6 ))
-          gh release view store-bilder >/dev/null 2>&1 || gh release create store-bilder --draft --title "Screenshots für den Play Store" --notes "Entwurf"
-          gh release upload store-bilder "bilder-${{ matrix.sprache }}.zip" --clobber
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene -camera-front emulated
+          script: python3 ${{ matrix.skript }}

@@ -454,6 +454,7 @@ def geschuetzt():
     print('   ', r); ok('Keine Datensicherung durch Google', 'ALLOW_BACKUP' not in d, re.findall(r'(?:pkgFlags|flags)=\[.*?\]', d))
 
 
+sys.path.insert(0, 'tools'); import netzdiag as ND
 def verkehr():
     """Bytes je Kennung laut Android, gesendet und empfangen"""
     sh('cmd netstats force-update; dumpsys netstats --poll'); d = sh('dumpsys netstats detail', t=90); s, u = {}, None
@@ -469,7 +470,7 @@ def verkehr():
 def netzverkehr():
     """Mit eingeschaltetem Netz einmal durch die App: Sendet oder lädt Nyala etwas? Der Aufruf der Shell ist die Gegenprobe, dass die Zählung stimmt"""
     if int(sh('getprop ro.build.version.sdk') or 0) < 35: return
-    k = int((re.search(r'uid:(\d+)', sh(f'cmd package list packages -U {A}')) or [0, 0])[1]); sh(f'am force-stop {A}'); sh('svc wifi enable; svc data enable'); time.sleep(20); vor = verkehr()
+    k = int((re.search(r'uid:(\d+)', sh(f'cmd package list packages -U {A}')) or [0, 0])[1]); sh(f'am force-stop {A}'); ND.an(k); v0 = ND.zahl(); sh('svc wifi enable; svc data enable'); time.sleep(20); vor = verkehr(); v0 = ND.bericht('Netz an, Nyala beendet', k, v0)
     print('   Netz da:', sh('ping -c 3 -W 5 10.0.2.2 | tail -2').strip()); sh('for i in 1 2 3; do echo hallo | nc -w 2 10.0.2.3 53; done', t=40)
     starten(); time.sleep(6)
     for _ in range(8):
@@ -477,7 +478,7 @@ def netzverkehr():
         tipp(r'^(Next|Choose a place)$', 6); time.sleep(1.5)
     tipp(r'^Take a moment$', 6); time.sleep(2)
     for r in ('Body', 'More', 'Today'): tipp(f'^{r}$', 6); time.sleep(3)
-    time.sleep(45); nach = verkehr(); netzAus()
+    time.sleep(45); nach = verkehr(); ND.bericht('Nyala benutzt', k, v0); netzAus()
     print('   Kennung', k, 'Nyala:', nach.get(k, 0) - vor.get(k, 0), 'Bytes. Alle anderen zusammen:', sum(nach.values()) - sum(vor.values()) - nach.get(k, 0) + vor.get(k, 0), '· gezählte Kennungen', len(nach)); bild('netz')
 
 
