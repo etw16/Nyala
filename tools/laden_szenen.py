@@ -34,7 +34,7 @@ SZENEN = [
     ('05-koerper', stand('strand', mass=[{**stand('strand')['mass'][0], 'vals': stand('strand')['mass'][0]['vals'][:5]}]), {}, [klick('nav [data-v=koerper]')], "document.querySelectorAll('#main [data-a]').length>1"),
     ('06-geschichte', None, {'challenge-v1-licht': '1', 'challenge-v1-ort': '{"ort":"rooftop","lauf":null}'}, [rufe('story')], "!!document.querySelector('.story-hero')"),
     ('07-wochenrueckblick', stand('laufbahn'), {}, [rufe('neuewoche')], "!!document.querySelector('.rueckb')"),
-    ('08-film', stand('wald'), {}, [rufe('auftaktda')], "document.querySelector('.gfilm')?.dataset.z==='ende'"),
+    ('08-film', stand('wald'), {}, [rufe('auftaktfilm')], "document.querySelector('.gfilm')?.dataset.z==='ende'"),
 ]
 
 

@@ -102,8 +102,6 @@ const luft=()=>new Promise(r=>setTimeout(r));
 let vorrat=new Map(),vorOrt='';
 const fest=(ort,was,mach)=>{if(vorOrt!==ort){vorrat=new Map();vorOrt=ort;}if(!vorrat.has(was)){const v=vorrat,p=(async()=>mach())();v.set(was,p);p.catch(()=>v.delete(was));}return vorrat.get(was);};
 const ortsbild=(d,i)=>fest(d.ort,'bild'+i,async()=>{const m=await bildLaden(d.bilder[i]);await luft();return ort(m,d.fokus,(ORTE[d.ort]||ORTE.sporthalle).b);});
-/* Vorbereiten, solange noch eingerichtet wird */
-async function vor(d){await schriften();for(const i of [0,1]){await ortsbild(d,i);await luft();}await fest(d.ort,'logo',logo);await luft();if(d.claim){const w=oeffnung(d.claim,claimPx(d.claim));await fest(d.ort,'licht'+w,()=>faecher(KEGEL,w));}}
 const frei=()=>{vorrat=new Map();vorOrt='';};
 /* d: {art,ort,bilder:[6 Pfade],fokus,szenen:[{dauer,luecke,teile:[{t,r,ab?,vor?}],foto?}],zitat,figur,claim:[a,b]}
    ab: Sekunden, die ein Teil später kommt als seine Szene */
@@ -153,6 +151,31 @@ async function plan(d){
     dreh(warm,.38+.62*ko,mx-kb/2,Math.min(-RAND-60,py),kb,ly+4*L.s*g-Math.min(-RAND-60,py));
     dreh(kg,li,lampeX-2*g,ly-2*g,...lh(L.kegel));dreh(kA,1,lampeX-2*g,ly-2*g,...lh(L.korbA));dreh(kB,ko,lampeX-2*g,ly-2*g,...lh(L.korbB));F.push(q);}
   return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef,mitte:{x:540,los,ende}};}
+/* ---------- Der kurze Auftaktfilm ---------- */
+/* 13 Sekunden, für alle am selben Ort gleich: ein Gedanke, das Zitat der Figur, der Schluss. Keine eigenen Angaben. Ein Bild in einer festen Einstellung, das aus dem Dunkeln bis zur ersten Lichtquelle aufhellt, also über Stufe 20 bis 40.
+   Claim, Lichtkegel, Logo und Raumlicht sind die des langen Auftakts. d: {ort,bilder:[6 Pfade],fokus,anfang,zitat,figur,claim:[a,b]} */
+async function auftaktKurz(d){
+  await schriften();const E=[],fuege=(c,art)=>{E.push({c,art});return E.length-1;},T=[],pruef=[],DAUER=13,LOS=8,WEG=.5,O=ORTE[d.ort]||ORTE.sporthalle;
+  const orte=[];for(const c of await Promise.all([0,1,2].map(i=>ortsbild(d,i))))orte.push(fuege(c,'jpg'));await luft();
+  const block=(teile,von,bis,oben)=>{let y=0;for(const [i,p] of teile.entries()){const s=p.satz||satz(p.t,p.r),[[f,,,ab],vor]=regel(p,s),F=f(s.px),c=lw(BREIT+60,s.z.length*s.px*ab+s.px*.5+20),x=c.getContext('2d');if(i)y+=vor;x.font=F;x.fillStyle=R[p.r][6]||WARM;x.shadowColor='rgba(5,8,9,.55)';x.shadowBlur=18;s.z.forEach((z,k)=>x.fillText(z,20,10+k*s.px*ab+s.px*.95));
+      const a=von+(p.ab||0),h=s.z.length*s.px*ab;pruef.push({t:p.t,x0:X0,x1:X0+Math.max(...s.z.map(z=>breite(z,F))),y0:oben+y,y1:oben+y+h,px:s.px,rolle:p.r,n:s.z.length,von:a,bis});T.push({b:fuege(c,'png'),x:X0-20,y:oben+y-10,w:c.width,h:c.height,von:a,bis});y+=h;}};
+  block([{t:d.anfang,r:'introHero'}],.8,3,START.introHero);
+  const zl=satz(d.zitat,'shortQuote')||satz(d.zitat,'zitat');block([{t:d.zitat,r:'shortQuote',satz:zl},{t:d.figur,r:'signature',ab:.35}],2.75,8.3,1008-(zl.z.length-2)*78);
+  const cp=claimPx(d.claim),weit=oeffnung(d.claim,cp),L=await fest(d.ort,'logo',logo),lf=await fest(d.ort,'licht'+weit,()=>faecher(KEGEL,weit)),FW=lf.width,worte=fuege(L.wort,'png'),kA=fuege(L.korbA,'png'),kB=fuege(L.korbB,'png'),kg=fuege(L.kegel,'png'),warm=fuege(einsFarbe(244,231,204),'png'),tief=fuege(einsFarbe(6,8,9),'png'),fa=fuege(lf,'png');
+  d.claim.forEach((c,i)=>{const b=breite(c,M(cp)),k=lw(b+60,cp*1.5+20),x=k.getContext('2d'),gl=CLAIM[i],von=8.8+i*.15;x.font=M(cp);x.fillStyle=WARM;x.shadowColor='rgba(5,8,9,.6)';x.shadowBlur=20;x.fillText(c,30,10+cp*.95);const m=x.measureText(c);
+    /* rand: So weit reicht der Lichtkegel auf der Oberkante dieser Zeile über ihre äußersten Buchstaben hinaus */
+    const oy=LM-L.hoch/2+38*L.s-20+20,y=gl-m.actualBoundingBoxAscent,halb=OEFF+(weit-OEFF)*(y-oy)/700,h=Math.max(Math.abs(m.actualBoundingBoxRight-b/2),Math.abs(m.actualBoundingBoxLeft+b/2));
+    pruef.push({t:c,x0:540-b/2,x1:540+b/2,y0:gl-64,y1:gl+18,px:cp,von,bis:DAUER,claim:1,rand:halb-h});T.push({b:fuege(k,'png'),x:540-b/2-30,y:gl-10-cp*.95,w:k.width,h:k.height,von,bis:1e9});});
+  const kurve=(k,t)=>{for(let i=1;i<k.length;i++)if(t<=k[i][0])return k[i-1][1]+(k[i][1]-k[i-1][1])*(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k.at(-1)[1];},AN=[[0,0],[.26,0],[.32,.5],[.37,.34],[.42,.4],[.52,.1],[.62,.16],[.8,.88],[1,1]];
+  const F=[],N=DAUER*FPS;for(let k=0;k<N;k++){if(k%90===89)await luft();const s=k/FPS,q=[],viereck=(b,a,x,y,w,h)=>{if(a>.003)q.push([b,+a.toFixed(3),+w.toFixed(2),0,0,+h.toFixed(2),+x.toFixed(2),+y.toFixed(2)]);};
+    for(const [b,a] of [[0,1],[1,glatt((s-.7)/3)],[2,glatt((s-3)/4.8)]])viereck(orte[b],a,0,-RAND,W,HOCH);
+    const p=glatt((s-LOS)/1.17);viereck(tief,(O.a+.06)*p,0,-RAND,W,HOCH);
+    const g0=360/515,g=g0+(1-g0)*p,lx=X0+(540-257.5-X0)*p,ly=100+(LM-L.hoch/2-100)*p,lampeX=lx+L.lx*g,mx=lampeX+53*L.s*g,oy=ly+38*L.s*g,li=kurve(AN,s),kb=3.6*L.s*g;
+    if(p>0)viereck(fa,p,mx-FW/2*(.55+.45*p),oy-20*p,FW*(.55+.45*p),FH*p);
+    for(const e of T)viereck(e.b,Math.min(glatt((s-e.von)/WEG),e.bis>1e8?1:glatt((e.bis-s)/WEG)),e.x,e.y,e.w,e.h);
+    viereck(warm,.38+.62*li,mx-kb/2,-RAND-60,kb,ly+4*L.s*g+RAND+60);viereck(worte,1,lx-L.ue*g,ly-L.ue*g,L.wort.width*g,L.wort.height*g);
+    for(const [b,a,c] of [[kg,li,L.kegel],[kA,1,L.korbA],[kB,li,L.korbB]])viereck(b,a,lampeX-2*g,ly-2*g,c.width*g,c.height*g);F.push(q);}
+  return {w:W,h:H,fps:FPS,n:N,dauer:N/FPS,ebenen:E,bilder:F,pruef};}
 /* ---------- Nyala weitergeben ---------- */
 /* Bild und Film zum Weitergeben, für alle gleich. d: {ort,bilder:[6 Pfade],fokus,saetze:[[a,b],[a,b]],claim:[a,b],fuss:[a,b?]}
    nurBild: ein einziges Einzelbild, die feste Karte bei Licht 80. Sonst 13 Sekunden mit festem Licht und fester Einstellung */
@@ -183,5 +206,5 @@ async function marke(d,nurBild){
 /* Ist die Leinwand höher als der Film, steht er in der Mitte, darüber und darunter geht das Foto weiter */
 function zeichne(x,p,k){const s=x.canvas.width/p.w,o=Math.max(0,(x.canvas.height-p.h*s)/2);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;if(o){x.fillStyle='#060a0b';x.fillRect(0,0,x.canvas.width,x.canvas.height);}x.imageSmoothingQuality='high';for(const [b,a,m0,m1,m2,m3,e,f] of p.bilder[Math.min(p.n-1,Math.max(0,k))]){const c=p.ebenen[b].c;x.globalAlpha=a;x.setTransform(m0/c.width*s,m1/c.width*s,m2/c.height*s,m3/c.height*s,e*s,f*s+o);x.drawImage(c,0,0);}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;}
 const base64=(c,art)=>new Promise((ja,nein)=>c.toBlob(b=>{if(!b)return nein(new Error('Ebene'));const r=new FileReader();r.onload=()=>ja(String(r.result).split(',')[1]);r.onerror=nein;r.readAsDataURL(b);},art==='jpg'?'image/jpeg':'image/png',.94));
-window.Film={plan,vor,frei,marke,schriften,zeichne,base64,satz,malbar,seg,gruppen,oeffnung,claimPx};
+window.Film={plan,auftaktKurz,frei,marke,schriften,zeichne,base64,satz,malbar,seg,gruppen,oeffnung,claimPx};
 })();

@@ -156,17 +156,9 @@ def einrichten():
     tipp(r'^More$'); ok('Mehr ohne Challenge', finde(r'^About Nyala', 6) and finde(r'^Support Nyala$', 2) and not finde(r'^Goal and actions|^Get to know Nyala$|^Help', 1), texte()); bild('mein-ort-mehr'); zurueck()
     for m in (r'^Start a challenge$', r'^Next$'): tipp(m, 15)
     ok('Zwei Vorhaben gewählt', tipp(r'^Workout') and tipp(r'^No alcohol')); bild('vorhaben')
-    tipp(r'^Next$'); time.sleep(1); bild('ziel'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); ok('Die Figur fragt nach der Erinnerung', finde(r'gentle reminder of your actions', 15), texte()); bild('erinnerungsfrage')
-    sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Frage, dieselbe Challenge', finde(r'gentle reminder of your actions', 25), texte())
-    ok('Nein, danke', tipp(r'^No, thanks$')); gruss = finde(r'film is being|^Later$', 6); bild('uebergabe'); print('   Übergabe gesehen:', bool(gruss)); lief = finde(r'^(Pause|Show controls)$', 60); time.sleep(4); bild('film-vollbild'); ok('Der Auftaktfilm beginnt von selbst', lief, texte())
-    # Die Bedienung zeigt sich nur auf Berührung und geht nach drei Sekunden wieder weg. Darum beide Tipps in einem Zug
-    m = [int(z) for z in re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]]
-    for _ in range(5):
-        x = finde(r'^Close$', 2)
-        if not x: break
-        if finde(r'^Watch again$', 0): tipp(r'^Close$', 1)
-        else: sh(f'input tap {m[0] // 2} {m[1] // 2}; sleep 0.6; input tap {(x[0] + x[2]) // 2} {(x[1] + x[3]) // 2}'); time.sleep(2)
-    ok('Schließen führt zu Heute', finde(r'^Today$', 10), texte()); time.sleep(2); tipp(r'^Later$', 4); bild('heute')
+    tipp(r'^Next$'); time.sleep(1); bild('ziel'); ok('Challenge gestartet', tipp(r'^Start without a goal$', 15)); gruss = finde(r'(hall is ready|time for you here|path starts here|track is yours|beach is waiting|room for you up here|path lies ahead)', 3); bild('begruessung'); print('   Begrüßung gesehen:', bool(gruss))
+    ok('Direkt danach Heute, ohne Film und ohne Frage', finde(r'Workout.*this week 0 of', 10) and not finde(r'gentle reminder of your actions|^(Later|Pause|Show controls|Let.s go)$', 1), texte()); time.sleep(5); ok('Die Begrüßung ist von selbst gegangen', not finde(r'(hall is ready|time for you here|path starts here|track is yours|beach is waiting|room for you up here|path lies ahead)', 0), texte()); bild('heute')
+    sh(f'am force-stop {A}'); starten(); time.sleep(5); ok('Nach hartem Beenden: dieselbe Challenge, keine Frage vor dem ersten Häkchen', finde(r'Workout.*this week 0 of', 25) and not finde(r'gentle reminder of your actions', 1), texte())
     ok('Heute zeigt beide Vorhaben', finde(r'Workout.*this week 0 of', 15) and finde(r'No alcohol.*this week 0 of', 5), texte())
 
 
@@ -184,8 +176,17 @@ def abhaken():
     ok('Das erste Licht ist zu sehen', an > vor + .3, (vor, an)); tipp(r'Workout.*this week 1 of'); finde(r'Workout.*this week 0 of', 6); time.sleep(1); aus = raumhell(); ok('Zurückgenommen: wieder so dunkel wie vorher', abs(aus - vor) < .4, (vor, an, aus))
     tipp(r'Workout.*this week 0 of'); ok('Wieder abgehakt', finde(r'Workout.*this week 1 of', 6), texte()); print('   Raum', vor, an, aus)
     sh(f'am force-stop {A}'); starten(); time.sleep(3)
-    ok('Kein Hinweis auf die Auszeit beim Einstieg', not finde(r'moment to breathe', 4), texte())
+    ok('Spätere Rückkehr nach dem ersten Häkchen: Die Figur fragt nach der Erinnerung', finde(r'gentle reminder of your actions', 20), texte()); bild('erinnerungsfrage')
+    ok('Nein, danke führt zu Heute, kein Film', tipp(r'^No, thanks$') and finde(r'Workout.*this week 1 of', 10) and not finde(r'^(Later|Pause|Show controls)$', 2), texte())
+    sh(f'am force-stop {A}'); starten(); time.sleep(3); ok('Die Frage kommt nicht wieder, kein Hinweis auf die Auszeit', not finde(r'moment to breathe|gentle reminder', 4), texte())
     ok('Häkchen nach hartem Beenden noch da', finde(r'Workout.*this week 1 of', 15), texte()); bild('nach-neustart')
+
+
+def auftaktfilm():
+    # Der freiwillige Film aus der Geschichte der Figur: kurz, mit der persönlichen Version dahinter
+    ok('Geschichte der Figur', tipp(r'^Read the story: ', 20)); ok('Mein Auftaktfilm läuft', tipp(r'^My opening film$', 8) and finde(r'^(Pause|Show controls)$', 40), texte()); time.sleep(4); bild('kurzfilm')
+    ok('Am Ende Teilen, Speichern und die persönliche Version', finde(r'^Watch personal version$', 40) and finde(r'^Share$', 2) and finde(r'^Save$', 2), texte()); bild('kurzfilm-ende')
+    zurueck(); ok('Zurück schließt den Film', finde(r'^My opening film$', 8), texte()); neuesHeute()
 
 
 def zurueckTaste():
@@ -404,7 +405,7 @@ def schriftWechsel():
 
 
 def folge():
-    """Eine Challenge für später planen, während die alte läuft. Am Starttag gibt es genau ein neues Geschenk und keine zweite Frage"""
+    """Eine Challenge für später planen, während die alte läuft. Am Starttag geht es direkt zu Heute, ohne Film und ohne zweite Frage"""
     # Nach dem Neustart des Geräts muss adb wieder root sein, sonst lässt sich die Uhr nicht stellen
     adb('root'); time.sleep(4); adb('wait-for-device'); sh('settings put global auto_time 0'); heim(); uhr('123010002026.00'); starten(); time.sleep(8); neuesHeute()
     tipp(r'^More$'); tipp(r'^Challenge dates'); tipp(r'^Start a new challenge$', 8, rolle=True); time.sleep(1); tipp(r'^Start a new challenge$', 2); print('   zu sehen:', texte())
@@ -414,9 +415,8 @@ def folge():
     ok('Die alte Challenge läuft weiter', finde(r'goes on until', 6), texte()); tipp(r'^Start challenge$', 6); time.sleep(2)
     neuesHeute(); ok('Beim Planen kein Film', not finde(r'^(Later|Pause|Show controls)$', 5), texte())
     heim(); sh(f'am force-stop {A}'); uhr('010409002027.00'); ok('Uhr steht auf dem Starttag', sh('date +%F').strip() == '2027-01-04', sh('date')); starten()
-    ok('Am Starttag beginnt der neue Auftaktfilm', finde(r'^(Later|Pause|Show controls)$', 60), texte()); bild('folge-geschenk'); ok('Keine zweite Erinnerungsfrage', not finde(r'gentle reminder', 1), texte())
-    finde(r'^(Pause|Show controls)$', 60); time.sleep(3); sh(f'am force-stop {A}'); starten(); time.sleep(12)
-    ok('Nach dem Neustart keine Wiederholung', not finde(r'^(Later|Pause|Show controls)$', 4), texte()); neuesHeute(); ok('Heute zeigt die neue Challenge', finde(r'this week 0 of', 15), texte())
+    ok('Am Starttag: gleich Heute, ohne Film und ohne zweite Frage', finde(r'this week 0 of', 40) and not finde(r'gentle reminder|^(Later|Pause|Show controls)$', 3), texte()); bild('folge-start')
+    neuesHeute(); ok('Heute zeigt die neue Challenge', finde(r'this week 0 of', 15), texte())
 
 
 def rueckblicke():
@@ -490,7 +490,7 @@ sh('settings put global hide_error_dialogs 1')
 print(sh('getprop ro.build.version.release').strip(), sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
 print(adb('install', '-r', 'Nyala-Test.apk', t=180).strip())
 netzAus(); sh('settings put global auto_time 0'); uhr('122810002026.00'); print(sh('date').strip())
-for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Statusleiste', statusleiste), ('Fotoauswahl', fotowahl), ('Haptik', haptik), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Schriftwechsel', schriftWechsel), ('Berechtigungen', geschuetzt)):
+for was, f in (('Einrichten', einrichten), ('Abhaken', abhaken), ('Auftaktfilm', auftaktfilm), ('Zurück', zurueckTaste), ('Erinnerungen', erinnerungen), ('Sicherung', sicherung), ('Kamera', kamera), ('Statusleiste', statusleiste), ('Fotoauswahl', fotowahl), ('Haptik', haptik), ('Eingaben', eingaben), ('Start und Leisten', flaechen), ('Große Schrift', grosseSchrift), ('Schriftwechsel', schriftWechsel), ('Berechtigungen', geschuetzt)):
     teil(was, f)
 log = adb('logcat', '-d', t=120)
 teil('Neustart', neustart)

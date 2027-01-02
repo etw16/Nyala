@@ -115,11 +115,13 @@ def lade(s, sprache='de'):
     bis("!!document.querySelector('nav')&&!document.querySelector('nav').hidden&&!document.querySelector('#splash')&&!!window.NATIVE?.film", 60)
 
 
-def oeffne(art):
+def oeffne(art, kurz=False):
     if art == 'auftakt':
-        aktion('auftaktda')
-        if not bis("!!document.querySelector('.gabe .gsatz')", 20): raise RuntimeError('Geschenk fehlt: ' + str(text())[:200])
-        time.sleep(1); return
+        # Der kurze Film steht vorn, der eigene liegt dahinter
+        aktion('auftaktfilm')
+        if not bis("document.querySelector('.gfilm')?.dataset.z==='ende'", 90): raise RuntimeError('Der kurze Auftaktfilm fehlt: ' + str(text())[:200])
+        if not kurz: tipp('gabepers'); time.sleep(1.5)
+        return
     aktion('bericht'); time.sleep(.6); tipp('film')
     if not bis("!!document.querySelector('.filmw [data-a=filmbau]')", 20): raise RuntimeError('Auswahl fehlt: ' + str(text())[:200])
     # Ambiente und Inhalt liegen hinter „Inhalt ändern“
@@ -144,8 +146,11 @@ def geschenk(name, teil):
 
 def baue(name, soll, start='filmbau'):
     t = time.time()
+    if start == 'geschenk' and name.endswith('kurz'):
+        ok(name + ': Der kurze Film ist wirklich zu sehen', innen(f'g-{name}') > 200); k = js("[...document.querySelectorAll('.gunten button')].map(b=>b.dataset.a).join()"); ok(name + ': Teilen, Speichern, Zurück, persönliche Version', k == 'gabeteil,gabesave,back,gabepers', k)
+        t = time.time(); tipp('gabesave')
     if start == 'geschenk':
-        geschenk(name, name.endswith('teil')); t = time.time()
+        if not name.endswith('kurz'): geschenk(name, name.endswith('teil')); t = time.time()
         p = js("new Promise(r=>{const l=[],t=setInterval(()=>{const b=document.querySelector('.gunten .fbalken');if(b)l.push(+b.getAttribute('aria-valuenow'));const m=document.querySelector('.gunten .fstand')?.textContent;if(m){clearInterval(t);r({l:[...new Set(l)],src:/gespeichert/.test(m)?'_capacitor_file_'+NATIVE.filmInfo.pfad:'',fehl:m})}},100)})")
         return fertig(name, soll, t, p)
     tipp(start)
@@ -197,8 +202,8 @@ except Exception as e:
     adb('logcat', '-c'); sh(f'am force-stop {A}'); time.sleep(20); anlauf()
 try:
     for ort in ORTE:
-        for art, modus, soll in (('erinnerung', 'ich', 33), ('erinnerung', 'teil', 28), ('auftakt', 'ich', 22.5), ('auftakt', 'teil', 22)):
-            lade(daten(ort, art == 'erinnerung')); oeffne(art)
+        for art, modus, soll in (('erinnerung', 'ich', 33), ('erinnerung', 'teil', 28), ('auftakt', 'kurz', 13), ('auftakt', 'ich', 22.5), ('auftakt', 'teil', 22)):
+            lade(daten(ort, art == 'erinnerung')); oeffne(art, modus == 'kurz')
             if modus == 'teil' and art == 'erinnerung': tipp('filmmod', 'teil')
             z = baue(f'{ort}-{art}-{modus}', soll, 'geschenk' if art == 'auftakt' else 'filmbau')
             if z and ort == ORTE[0] and modus == 'teil' and art == 'erinnerung':

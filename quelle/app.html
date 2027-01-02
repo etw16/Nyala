@@ -695,15 +695,14 @@ summary small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:
 /* Filme */
 @media(min-width:360px){html:not(.gs) .filmw .sst{hyphens:manual}}
 /* Der Auftaktfilm als Geschenk */
-dialog.gabe{background:#060a0b}dialog.gabe[open]{animation:none}dialog.gneu::backdrop{background:none}
+dialog.gabe{background:#060a0b}dialog.gabe[open]{animation:none}
 @media(prefers-reduced-motion:reduce){.zeig .dunkel,.zs,.zeig .zm>.link,.zl .ring{animation:none!important}.zl .ring{opacity:.45}}
 .gabe>.logo{flex:none;align-self:flex-start;margin-top:16px}.gbild{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}.gabe:not(.gkino)::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 20%,rgba(5,8,9,0) 36%,rgba(5,8,9,.7) 58%,#060a0b 78%)}
-.gname{margin:0 0 4px;font-size:17.5px;font-weight:600;overflow-wrap:break-word;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gsatz{margin:0;font:800 clamp(25px,7.9vw,33px)/1.17 var(--head);letter-spacing:-.022em;text-wrap:pretty;overflow-wrap:break-word;text-shadow:0 2px 18px rgba(5,8,9,.7)}.gfigur{margin:16px 0 0;font-size:18px;color:#D5CBB7;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gabe .inhalt .err,.gvorab{margin-top:16px}.gabe .unten1{padding-top:18px}.gabe .unten1 .link{min-height:48px}.gbaut{min-height:54px;margin:0;display:grid;place-items:center;font-size:18px;font-weight:600;text-align:center}
+.willk{position:absolute;z-index:3;left:24px;right:24px;pointer-events:none}.willk .gfigur{margin-top:10px}.gsatz{margin:0;font:800 clamp(25px,7.9vw,33px)/1.17 var(--head);letter-spacing:-.022em;text-wrap:pretty;overflow-wrap:break-word;text-shadow:0 2px 18px rgba(5,8,9,.7)}.gfigur{margin:16px 0 0;font-size:18px;color:#D5CBB7;text-shadow:0 1px 8px rgba(5,8,9,.9)}.gabe .inhalt .err,.gvorab{margin-top:16px}.gabe .unten1{padding-top:18px}.gabe .unten1 .link{min-height:48px}.gbaut{min-height:54px;margin:0;display:grid;place-items:center;font-size:18px;font-weight:600;text-align:center}
 .gfilm{--gw:min(100vw - 28px,412px,calc((100dvh - var(--st) - var(--sb) - 196px)*.5625));position:absolute;top:calc(var(--st) + 50px);left:50%;width:var(--gw);height:calc(var(--gw)*16/9);margin-left:calc(var(--gw)/-2)}.gfilm canvas{display:block;width:100%;height:100%}.gflaeche{position:absolute;inset:0;width:100%}.gflaeche .i{position:absolute;right:12px;bottom:12px;width:26px;height:26px;opacity:0;filter:drop-shadow(0 1px 4px #000);transition:opacity .25s}.gfilm[data-z=ende] .gflaeche .i{opacity:.9}.gflaeche:focus-visible{outline-offset:-4px}
 .gkino .gzu{position:absolute;z-index:3;top:calc(var(--st) + 2px);right:8px;background:none}.gunten{position:absolute;z-index:2;left:24px;right:24px;bottom:calc(var(--sb) + 8px);display:grid;justify-items:center}.gunten .btn{margin:0}.gunten>.round{margin:10px 0 22px}.gunten .gbaut{min-height:40px}.gunten>.link{margin:6px 0 0;min-height:48px;text-decoration:none;font-weight:600}.gunten .hint{margin:12px 0 0;text-align:center}
 .gzwei{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin-top:4px}@media(max-width:359px){.gzwei{gap:0}.gzwei button{padding:0 8px!important}}@media(max-height:680px){.gabe:not(.gkino)::after{background:linear-gradient(rgba(5,8,9,.5),rgba(5,8,9,.06) 16%,rgba(5,8,9,.1) 26%,rgba(5,8,9,.82) 46%,#060a0b 74%)!important}}#ghinter{position:fixed;inset:0;z-index:70;background:#060a0b}#ghinter canvas{position:absolute}.gzwei button{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;font-size:17px;font-weight:600}.gzwei .i{width:20px;height:20px}.gunten .fstand{position:absolute;bottom:100%;left:0;right:0;margin:0;padding:0 0 10px;min-height:0;text-shadow:0 1px 6px #000,0 0 14px #000}.gfilm[data-z=ende]~.gunten .fstand:not(:empty){padding-right:30px;padding-left:30px}
 /* Nach dem Einrichten geht im Logo sanft das Licht an. Ein schneller zweiter Tipp trifft noch nichts */
-.gneu>.logo .kegel{animation:g-licht .9s .15s ease-in-out both}.gneu>.logo .korb{animation:g-korb .9s .15s ease-in-out both}.gneu>.unten1{animation:g-zu .8s}@keyframes g-licht{from{opacity:.1}}@keyframes g-korb{from{fill:#5E5B52}}@keyframes g-zu{0%,99%{pointer-events:none}}
 .sheet .gx{float:right;margin:-12px -10px 0 8px}.sheet .gteil{font:700 25px/1.25 var(--head);letter-spacing:-.02em;text-wrap:balance}
 /* Kurze Displays: der Film füllt die Breite, die Bedienung liegt unten darüber. Dort steht im Film nichts */
 @media(min-aspect-ratio:47/100){.gfilm{--gw:min(100vw,calc((100dvh - var(--st))*.5625));top:var(--st)}.gunten{left:0;right:0;bottom:0;padding:26px 24px calc(var(--sb) + 6px);background:linear-gradient(rgba(6,10,11,0),rgba(6,10,11,.82) 34%,#060a0b)}.gunten>.round{margin:4px 0 0}.gunten .btn{min-height:50px}.gfilm[data-z=ende] .gflaeche .i{bottom:148px}.gunten .fstand{padding-bottom:0}}
@@ -1043,9 +1042,9 @@ const anders2=()=>{const t=today(),e=S.weeks[wk(lauf(),monday(t))],k=l=>l.filter
 const letzteW=()=>add(monday(today()),7)>S.end;
 function goalsOf(mon,r=runDer(mon)){const e=S.weeks[wk(r,mon)];if(e)return e.g.filter(g=>!g.alt);const akt=r.id===S.id;if(akt&&mon>=monday(today()))return active();const v=r.id+'|',k=Object.keys(S.weeks).filter(x=>x.startsWith(v)).map(x=>x.slice(v.length)).sort(),o=k.filter(x=>x<mon).pop()??k[0];return o?S.weeks[v+o].g.filter(g=>!g.alt):akt?active():[];}
 /* Eine neue Challenge: die alte endet am Tag davor. Ziele werden kopiert und bekommen eigene Nummern, Häkchen und Pausen bleiben bei der alten */
-function neuerLauf(p){const e=S.end<p.start?S.end:add(p.start,-1);if(S.start&&S.start<=e){S.runs.push({...lauf(),end:e});}/* Aus „Mein Ort“ kommt der Ort mit, die beendete Challenge behält ihren */const o=imOrt();if(o)S.theme=o;S.id=uid();/* Jeder neue Lauf bekommt sein eigenes Geschenk, auch ein lange geplanter. Die Erinnerungsfrage bleibt beantwortet */S.auf={run:S.id,e:0,g:0};S.regel=2;S.start=p.start;S.n=p.n;S.end=bisEnde(p.start,p.n);S.goals=[...active().map(g=>({...g,id:uid()})),...routine()];S.mstart=S.mbas=p.start;if(!S.mtw){S.mtag=6;S.mrhy=1;}S.mdone=null;S.plan=null;S.gruss=null;S.rev=null;}
+function neuerLauf(p){const e=S.end<p.start?S.end:add(p.start,-1);if(S.start&&S.start<=e){S.runs.push({...lauf(),end:e});}/* Aus „Mein Ort“ kommt der Ort mit, die beendete Challenge behält ihren */const o=imOrt();if(o)S.theme=o;S.id=uid();/* Die Erinnerungsfrage bleibt beantwortet */S.auf={run:S.id,e:0,g:1};S.regel=2;S.start=p.start;S.n=p.n;S.end=bisEnde(p.start,p.n);S.goals=[...active().map(g=>({...g,id:uid()})),...routine()];S.mstart=S.mbas=p.start;if(!S.mtw){S.mtag=6;S.mrhy=1;}S.mdone=null;S.plan=null;S.gruss=null;S.rev=null;}
 /* Geplante Challenge antreten, sobald ihr erster Tag da ist */
-function wechsel(){if(S.plan&&today()>=S.plan.start)neuerLauf(S.plan);}
+function wechsel(){if(S.plan&&today()>=S.plan.start){neuerLauf(S.plan);willk=S.id;}}
 const val=(g,d)=>S.log[d]?.[g.id]??0, met=(g,d)=>!!val(g,d);
 /* Eine Lichtwoche geht von Montag bis Sonntag und zählt nur Tage dieser Challenge. In angebrochenen Wochen gilt das Ziel anteilig, aufgerundet */
 function week(d,r=runDer(d)){
@@ -1168,7 +1167,7 @@ const atemMerk=()=>{try{localStorage.setItem(ATEM,atem<0?'fertig':String(Math.ro
 const atemFertig=()=>0>atem||S.abl.used||S.abl.ok||S.abl.n>0;
 function atemKennt(){clearInterval(atemUhr);clearTimeout(atemWart);atemUhr=0;if(atem>=0){atem=-1;atemMerk();}}
 /* Gezählt wird nur, was im Vordergrund und nach dem Einstieg passiert. Einrichtung, Geschenk, Filme, Kamera, Auszeit und Speichern zählen nicht */
-const atemZaehlt=()=>!document.hidden&&document.hasFocus()&&!gesperrt&&!zu()&&(!!S.start||!!imOrt())&&!(S.auf&&S.auf.run===S.id&&!S.auf.g)&&!FI&&!WG&&!TO&&!$('#splash')&&!$('#finale')&&!(dlg.open&&dlg.matches('.szenig,.zeig,.ablenk,.gkino'))&&!$('.cam,.ll',dlg);
+const atemZaehlt=()=>!document.hidden&&document.hasFocus()&&!gesperrt&&!zu()&&(!!S.start||!!imOrt())&&!FI&&!WG&&!TO&&!$('#splash')&&!$('#finale')&&!(dlg.open&&dlg.matches('.szenig,.zeig,.ablenk,.gkino'))&&!$('.cam,.ll',dlg);
 function atemAn(){if(atemUhr||atemFertig()||atem>=ATEMZIEL)return;atemT=performance.now();atemUhr=setInterval(()=>{const n=performance.now(),d=Math.min(1500,n-atemT);atemT=n;if(atemFertig())return atemKennt();if(atemZaehlt())atem=Math.min(ATEMZIEL,atem+d);if(atem>=ATEMZIEL){clearInterval(atemUhr);atemUhr=0;atemMerk();}},1000);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(atemWart);if(atemUhr){clearInterval(atemUhr);atemUhr=0;atemMerk();}}else atemAn();});
 addEventListener('pagehide',()=>{if(atemUhr)atemMerk();});
@@ -1192,13 +1191,30 @@ function gross(i,d,w){
   return w.hit?[w.hit,w.hit===1?'Licht ist schon an.':'Lichter sind schon an.']:null;
 }
 /* Karten über der Startseite, höchstens eine je Öffnen: montags der Blick auf die neue Woche, sonst selten der Hinweis auf die Lampe. Um Unterstützung bittet Nyala nie von sich aus */
-let rueckDa=false;
+let rueckDa=false,willk=null;
 function begruessen(tagWechsel){
-  if(!S.start||stack.length||$('#splash')||$('#finale')||ui.view!=='heute')return;if(X.nachsetup())return;if(finaleDran())return finale();const i=info(),m=monday(i.t);if(i.before||i.after)return;
+  if(!S.start||stack.length||$('#splash')||$('#finale')||ui.view!=='heute')return;if(finaleDran()){willk=null;return finale();}willkommen();const i=info(),m=monday(i.t);if(i.before||i.after)return;
   /* Beginnt jetzt eine Pause, kommt trotzdem noch einmal der Blick auf die Woche davor. Danach ist Ruhe */
   const ruhe=pausiert(m,lauf());if(ruhe&&['pause','noPlan'].includes(rueckArt(week(add(m,-7),lauf()))))return;
-  if(m>monday(S.start)&&S.gruss!==m){X.neuewoche();rueckDa=true;S.gruss=m;save();}else if(ruhe)return;else if(!rueckDa&&atemRuhig()&&!tagWechsel)atemTipp();
+  if(m>monday(S.start)&&S.gruss!==m){X.neuewoche();rueckDa=true;S.gruss=m;save();}else if(ruhe||tagWechsel||erinTipp())return;else if(!rueckDa&&atemRuhig())atemTipp();
 }
+/* Nach dem Einrichten sagt die Figur einmal einen Satz über dem Raum. „Heute“ ist dabei ganz benutzbar, die erste Berührung blendet ihn aus.
+   willk: die gerade begonnene Challenge. Steht nur im Speicher, nach einem Neustart gibt es keine zweite Begrüßung. An einem Messtag oder ohne freien Platz entfällt sie */
+function willkommen(){
+  const id=willk;if(!id||stack.length||$('#splash')||$('#finale')||document.hidden)return;willk=null;
+  const T=Theme.da&&Theme.get(ambiente()),a=$('#app'),la=$('.lage');if(id!==S.id||!T||!la||ui.view!=='heute'||gesperrt||imOrt()||info().after||mtDue())return;
+  const f=FIG[T.id],e=document.createElement('div');e.className='willk';e.setAttribute('role','status');e.innerHTML=`<p class="gsatz">${f.gruss}</p><p class="gfigur">${ohneShy(f.n)}</p>`;a.append(e);
+  const A=a.getBoundingClientRect().top,oben=Math.max(...[...document.querySelectorAll('#main>.top>*,#main .platz>*')].map(x=>x.getBoundingClientRect().bottom))-A,z=$('.gzahl'),unten=(z&&z.offsetHeight?Math.min(z.getBoundingClientRect().top,la.getBoundingClientRect().top):la.getBoundingClientRect().top)-A,passt=()=>e.offsetHeight+24<=unten-oben;
+  if(!passt())$('.gfigur',e).remove();if(!passt())return e.remove();e.style.top=Math.round(oben+(unten-oben-e.offsetHeight)/2)+'px';
+  const ruhig=direkt(),hin=[['pointerdown',document],['keydown',document],['visibilitychange',document],['resize',window]];let zu=false;const weg=()=>{if(zu)return;zu=true;clearTimeout(uhr);hin.forEach(([n,w])=>w.removeEventListener(n,weg,true));if(ruhig)return e.remove();const o=getComputedStyle(e).opacity;e.getAnimations().forEach(x=>x.cancel());e.animate({opacity:[o,0]},{duration:380,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>e.remove();},
+    uhr=setTimeout(weg,(ruhig?400:900)+Math.min(4000,Math.max(2600,1100+f.gruss.length*60)));
+  hin.forEach(([n,w])=>w.addEventListener(n,weg,true));if(!ruhig)e.animate({opacity:[0,1]},{duration:500,delay:400,fill:'backwards',easing:'ease-in-out'});
+}
+/* Die Frage nach den Erinnerungen, genau einmal: wenn nach dem ersten Häkchen jemand wieder zu „Heute“ kommt, spätestens am Tag nach dem Start. Nie zusammen mit einem anderen Hinweis.
+   Wurde die Challenge vor dieser Regel begonnen und die Frage nie gestellt, bleibt es dabei */
+const erinOffen=()=>{const a=S.auf,i=S.start&&!imOrt()&&info();return !!i&&!i.before&&!i.after&&!!a&&a.run===S.id&&!a.e&&!S.erin.gefragt&&!S.erin.abend&&!S.erin.mess&&Theme.da&&ui.view==='heute'&&!ui.hin&&!stack.length&&!dlg.open&&!zug&&!$('#splash')&&!$('#finale')&&!$('.willk')&&!gesperrt&&!document.hidden&&!mtDue()&&!rueckDa&&!pausiert(monday(i.t),lauf())&&!(monday(i.t)>monday(S.start)&&S.gruss!==monday(i.t))&&(i.t>S.start||Object.values(S.log[i.t]||{}).some(Boolean));};
+let erinUhr=0;
+function erinTipp(){clearTimeout(erinUhr);if(!erinOffen())return false;const nein=()=>clearTimeout(erinUhr);document.addEventListener('pointerdown',nein,{capture:true,once:true});erinUhr=setTimeout(()=>{document.removeEventListener('pointerdown',nein,true);if(erinOffen())X.erfrage();},900);return true;}
 const V={
   heute(){
     const i=info(),d=i.after?S.end:i.before?S.start:i.t,w=week(d),z=gross(i,d,w),e=etappe(w),liste=!i.after&&!w.pause&&w.items.length>0,lw=lwGeht(i,w),mess=!!mtDue();
@@ -1372,7 +1388,7 @@ function altBild(){schatt?.();const tr=dlg.style.transform,sl=dlg.style.getPrope
   /* Ein geschütztes Foto bleibt nie länger stehen als nötig, eine laufende Kamera zieht nicht um */
   if($('video',dlg)||(S.pin||S.verdeckt)&&[...dlg.querySelectorAll('img')].some(i=>i.src.startsWith('blob:')))return null;
   const a=document.createElement('div'),d=document.createElement('dialog'),y=dlg.scrollTop,rolle=[...dlg.querySelectorAll('*')].filter(e=>e.scrollTop).map(e=>[e,e.scrollTop]),blatt=/^sheet/.test(dlg.className),h=$('#ghinter'),z=$('.szene:not(.fest)',dlg);
-  a.id='alt';a.inert=true;a.setAttribute('aria-hidden','true');d.className=dlg.className.replace(/ ?(frisch|gneu)/g,'');d.setAttribute('open','');if(h)a.append(h);if(blatt){const x=document.createElement('div');x.className='schleier';if(sl)x.style.opacity=sl;a.append(x);}
+  a.id='alt';a.inert=true;a.setAttribute('aria-hidden','true');d.className=dlg.className.replace(/ ?frisch/g,'');d.setAttribute('open','');if(h)a.append(h);if(blatt){const x=document.createElement('div');x.className='schleier';if(sl)x.style.opacity=sl;a.append(x);}
   d.append(...dlg.childNodes);if(z){const c=z.cloneNode(true);c.querySelectorAll('img').forEach(i=>i.decoding='sync');z.replaceWith(c);dlg.append(z);}
   d.style.transform=tr;a.append(d);document.body.append(a);d.scrollTop=y;rolle.forEach(([e,t])=>e.scrollTop=t);
   d.getAnimations({subtree:true}).forEach(x=>{try{x.finish();}catch(e){x.cancel();}});return {el:a,d,blatt,tr,rolle,y};}
@@ -1578,7 +1594,7 @@ dlg.addEventListener('pointerdown',e=>{const z=e.target.closest('.tour');if(!z||
     ende:(w,v,gut)=>{const t0=tx.style.transform;tx.style.transform='';if(t0&&!ruhig)tx.animate({transform:[t0,'none']},{duration:200,easing:SANFT});if(gut&&TO===ich&&(Math.abs(w)>z.offsetWidth*.22||Math.abs(w)>50&&Math.abs(v)>=.45&&v*w>0))ich.geh(w<0?1:-1);}});});
 
 const X={
-  view(v){if(v===(ui.hin||ui.view))return;if(zug)zugAus();ui.hin=v;/* Die Leiste antwortet sofort */$('#nav').querySelectorAll('button').forEach(e=>e.dataset.v===v?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;ui.besuch=(ui.besuch||0)+1;clearTimeout(atemWart);if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;if(v==='heute')atemTipp();};
+  view(v){if(v===(ui.hin||ui.view))return;if(zug)zugAus();ui.hin=v;/* Die Leiste antwortet sofort */$('#nav').querySelectorAll('button').forEach(e=>e.dataset.v===v?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));rueckMeld();/* Es zählt immer die zuletzt gewählte Seite, ein überholter Wechsel fällt aus */const schutz=(S.pin||S.verdeckt)&&[v,ui.view].includes('koerper'),los=()=>{if(ui.hin!==v)return;ui.hin=null;if(v===ui.view)return;ui.zeig=false;ui.wechsel=true;ui.zurueck=0;ui.view=v;ui.besuch=(ui.besuch||0)+1;clearTimeout(atemWart);if(v==='verlauf')ui.woche=null;render();ui.wechsel=false;if(v==='heute'&&!erinTipp())atemTipp();};
     /* Nach einer Zurück-Geste steht das Bild von „Heute“ schon da, es fehlt nur der Inhalt */
     if(ui.zugab){ui.zugab=false;los();const m=$('#main');m.style.opacity='';zugWeg();m.animate({opacity:[0,1]},{duration:220,easing:'ease-out'});return;}
     if(tagNeu)setTimeout(neuerTag,900);const blende=()=>{if(ui.hin!==v)return;if(document.startViewTransition&&!schutz&&!schatt&&/* Mit TalkBack ohne Blende, sonst kennt es kurz die falschen Plätze */!direkt()){const mit=[],
@@ -1613,16 +1629,13 @@ const X={
   eoft(id,el){const g=F.eig.find(x=>x.id===id);g.week=Math.min(7,Math.max(1,g.week+ +el.dataset.d));draw();},
   sel(i){if(F.sel.has(i))F.sel.delete(i);else if(F.sel.size+F.eig.length<MAX)F.sel.add(i);draw();},
   los(){if(!F.sel.size&&!F.eig.length)return err('Wähle mindestens ein Vorhaben aus.');X.wozuseite(F,+F.n);},
-  starten(F=jetztF(),ziel=S.wofuer){/* Zweimal getippt oder schon gespeichert: Es bleibt bei der einen Challenge */if(S.start)return;if(F.start<today())F.start=today();if(!sichere(()=>X.starten(F,ziel),()=>{S.wofuer=ziel;/* Fotos und Messwerte bleiben, wie sie in „Mein Ort“ gewählt sind. Ohne Wahl sind sie aus */if(!S.mtw){S.mtag=6;S.mrhy=1;}S.mstart=S.mbas=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.auf={run:S.id,e:0,g:0};S.mregel=1;S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];}))return;if(F.ruf!=null)rufSetzen(F.ruf);leerF();ui.view='heute';if(!Theme.da||!dlg.open){closeAll();return X.nachsetup();}
-    /* „Heute“ entsteht unter der letzten Seite, zu sehen ist als Nächstes die Figur */
-    nochTat=null;while(stack.length)stack.pop().end?.();render();X.nachsetup(true);},
-  /* Nach dem Einrichten: erst die Frage nach den Erinnerungen, dann das Geschenk. Jede Stufe wird gespeichert, nach einem Abbruch geht es an derselben Stelle weiter */
-  nachsetup(gleich){const a=S.auf;if(!a||a.run!==S.id||a.g||!S.start||info().after)return false;if(S.erin.gefragt||S.erin.abend||S.erin.mess)a.e=1;if(a.e){if(gleich&&Theme.da)gabeStart(false);else X.auftaktda();}else X.erfrage();return true;},
-  erfrage(){if(!Theme.da)return;filmDa().catch(()=>{});const T=Theme.get(ambiente()),f=FIG[T.id];push(()=>`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">${logo()}<div class="inhalt"><h1 class="gsatz">Soll ich dich abends leise an deine Vorhaben erinnern?</h1>${hatMess()&&S.mtag!==null?'<p class="gmess">Auch an deinen Messtag kann ich dich erinnern.</p>':''}<p class="gfigur">${ohneShy(f.n)}</p></div><div class="unten1"><button class="btn" data-a="erja">Ja, gern</button><button class="link" data-a="ernein">Nein, danke</button></div>`,'full szenig gabe erfr',null,()=>{X.ernein();return false;});stack.at(-1).ms=600;},
+  starten(F=jetztF(),ziel=S.wofuer){/* Zweimal getippt oder schon gespeichert: Es bleibt bei der einen Challenge */if(S.start)return;if(F.start<today())F.start=today();if(!sichere(()=>X.starten(F,ziel),()=>{S.wofuer=ziel;/* Fotos und Messwerte bleiben, wie sie in „Mein Ort“ gewählt sind. Ohne Wahl sind sie aus */if(!S.mtw){S.mtag=6;S.mrhy=1;}S.mstart=S.mbas=F.start;S.mdone=null;S.id=uid();S.regel=2;S.n=+F.n;S.start=F.start;S.end=bisEnde(F.start,+F.n);S.auf={run:S.id,e:0,g:1};S.mregel=1;S.goals=[...F.eig,...[...F.sel].sort((a,b)=>a-b).map(i=>{const [name,week]=IDEEN[i];return {id:uid(),k:i,name,week:F.wo[i]??week,...(F.ab?.[i]?{ab:F.ab[i]}:{})};})];}))return;willk=S.id;if(F.ruf!=null)rufSetzen(F.ruf);leerF();ui.view='heute';const o=stack.at(-1);if(o)o.ms=600;closeAll();willkommen();},
+  /* Kommt nicht beim Einrichten, sondern bei einer späteren Rückkehr zu „Heute“, siehe erinOffen */
+  erfrage(){if(!Theme.da)return;const T=Theme.get(ambiente()),f=FIG[T.id];push(()=>`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">${logo()}<div class="inhalt"><h1 class="gsatz">Soll ich dich abends leise an deine Vorhaben erinnern?</h1>${hatMess()&&S.mtag!==null?'<p class="gmess">Auch an deinen Messtag kann ich dich erinnern.</p>':''}<p class="gfigur">${ohneShy(f.n)}</p></div><div class="unten1"><button class="btn" data-a="erja">Ja, gern</button><button class="link" data-a="ernein">Nein, danke</button></div>`,'full szenig gabe erfr',null,()=>{X.ernein();return false;});stack.at(-1).ms=600;},
   /* Android fragt erst nach dem Ja. Sagt man dort Nein, geht es genauso weiter */
   async erja(){const o=stack.at(-1);if(o.tut)return;o.tut=1;let ok=true;if(window.NATIVE?.erlaubnis)try{ok=await NATIVE.erlaubnis();}catch(e){ok=false;}if(stack.at(-1)!==o)return;o.tut=0;X.erweiter(ok);},
   ernein(){X.erweiter(false);},
-  erweiter(ja){if(!sichere(()=>X.erweiter(ja),()=>{S.erin.gefragt=true;if(ja){S.erin.abend=true;S.erin.mess=hatMess()&&S.mtag!==null;}if(S.auf)S.auf.e=1;}))return;while(stack.length)stack.pop().end?.();render();gabeStart(false);},
+  erweiter(ja){if(!sichere(()=>X.erweiter(ja),()=>{S.erin.gefragt=true;if(ja){S.erin.abend=true;S.erin.mess=hatMess()&&S.mtag!==null;}if(S.auf)S.auf.e=1;}))return;closeAll();},
   ziele(){let ord=false,gew=false,voll=false;
     push(()=>{const x=wozu(),t=today(),l=active(),r=routine();if(l.length<2)ord=false;return seite('Ziel und Vorhaben',ord?`<h2>Reihenfolge ändern</h2><div class="liste">${l.map((g,k)=>`<div class="zw" data-id="${g.id}"><button class="griff" aria-label="${esc(gn(g))} verschieben, mit den Pfeiltasten">${ic('griff')}</button><span class="wort">${esc(gn(g))}</span><button class="pfeil ho" data-a="rueck" data-v="${g.id}" data-d="-1" aria-label="${esc(gn(g))}: nach oben"${k?'':' disabled'}>${ic('r')}</button><button class="pfeil ru" data-a="rueck" data-v="${g.id}" data-d="1" aria-label="${esc(gn(g))}: nach unten"${k<l.length-1?'':' disabled'}>${ic('r')}</button></div>`).join('')}</div><button class="btn" data-a="ordnen">Fertig</button>`
     :`<button class="zielz" data-a="wofuerz"><span>${x?`<small>Dein Ziel</small><b>${esc(x)}</b>`:'<b>Ziel festlegen (optional)</b>'}</span>${ic('r')}</button>
@@ -1795,7 +1808,7 @@ const X={
       ['Wie schalte ich Erinnerungen ein oder aus?','Unter „Mehr“, „Einstellungen“ bei „Erinnerungen“. Nyala meldet sich nur, wenn du es möchtest, und nie wegen eines verpassten Messtags.'],
       ['Wie schütze ich meine Fotos und Messwerte?','Unter „Mehr“, „Einstellungen“ bei „Datenschutz und Sicherheit“. Du kannst eine PIN verlangen und deine Fotos verdecken. Merk dir die PIN gut, sie lässt sich nicht wiederherstellen.'],
       ['Wie komme ich zurück?','Mit dem Pfeil oben links oder mit der Zurück-Geste deines Smartphones. Im Verlauf wechselst du mit den Pfeilen oder durch Wischen die Woche, in der Tour und im Fotoalbum genauso die Seite.'],
-      ['Welche Filme gibt es?','Den Auftaktfilm bekommst du nach dem Einrichten, später findest du ihn in der Geschichte der Figur. Den Erinnerungsfilm erstellst du nach dem Ende in deinem Bericht. Beide entstehen auf deinem Smartphone, ohne Ton und ohne Internet.'],
+      ['Welche Filme gibt es?','Deinen kurzen Auftaktfilm findest du in der Geschichte deiner Figur. Dort kannst du auch die persönliche Version ansehen. Den Erinnerungsfilm findest du nach dem Ende in deinem Bericht. Beide entstehen auf deinem Smartphone, ohne Ton und ohne Internet.'],
       ['Wie teile ich einen Film?','Beim Auftaktfilm tippst du nach dem Ansehen auf „Teilen“, beim Erinnerungsfilm in der Vorschau auf „Video teilen“. Dann wählst du eine App. Fehlt dort zum Beispiel Reel oder Status, speicherst du das Video und wählst es in der App aus deiner Galerie aus.'],
       ['Was macht die Lampe im Logo?','Tipp auf „Heute“ oben auf die Lampe. Du bekommst eine kleine Idee, wenn du einen Moment zum Durchatmen brauchst.'],
       ['Warum ist die Statusleiste ausgeblendet?','Damit du dich auf dich selbst, deine Vorhaben und dein Ziel konzentrieren kannst, bleibt die Statusleiste in Nyala ausgeblendet. Wisch vom oberen Bildschirmrand nach unten, um sie kurz einzublenden.'],
@@ -1819,7 +1832,7 @@ const X={
     push(()=>`${szene(3)}${head('Dein Ziel',4)}<div class="ansage"><p class="rueck1">Wofür machst du das?</p><h2 class="wucht">${inW(F.n)} …</h2></div>
     <div class="inhalt">${wozuListe().map(([x,k])=>`<div class="zw">${kreis('wozuwahl',k,F.k===k,x)}</div>`).join('')}${F.wmehr?'':`<button class="kz dazu" data-a="wmehr">${ic('plus')}<b>Weitere Vorschläge</b></button>`}
     <label class="kz eig${F.eigen.trim()?' an':''}"><input data-f="eigen" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="laufe ich 5 km am Stück" aria-label="Mit deinen Worten" value="${esc(F.eigen)}"></label><p class="hint">Schreib es gern mit deinen Worten. Dein Ziel begleitet dich durch die Challenge.</p></div>
-    <div class="unten1"><button class="btn" data-a="wozuok">${wozuKn()}</button></div>`,'full szenig wofuer',()=>{if(F.plan)F=F.plan;});gabeVor();},
+    <div class="unten1"><button class="btn" data-a="wozuok">${wozuKn()}</button></div>`,'full szenig wofuer',()=>{if(F.plan)F=F.plan;});},
   wmehr(){F.wmehr=1;draw();$('[data-a=wozuwahl][data-v="5"]',dlg)?.focus({preventScroll:true});},
   wofuerz(){X.wozuseite(null,info().wn);},
   wozuwahl(k){if(F.eigen.trim())F.merk=F.eigen;F.k=F.k===k?null:k;F.eigen=F.k===null?F.merk||'':'';draw();},
@@ -1831,9 +1844,9 @@ const X={
   zuort(){X.ortda(Theme.get(ambiente()).id);},
   ortda(ort){nochTat=null;if(!ortSetzen(ort)){nochTat=()=>X.ortda(ort);return meldung();}F={};ui.view='heute';melden();if(dlg.open)closeAll();else{ui.wechsel=true;render();ui.wechsel=false;}},
   /* Von „Mein Ort“ in den gewohnten Weg. Der Ort ist schon gewählt */
-  losort(){const o=imOrt();if(S.start)return X.neu();if(!Theme.da||!sichere(X.losort,()=>{S.theme=o;}))return;bau=true;X.setup();setTimeout(()=>filmDa().catch(()=>{}),700);},
+  losort(){const o=imOrt();if(S.start)return X.neu();if(!Theme.da||!sichere(X.losort,()=>{S.theme=o;}))return;bau=true;X.setup();},
   weltok(){if(!F.erst&&imOrt()){const o=gesehen();if(!ortSetzen(o)){nochTat=X.weltok;return meldung();}nochTat=null;render();return pop();}
-    const erst=F.erst;if(erst)bau=true;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();X.setup();/* Der Filmcode liegt bereit, bevor er gebraucht wird */setTimeout(()=>filmDa().catch(()=>{}),700);}else{render();pop();}},
+    const erst=F.erst;if(erst)bau=true;if(!sichere(X.weltok,()=>{S.theme=F.welt;if(F.welt==='zufall')S.zufall??=Math.floor(Math.random()*1e9);}))return;if(erst){light();X.setup();}else{render();pop();}},
   zeit(){push(()=>{const n=S.n||wochen(S.start,S.end),lang=x=>df(x,{day:'numeric',month:'long',year:'numeric'});return seite('Zeitraum',`<p class="zrzahl"><b>${n}</b><span>${n===1?'Woche':'Wochen'}</span></p><p class="zvon">${lang(S.start)} – ${lang(S.end)}</p>
     ${S.end<today()?'':`<div class="liste">${zeile('zeitform','Zeitraum ändern')}</div>`}
     <div class="liste">${S.end<today()?'':zeile('pausen','Pause planen')}${S.plan?'':zeile('neufrage','Neue Challenge starten')}${S.runs.length?zeile('archiv','Frühere Challenges',String(S.runs.length)):''}</div>${S.plan?`<p class="hint">Deine nächste Challenge beginnt am ${dLong(S.plan.start)}. Bis dahin läuft diese weiter.</p><button class="link lks" data-a="planweg">Planung aufheben</button>`:''}`);},'full seite');},
@@ -1842,7 +1855,7 @@ const X={
   /* Vergangene Wochen sind abgeschlossen. Eine Pause gilt ab dieser Woche */
   pz(m){if(m<monday(today()))return;sichere(()=>X.pz(m),()=>{const k=wk(lauf(),m);if(S.pause[k])delete S.pause[k];else S.pause[k]=1;});refresh();},
   zeitok(){if(!nGut())return err(nFehl(),'nt');if(!/^\d{4}-\d\d-\d\d$/.test(F.start||''))return err('Bitte ein Startdatum wählen.');const n=+F.n,t=today();
-    if(F.frisch){if(F.start<t)return err('Die neue Challenge kann frühestens heute beginnen.');const p={start:F.start,n};let neu=false;if(!sichere(X.zeitok,()=>{if(p.start>t&&S.end>=t)S.plan=p;else{neuerLauf(p);neu=true;}}))return;ui.view='heute';if(!neu)return pop();closeAll();return X.nachsetup();}
+    if(F.frisch){if(F.start<t)return err('Die neue Challenge kann frühestens heute beginnen.');const p={start:F.start,n};let neu=false;if(!sichere(X.zeitok,()=>{if(p.start>t&&S.end>=t)S.plan=p;else{neuerLauf(p);neu=true;}}))return;ui.view='heute';if(!neu)return pop();willk=S.id;closeAll();return willkommen();}
     if(S.end<t)return closeAll();
     /* Hat sie begonnen, steht der Anfang fest, auch wenn die Seite noch von gestern offen ist */
     const l=laeuft(),start=l?S.start:F.start;if(!l&&start<t)return err('Die Challenge kann frühestens heute beginnen.');if(bisEnde(start,n,S.regel)<t)return err('Das Ende kann nicht vor heute liegen.');
@@ -2007,7 +2020,7 @@ const lichtw=B=>{const l=B.alle;if(!l.length||B.erste)return '<p class="hint kwl
 /* Ohne ein einziges Häkchen: nur Pausen, andere Einträge oder wirklich nichts */
 const nurRuhe=B=>!B.gez&&B.alle.length>0&&B.alle.every(w=>w.pause);
 const ohneHaken=B=>B.koerper.length||B.ph.length||Object.keys(S.log).some(d=>d>=B.ab0&&d<=B.bis0&&Object.keys(S.log[d]).length)?'Keine Vorhaben abgehakt.':'Noch keine Einträge.';
-/* ---------- Filme: der Auftakt nach dem Einrichten, die Erinnerung nach dem Ende. Die Regie steht in quelle/film.js, gebaut wird in Android ----------
+/* ---------- Filme: der Auftakt in der Geschichte der Figur, die Erinnerung nach dem Ende. Die Regie steht in quelle/film.js, gebaut wird in Android ----------
    Eigene Texte stehen immer für sich, genau so, wie sie eingetragen sind. Nie werden sie in einen Satz eingebaut oder gekürzt */
 let FI=null,WG=null,filmNr=0;
 let filmL=null;const filmDa=()=>window.Film?Film.schriften():filmL||=new Promise((ja,nein)=>{const s=document.createElement('script');s.src='film.js';s.onload=ja;s.onerror=nein;document.body.append(s);}).then(()=>Film.schriften()).catch(e=>{filmL=null;throw e;});
@@ -2043,7 +2056,7 @@ function filmEigen(f){const D=filmDauer(f.r),l=[],nichtAlles='Für den Film wurd
   if(f.an.has('fotos'))for(const p of B.ph.length>1&&B.ph[0].date!==B.ph.at(-1).date?[B.ph[0],B.ph.at(-1)]:B.ph.slice(-1))l.push({was:'fotos',dauer:3,luecke:.4,foto:p.blob,teile:[{t:dJahr(p.date),r:'meta'}]});
   if(f.an.has('ziel')){const z=filmZiel(f,'Dein Ziel am Anfang.');if(z)l.push(z);}
   return l;}
-const filmDaten=f=>{const T=Theme.get(f.ort),g=FIG[T.id];return {art:f.auftakt?'auftakt':f.modus==='teil'?'teilen':'erinnerung',ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,szenen:f.modus==='teil'?filmNeutral(f.auftakt,filmDauer(f.r)):filmEigen(f),zitat:g.z,figur:ohneShy(g.n),claim:CLAIM};};
+const filmDaten=f=>{const T=Theme.get(f.ort),g=FIG[T.id];return {art:f.auftakt?'auftakt':f.modus==='teil'?'teilen':'erinnerung',ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,szenen:f.kurz?[]:f.modus==='teil'?filmNeutral(f.auftakt,filmDauer(f.r)):filmEigen(f),zitat:g.z,figur:ohneShy(g.n),claim:CLAIM,...(f.kurz?{anfang:'Ich fange an.'}:{})};};
 /* Was wirklich im Film steht, für den Hinweis vor dem Teilen */
 const filmDrin=f=>[f.drin.has('name')&&'dein Name',f.drin.has('weg')&&'deine Wochen',f.drin.has('ziel')&&'dein Ziel',f.drin.has('vorh')&&'deine Vorhaben',f.drin.has('werte')&&'Messwerte',f.drin.has('fotos')&&'Fotos'].filter(Boolean);
 const filmName=f=>`Nyala-${f.auftakt?'Auftaktfilm':'Erinnerungsfilm'}-${today()}.mp4`;
@@ -2072,9 +2085,7 @@ const filmSag=t=>{const e=$('.fstand',dlg);if(e)e.textContent=t;};
 /* Android hat den Film weggeworfen, weil die App in den Hintergrund ging. Dann geht es zurück zur Auswahl */
 const filmFort=()=>{if(WG)return wgFort();if(FI?.auftakt)return gabeFort();if(!FI||FI.phase==='wahl')return;filmNr++;while(stack.length&&!stack.at(-1).cls.includes('filmw'))stack.pop();Object.assign(FI,{phase:'wahl',plan:null,url:'',privat:false,fehl:'Du hast Nyala verlassen. Deshalb wurde die Vorschau gelöscht.'});geheimJetzt();if(stack.length)draw(true);};
 Object.assign(X,{
-  /* Gleich nach dem Einrichten, genau einmal. Die Challenge ist da schon gespeichert */
-  async auftaktda(){const t=Theme.da&&Theme.get(filmOrt(lauf()));if(t){const m=new Image();m.src=t.menue||t.images[1].path;await Promise.race([m.decode().catch(()=>{}),warte(300)]);}if(stack.length||!S.start||ui.view!=='heute'||$('#finale'))return;if(!Theme.da)return begruessen();gabeStart(false);},
-  auftaktfilm(){if(Theme.da)gabeStart(true);},
+  auftaktfilm(){if(Theme.da)gabeStart();},
   film(){const r=BR||lauf();if(Theme.da&&today()>r.end)filmStart(r);},
   filmort(id){FI.ort=id;FI.fehl='';draw();},
   /* Beim Wechsel sind alle Zusätze wieder aus */
@@ -2103,33 +2114,25 @@ Object.assign(X,{
   filmteilv(){stack.pop();const f=FI;X.filmhalt();X.filmmod('teil');if(FI===f)X.filmbau();},
   async filmteilok(){const f=FI;if(!f||f.tut)return;f.tut=1;if(stack.at(-1)?.cls==='sheet'){stack.pop();draw(true);}try{await NATIVE.filmTeilen(filmName(f));filmSag('');}catch(e){if(FI===f)filmSag('Teilen ist gerade nicht möglich. Du kannst das Video speichern.');}f.tut=0;}
 });
-/* ---------- Der Auftaktfilm als Geschenk ---------- */
-/* Die Figur übergibt ihn in ihrem eigenen Raum. Ein Tippen, dann läuft er. Gezeichnet wird er direkt auf der Leinwand,
-   das Video entsteht erst beim Speichern oder Teilen. phase: gabe, baut, film. z: spielt, halt, ende */
-function gabeStart(story){const r=lauf();FI={auftakt:true,story,r,ort:filmOrt(r),modus:'ich',an:new Set(['ziel','vorh']),goals:active(),drin:new Set(),phase:story?'baut':'gabe',selbst:!story&&!direkt(),hin:null,k:0,z:''};
-  push(gabeSeite,'full szenig gabe'+(FI.selbst?' gneu':''),gabeEnde);stack.at(-1).ms=600;if(story)gabeBau();else gabeSelbst(FI);}
-/* Vor dem letzten Schritt des Einrichtens: Bilder, Logo und Schriften. Eigene Angaben sind noch nicht dabei */
-const gabeVor=()=>{const T=Theme.da&&Theme.get(filmOrt({theme:S.theme}));if(T)setTimeout(()=>filmDa().then(()=>Film.vor({ort:T.id,bilder:[...T.images].sort((a,b)=>a.level-b.level).map(i=>i.path),fokus:T.focus,claim:CLAIM})).catch(()=>{}),450);};
+/* ---------- Der Auftaktfilm ---------- */
+/* Zu Hause ist er in der Geschichte der Figur. Dort läuft der kurze Film für alle gleich, ohne eigene Angaben. Der eigene mit Ziel und Vorhaben liegt als zweiter Zugang dahinter.
+   Gezeichnet wird direkt auf der Leinwand, das Video entsteht erst beim Speichern oder Teilen. phase: baut, film, gabe nach einem Fehler oder Hinweis. z: spielt, halt, ende */
+function gabeStart(eltern=null){const r=eltern?.r||lauf();FI={auftakt:true,kurz:!eltern,eltern,r,ort:eltern?.ort||filmOrt(r),modus:'ich',an:new Set(['ziel','vorh']),goals:active(),drin:new Set(),phase:'baut',hin:null,k:0,z:''};
+  push(gabeSeite,'full szenig gabe',gabeEnde);stack.at(-1).ms=600;gabeBau();}
 /* Der Film zu genau diesem Geschenk. Ein Plan reicht für Leinwand und Datei */
-const gabePlan=f=>f.pl||=filmDa().then(async()=>{const d=filmDaten(f),plan=await Film.plan(d);plan.bleibt=true;return {d,plan};}).catch(e=>{f.pl=null;throw e;});
-/* Nach dem Einrichten: Während der Gruß zu lesen ist, entsteht der Film. Danach beginnt er von selbst, aber nie im Hintergrund */
-async function gabeSelbst(f){const nr=++filmNr,gilt=()=>FI===f&&nr===filmNr&&f.phase==='gabe';gabePlan(f).catch(()=>{});if(!f.selbst)return;
-  await geblendet;await warte(Math.min(3400,Math.max(2400,800+ohneShy(FIG[f.ort].gabe).length*30)));if(document.hidden)await new Promise(j=>document.addEventListener('visibilitychange',j,{once:true}));if(gilt())gabeBau();}
+const gabePlan=f=>f.pl||=filmDa().then(async()=>{const d=filmDaten(f),plan=await Film[f.kurz?'auftaktKurz':'plan'](d);plan.bleibt=true;return {d,plan};}).catch(e=>{f.pl=null;throw e;});
 /* Nach der Fassung zum Teilen ist der eigene Film wieder da. Eine fertige Videodatei liegt dann nicht mehr vor */
-/* Gesehen ist das Geschenk, sobald der Film läuft oder „Später“ gewählt wurde */
-const gabeGesehen=f=>{if(f&&!f.story&&!f.eltern&&S.auf&&!S.auf.g){S.auf.g=1;save();}};
-function gabeEnde(){filmNr++;gabeGesehen(FI);window.NATIVE?.filmWeg?.();FI=FI?.eltern||null;if(FI)FI.datei=0;else window.Film?.frei();geheimJetzt();}
-function gabeSeite(){const f=FI,T=Theme.get(f.ort),g=FIG[f.ort],bild=`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">`;if(f.phase==='film')return gabeFilm(f);
-  const nam=esc(ruf()),zurueck=f.story||f.eltern?'<button class="link" data-a="back">Zurück</button>':'<button class="link" data-a="back">Später</button>';
-  return `${f.eltern?'':bild}${logo()}<div class="inhalt">${f.story||f.eltern?'':`${nam?`<p class="gname" dir="auto">${`Für ${nam}`}</p>`:''}<h1 class="gsatz">${g.gabe}</h1><p class="gfigur">${ohneShy(g.n)}</p>`}${f.fehl?`<p class="err" role="alert">${f.fehl}</p>`:f.gesagt?`<p class="gvorab" role="status">${f.vorab}</p>`:''}</div>
-    <div class="unten1">${f.selbst?`${lichtl('Dein Film entsteht …')}${zurueck}`:f.phase==='baut'?`${f.lang?lichtl('Dein Film entsteht …'):'<div class="ll"></div>'}<button class="link" data-a="back">Abbrechen</button>`:`<button class="btn" data-a="gabefilm">${f.fehl?'<span>Erneut versuchen</span>':'<span>Film ansehen</span>'}</button>${zurueck}`}</div>`;}
+function gabeEnde(){filmNr++;window.NATIVE?.filmWeg?.();FI=FI?.eltern||null;if(FI)FI.datei=0;else window.Film?.frei();geheimJetzt();}
+function gabeSeite(){const f=FI,T=Theme.get(f.ort),bild=`<img class="gbild" src="${esc(T.menue||T.images[1].path)}" alt="">`;if(f.phase==='film')return gabeFilm(f);
+  return `${f.eltern?'':bild}${logo()}<div class="inhalt">${f.fehl?`<p class="err" role="alert">${f.fehl}</p>`:f.gesagt?`<p class="gvorab" role="status">${f.vorab}</p>`:''}</div>
+    <div class="unten1">${f.phase==='baut'?`${f.lang?lichtl('Dein Film entsteht …'):'<div class="ll"></div>'}<button class="link" data-a="back">Abbrechen</button>`:`<button class="btn" data-a="gabefilm">${f.fehl?'<span>Erneut versuchen</span>':'<span>Film ansehen</span>'}</button><button class="link" data-a="back">Zurück</button>`}</div>`;}
 function gabeFilm(f){return `<div class="gfilm" data-z="${f.z}"><canvas></canvas><button class="gflaeche" data-a="gabetipp">${ic('nochmal')}</button></div><button class="round gzu" data-a="back" aria-label="Schließen">${ic('x')}</button><div class="gunten">${gabeLeiste(f)}</div>`;}
 /* Unter dem Film: beim Abspielen Zeitlinie und Pause, am Ende der Weg hinaus. Speichern und Teilen erst dort */
-function gabeLeiste(f){const teil=f.modus==='teil';
+function gabeLeiste(f){const neutral=f.modus==='teil',teil=neutral||f.kurz;
   if(f.job)return `<div class="gjob"><p role="status">Film wird gespeichert …</p><div class="fbalken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${f.job.p}" aria-label="Film wird gespeichert"><i style="width:${f.job.p}%"></i></div></div><button class="link" data-a="gabehalt">Abbrechen</button>`;
-  if(f.z!=='ende'&&!teil)return `<div class="filmzeit" aria-hidden="true"><i></i></div><button class="round" data-a="gabespiel" aria-label="${f.z==='spielt'?'Anhalten':'Abspielen'}">${ic(f.z==='spielt'?'pause':'play')}</button>`;
+  if(f.z!=='ende'&&!neutral)return `<div class="filmzeit" aria-hidden="true"><i></i></div><button class="round" data-a="gabespiel" aria-label="${f.z==='spielt'?'Anhalten':'Abspielen'}">${ic(f.z==='spielt'?'pause':'play')}</button>`;
   const da=!!window.NATIVE?.film,z=(a,i,t)=>`<button data-a="${a}">${ic(i)}<span>${t}</span></button>`,save=z('gabesave','laden','Speichern');
-  return `<p class="fstand" role="status"></p>${teil&&da?'<button class="btn" data-a="gabeteil">Teilen</button>':f.story||teil?'<button class="btn" data-a="back">Zurück</button>':'<button class="btn" data-a="back">Los geht’s</button>'}${da?`<div class="gzwei">${save}${teil?z('back','l','Zurück'):z('gabeteil','teilen','Teilen')}</div>`:'<p class="hint">Speichern und teilen kannst du den Film in der Android-App.</p>'}`;}
+  return `<p class="fstand" role="status"></p>${teil&&da?'<button class="btn" data-a="gabeteil">Teilen</button>':'<button class="btn" data-a="back">Zurück</button>'}${da?`<div class="gzwei">${save}${teil?z('back','l','Zurück'):z('gabeteil','teilen','Teilen')}</div>`:'<p class="hint">Speichern und teilen kannst du den Film in der Android-App.</p>'}${f.kurz?'<button class="link gpers" data-a="gabepers">Persönliche Version ansehen</button>':''}`;}
 function gabeZeig(){const e=$('.gunten',dlg);if(!e||!FI)return;const da=e.contains(document.activeElement);e.innerHTML=gabeLeiste(FI);if(da)$('button',e)?.focus({preventScroll:true});}
 function gabeAn(){const f=FI,b=$('.gfilm',dlg),c=b&&$('canvas',b);if(!c||!f.plan)return;const w=Math.min(1080,Math.round(b.clientWidth*(window.devicePixelRatio||1)))||540;c.width=w;c.height=Math.round(w*Math.max(16/9,b.clientHeight/b.clientWidth));
   const x=c.getContext('2d'),n=f.plan.n;let letzt=0,pos=f.k,an=false;
@@ -2141,12 +2144,12 @@ function gabeAn(){const f=FI,b=$('.gfilm',dlg),c=b&&$('canvas',b);if(!c||!f.plan
   /* Die Zeit läuft erst, wenn der Film ganz zu sehen ist. Bis dahin steht sein erstes Bild */
   setz(f.z);bild();if(f.z==='spielt')queueMicrotask(()=>geblendet.then(ab));
   f.spiel=()=>{if(f.job)return;if(f.z==='spielt')setz('halt');else{if(f.k>=n-1)f.k=0;pos=f.k;setz('spielt');bild();ab();}if(f.modus!=='teil')gabeZeig();bild();};}
-async function gabeBau(){Object.assign(stack.at(-1),{cls:'full szenig gabe',ms:600});const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'});geheimJetzt();
+async function gabeBau(){Object.assign(stack.at(-1),{cls:'full szenig gabe',ms:600});const f=FI,nr=++filmNr,gilt=()=>FI===f&&nr===filmNr;Object.assign(f,{phase:'baut',fehl:'',lang:0,hin:null,k:0,privat:f.modus==='ich'&&!f.kurz});geheimJetzt();
   const warte=setTimeout(()=>{if(gilt()&&f.phase==='baut'){f.lang=1;draw();}},300);
   let frist;try{const {d,plan}=await Promise.race([gabePlan(f),new Promise((_,x)=>frist=setTimeout(()=>{f.pl=null;x();},25000))]);if(!gilt())return;f.drin=new Set(d.szenen.map(x=>x.was).filter(Boolean));
-    if(f.vorab&&!f.gesagt){f.gesagt=1;Object.assign(f,{phase:'gabe',selbst:false,privat:false});geheimJetzt();return draw(true);}
-    gabeGesehen(f);Object.assign(f,{plan,phase:'film',z:direkt()?'halt':'spielt',selbst:false});stack.at(-1).cls='full szenig gabe gkino';draw(true);
-  }catch(e){if(gilt()){Object.assign(f,{phase:'gabe',selbst:false,privat:false,fehl:'Der Film konnte nicht geladen werden.'});geheimJetzt();draw(true);}}finally{clearTimeout(warte);clearTimeout(frist);}}
+    if(f.vorab&&!f.gesagt){f.gesagt=1;Object.assign(f,{phase:'gabe',privat:false});geheimJetzt();return draw(true);}
+    Object.assign(f,{plan,phase:'film',z:direkt()?'halt':'spielt'});stack.at(-1).cls='full szenig gabe gkino';draw(true);
+  }catch(e){if(gilt()){Object.assign(f,{phase:'gabe',privat:false,fehl:'Der Film konnte nicht geladen werden.'});geheimJetzt();draw(true);}}finally{clearTimeout(warte);clearTimeout(frist);}}
 /* Beim Ansehen liegt nichts über dem Film. Ein Tipp holt Pause und Schließen für drei Sekunden dazu. Steht der Film, bleiben sie da, mit Vorlesen und wenig Bewegung immer */
 let gabeUhr=0;function gabeLeg(kurz){clearTimeout(gabeUhr);const e=dlg;if(!FI||!e.classList.contains('gkino'))return;const da=FI.z!=='spielt'||!!FI.job||direkt()||kurz||!!e.querySelector('.gunten :focus-visible,.gzu:focus-visible');e.classList.toggle('leg',da);if(da&&FI.z==='spielt'&&!direkt())gabeUhr=setTimeout(()=>gabeLeg(),3000);}
 dlg.addEventListener('focusin',()=>{/* Ein Tipp auf Anhalten gibt dem Knopf zuerst den Fokus. Die Bedienung muss dabei stehen bleiben, sonst geht der Tipp ins Leere */if(FI&&dlg.classList.contains('gkino')&&(dlg.classList.contains('leg')||dlg.querySelector('.gunten :focus-visible,.gzu:focus-visible')))gabeLeg(true);});
@@ -2168,6 +2171,8 @@ async function gabeLos(teilen){if(stack.at(-1)?.cls.startsWith('sheet'))pop();co
 Object.assign(X,{
   gabefilm(){if(FI?.auftakt&&FI.phase==='gabe')gabeBau();},
   gabespiel(){FI?.spiel?.();},
+  /* Der kurze Film bleibt darunter liegen. Zurück führt zu ihm */
+  gabepers(){const f=FI;if(f?.kurz&&!f.job&&!f.tut)gabeStart(f);},
   gabetipp(){const f=FI;if(!f)return;if(f.z==='ende')return f.spiel?.();gabeLeg(!dlg.classList.contains('leg'));},
   gabehalt(){const f=FI;if(!f?.job)return;filmNr++;window.NATIVE?.filmWeg?.();f.job=null;gabeAn();gabeZeig();},
   gabesave(){const f=FI;if(!f||f.job||f.tut)return;if(!f.drin.size&&!f.hin)return gabeLos(false);
@@ -2177,7 +2182,7 @@ Object.assign(X,{
     gabeBlatt(()=>`<button class="round gx" data-a="back" aria-label="Schließen">${ic('x')}</button><h2 class="gteil">Du teilst deinen Weg. Nicht deine Leistung.</h2><p>${`Dein Film enthält ${gabeDrin(f)}. Die gewählte App erhält die Datei.`}</p>${f.hin?`<p class="hint">${f.hin}</p>`:''}<div class="stack"><button class="btn" data-a="gabeneutral">Ohne persönliche Angaben</button><button class="link" data-a="gabeteilok">Meinen Film teilen</button></div>`);},
   gabeteilok(){gabeLos(true);},
   /* Die neutrale Fassung wird erst gezeigt. Der eigene Film bleibt darunter liegen */
-  gabeneutral(){pop();const e=FI;if(e.z==='spielt')e.z='halt';FI={...e,eltern:e,modus:'teil',an:new Set(),drin:new Set(),hin:null,phase:'baut',plan:null,datei:0,job:null,tut:0,k:0,z:'',spiel:null,lang:0,pl:null,selbst:false};push(gabeSeite,'full szenig gabe',gabeEnde);gabeBau();}
+  gabeneutral(){pop();const e=FI;if(e.z==='spielt')e.z='halt';FI={...e,eltern:e,modus:'teil',an:new Set(),drin:new Set(),hin:null,phase:'baut',plan:null,datei:0,job:null,tut:0,k:0,z:'',spiel:null,lang:0,pl:null};push(gabeSeite,'full szenig gabe',gabeEnde);gabeBau();}
 });
 /* ---------- Nyala weitergeben ---------- */
 /* Vor dem Start im Play Store bleibt STORE leer. Dann fehlt die Store-Zeile in Bild und Film, und der Link ist noch nicht wählbar.
@@ -2339,6 +2344,7 @@ let lastDay=today();document.addEventListener('visibilitychange',()=>{
   /* Nach mehr als 30 Minuten im Hintergrund gilt es wieder als Öffnen */
   /* Kurz weg oder heute schon begrüßt: Alles bleibt, wie es war. Nur der erste Besuch eines neuen Tages beginnt wieder auf „Heute“ */
   if(!document.hidden&&weg&&Date.now()-weg>18e5&&(S.start||imOrt())&&!stack.length&&!$('#finale')&&!$('#splash')&&!gesperrt&&!auftDa()){weg=0;ui.view='heute';LW.phase=0;render();rueckDa=false;splash(true);}
+  else if(!document.hidden&&weg&&Date.now()-weg>6e4)erinTipp();
   neuerTag();});
 /* Neuer Tag, auch wenn die App über Mitternacht offen liegt: Stand festhalten, Ansicht erneuern, montags einmal der Rückblick */
 /* Ist gerade etwas offen, wird nicht gestört. Der Rückblick wartet, bis es zu ist und „Heute“ zu sehen ist */
